@@ -1,0 +1,5628 @@
+<!-- Elements added to main will be displayed on all pages -->
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Portfolio and technical blog of Anji Keesari, Cloud Architect: articles on Azure, Kubernetes, DevOps, Terraform and software architecture.">
+      
+      
+        <meta name="author" content="Anji Keesari">
+      
+      
+        <link rel="canonical" href="https://anjikeesari.com/books/infrastructure/18-observability-monitoring/">
+      
+      
+        <link rel="prev" href="../17-storage-databases/">
+      
+      
+        <link rel="next" href="../19-secrets-configuration/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/ak-logo.ico">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+    
+    
+      
+        <title>Observability and Monitoring for AKS - Anji Keesari</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+  
+
+
+  
+  
+
+<script id="__analytics">function __md_analytics(){function e(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],e("js",new Date),e("config","G-LJDPP0N88G"),document.addEventListener("DOMContentLoaded",(function(){document.forms.search&&document.forms.search.query.addEventListener("blur",(function(){this.value&&e("event","search",{search_term:this.value})}));document$.subscribe((function(){var t=document.forms.feedback;if(void 0!==t)for(var a of t.querySelectorAll("[type=submit]"))a.addEventListener("click",(function(a){a.preventDefault();var n=document.location.pathname,d=this.getAttribute("data-md-value");e("event","feedback",{page:n,data:d}),t.firstElementChild.disabled=!0;var r=t.querySelector(".md-feedback__note [data-md-value='"+d+"']");r&&(r.hidden=!1)})),t.hidden=!1})),location$.subscribe((function(t){e("config","G-LJDPP0N88G",{page_path:t.pathname})}))}));var t=document.createElement("script");t.async=!0,t.src="https://www.googletagmanager.com/gtag/js?id=G-LJDPP0N88G",document.getElementById("__analytics").insertAdjacentElement("afterEnd",t)}</script>
+  
+    <script>"undefined"!=typeof __md_analytics&&__md_analytics()</script>
+  
+
+    
+    
+  
+  
+  
+  <script>try{var s=JSON.parse(localStorage.getItem("ak-reader")||"{}"),d=document.documentElement;["font","tone","width","focus"].forEach(function(k){if(s[k])d.setAttribute("data-ak-"+k,s[k])});if(s.size)d.style.setProperty("--ak-read-size",s.size+"px")}catch(e){}</script>
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chapter-18-observability-and-monitoring-for-aks" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="Anji Keesari" class="md-header__button md-logo" aria-label="Anji Keesari" data-md-component="logo">
+      
+  <img src="../../../assets/images/ak-logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Anji Keesari
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Observability and Monitoring for AKS
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="blue"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="blue"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6m0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4M7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../about/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  About
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../research/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Research
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Books
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../awards/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Awards
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../articles/1-article-collection/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Articles
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../developertools/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Tools
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../resources/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Resources
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../contact/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Contact
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Anji Keesari" class="md-nav__button md-logo" aria-label="Anji Keesari" data-md-component="logo">
+      
+  <img src="../../../assets/images/ak-logo.png" alt="logo">
+
+    </a>
+    Anji Keesari
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Home
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../about/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    About
+    
+  </span>
+  
+
+              
+            </a>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            About
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../research/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Research
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            Research
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../research/publications/algo-trading/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Published
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            Published
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../research/publications/messaging-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    High-Throughput Cloud-Native Messaging
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../research/publications/ai-agent-microservices-integration/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    In Progress
+    
+  </span>
+  
+
+              
+            </a>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            In Progress
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../" class="md-nav__link ">
+              
+                <span class="md-ellipsis">← All books</span>
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            Books
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+                  
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Building Scalable Kubernetes Infrastructure
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_4" id="__nav_4_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            Building Scalable Kubernetes Infrastructure
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_4_2" id="__nav_4_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Getting started
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            Getting started
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../toc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Table of Contents
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4_4_3" id="__nav_4_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Chapters
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_4_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            Chapters
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../1-enterprise-microservices-infrastructure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Introduction to Enterprise Microservices Infrastructure
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2-azure-landing-zones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Architecture and Enterprise Landing Zones
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../3-azure-networking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Networking Architecture for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../4-identity-security-governance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Enterprise Identity, Security, and Governance Foundations
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../5-terraform-fundamentals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Terraform Fundamentals for Azure Infrastructure
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../6-terraform-modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Enterprise Terraform Module Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../7-terraform-state/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Terraform State Management and Environment Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../8-terraform-cicd-governance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Terraform CI/CD and Infrastructure Governance
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9-kubernetes-aks-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Kubernetes and Azure Kubernetes Service Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-enterprise-aks-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Designing Enterprise AKS Infrastructure
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-provisioning-aks-terraform/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Provisioning AKS with Terraform
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12-aks-networking-traffic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Networking and Traffic Management
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13-aks-traffic-ingress/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Application Traffic and Ingress Infrastructure
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../14-aks-security-identity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Security and Identity Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../15-aks-platform-extensions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Platform Extensions and Cluster Configuration
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../16-container-registry-images/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Container Registry and Image Management for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../17-storage-databases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Storage, Databases, and Persistent Data for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    Observability and Monitoring for AKS
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    Observability and Monitoring for AKS
+    
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#181-introduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18.1 Introduction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#182-monitoring-versus-observability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18.2 Monitoring versus observability
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#183-observability-layers-in-aks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18.3 Observability layers in AKS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#184-azure-monitor-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18.4 Azure Monitor architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#185-azure-monitor-managed-service-for-prometheus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18.5 Azure Monitor managed service for Prometheus
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#186-grafana-dashboards" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18.6 Grafana dashboards
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#187-container-insights-and-log-analytics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18.7 Container Insights and Log Analytics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#188-application-insights-and-opentelemetry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18.8 Application Insights and OpenTelemetry
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#189-slis-slos-and-error-budgets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18.9 SLIs, SLOs, and error budgets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1810-alerting-strategy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18.10 Alerting strategy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1811-monitoring-configuration-using-terraform" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18.11 Monitoring configuration using Terraform
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1812-monitoring-cost-optimization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18.12 Monitoring cost optimization
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1813-troubleshooting-observability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18.13 Troubleshooting observability
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1814-enterprise-observability-operating-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18.14 Enterprise observability operating model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1815-enterprise-aks-observability-baseline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18.15 Enterprise AKS observability baseline
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1816-chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18.16 Chapter summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../19-secrets-configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Secrets Management and Configuration for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../20-autoscaling-performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Autoscaling and Performance Optimization for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../21-high-availability-disaster-recovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    High Availability and Disaster Recovery for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../22-backup-recovery-continuity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Backup, Recovery, and Business Continuity for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../23-upgrades-maintenance-lifecycle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Upgrades, Maintenance, and Lifecycle Management
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../24-troubleshooting-production-support/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Troubleshooting and Production Support
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../25-cost-optimization-finops/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Cost Optimization and FinOps
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../26-platform-engineering-reference-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Enterprise AKS Platform Engineering and Reference Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../awards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Awards
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Articles
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Articles
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/1-article-collection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Articles
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20261120.1-aks-github-actions-runners/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Self-Hosted GitHub Runners on AKS with ARC
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20251113.1-aks-workload-identity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Pod Connection to PostgreSQL
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240325.1-cronjob/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Kubernetes CronJob
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240323.1-redis-connection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Connecting to Azure Cache for Redis
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240302.1-alerts-cpu-memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Setup Azure Monitor Alerts for CPU & Memory Spikes
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240218.1-build-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Running Azure DevOps Private Agents in AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/mkdocs-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Create Website using Material for MkDocs
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/app-availability-alert/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Application Availability Alerts Setup
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/azure-log-alerts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Log Alerts Setup
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/keycloak/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Getting Started with Keycloak
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/drupal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Getting Started with Drupal
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/docker-fundamentals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Exploring Docker Fundamentals
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/dev-containers-introduction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    What are Development Containers?
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/dev-containers-local-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Developing Applications inside a Dev Containers
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/pv-pvc-stuck/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Delete PV and PVC stuck in terminating state
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/namespace-stuck/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Kubernetes Namespace Stuck
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/git-reset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Undoing changes with git reset
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/hide-full-path/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Hiding the Full path in VSCode Terminal
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/app-service-publishing-profile/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Interacting with Azure App Service
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/single-sign-on/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Single Sign-On - Introduction
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/oatuh2.0-flows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Single Sign-On - OAuth 2.0 flows
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/mac-terminal-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Setting up Mac Terminal with Oh-My-Zsh
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/windows-terminal-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Setting up Windows Terminal with Oh-My-Posh
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../developertools/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Tools
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Tools
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_2" id="__nav_7_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Setup Guides
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_2">
+            <span class="md-nav__icon md-icon"></span>
+            Setup Guides
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/software/workstation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Workstation
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/software/windows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Windows
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/software/mac/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    macOS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/tools/network-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Network Tools
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_4" id="__nav_7_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    AI Engineering
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_4">
+            <span class="md-nav__icon md-icon"></span>
+            AI Engineering
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/ai-engineering/ai-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Concepts
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/ai-engineering/ai-learning-roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Learning Roadmap
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/ai-engineering/ai-technology-stack/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Tech Stack
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_5" id="__nav_7_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Cheat Sheets
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_5">
+            <span class="md-nav__icon md-icon"></span>
+            Cheat Sheets
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/git-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Git
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/dotnet-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    .NET CLI
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/dockerfile-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Dockerfile
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/docker-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Docker
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/docker-compose-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Docker Compose
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/kubectl-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Kubectl
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/helm-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Helm
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/argocd-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    ArgoCD
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/terraform-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Terraform
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/az-cli-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure CLI
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/az-acr-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure ACR
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/postgresql-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    PostgreSQL
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/redis-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Redis
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/dig-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Dig
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/cloud-compare-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Cloud Compare
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../resources/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Resources
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Resources
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_8_2" id="__nav_8_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Video Tutorials
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_2">
+            <span class="md-nav__icon md-icon"></span>
+            Video Tutorials
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../resources/azure-cloud/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Reference Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../resources/webapi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    .NET Core Web API
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../contact/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Contact
+    
+  </span>
+  
+
+              
+            </a>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            Contact
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#181-introduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18.1 Introduction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#182-monitoring-versus-observability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18.2 Monitoring versus observability
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#183-observability-layers-in-aks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18.3 Observability layers in AKS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#184-azure-monitor-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18.4 Azure Monitor architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#185-azure-monitor-managed-service-for-prometheus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18.5 Azure Monitor managed service for Prometheus
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#186-grafana-dashboards" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18.6 Grafana dashboards
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#187-container-insights-and-log-analytics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18.7 Container Insights and Log Analytics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#188-application-insights-and-opentelemetry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18.8 Application Insights and OpenTelemetry
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#189-slis-slos-and-error-budgets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18.9 SLIs, SLOs, and error budgets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1810-alerting-strategy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18.10 Alerting strategy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1811-monitoring-configuration-using-terraform" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18.11 Monitoring configuration using Terraform
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1812-monitoring-cost-optimization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18.12 Monitoring cost optimization
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1813-troubleshooting-observability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18.13 Troubleshooting observability
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1814-enterprise-observability-operating-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18.14 Enterprise observability operating model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1815-enterprise-aks-observability-baseline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18.15 Enterprise AKS observability baseline
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1816-chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        18.16 Chapter summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+  
+    
+    <span class="ak-reading" hidden
+      
+      ></span>
+    
+<div class="ak-progress" aria-hidden="true"><span></span></div>
+<div class="ak-reader" data-ak-reader>
+  <div class="ak-reader__panel" id="ak-reader-panel" role="dialog" aria-label="Reading settings" hidden>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Text size</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-act="smaller" aria-label="Smaller text">A&minus;</button>
+        <button type="button" data-act="larger" aria-label="Larger text" class="ak-reader__big">A+</button>
+      </div>
+    </div>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Font</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-set="font" data-val="" class="ak-reader__serif">Serif</button>
+        <button type="button" data-set="font" data-val="sans">Sans</button>
+      </div>
+    </div>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Page</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-set="tone" data-val="light">Light</button>
+        <button type="button" data-set="tone" data-val="sepia">Sepia</button>
+        <button type="button" data-set="tone" data-val="dark">Dark</button>
+      </div>
+    </div>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Width</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-set="width" data-val="narrow">Narrow</button>
+        <button type="button" data-set="width" data-val="medium">Medium</button>
+        <button type="button" data-set="width" data-val="">Wide</button>
+      </div>
+    </div>
+    <button type="button" data-act="reset" class="ak-reader__reset">Reset to default</button>
+  </div>
+  
+  <button type="button" class="ak-reader__btn" data-act="listen" aria-pressed="false" title="Listen to this chapter" aria-label="Listen to this chapter" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 1c-5 0-9 4-9 9v7a3 3 0 0 0 3 3h3v-8H5v-2a7 7 0 0 1 7-7 7 7 0 0 1 7 7v2h-4v8h3a3 3 0 0 0 3-3v-7c0-5-4.03-9-9-9"/></svg></button>
+  <button type="button" class="ak-reader__btn" data-act="panel" aria-expanded="false" aria-controls="ak-reader-panel" title="Reading settings">Aa</button>
+  <button type="button" class="ak-reader__btn" data-act="focus" aria-pressed="false" title="Focus mode (Esc to leave)">
+    <span class="ak-reader__on"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 5h5v2H7v3H5zm9 0h5v5h-2V7h-3zm3 9h2v5h-5v-2h3zm-7 3v2H5v-5h2v3z"/></svg></span>
+    <span class="ak-reader__off"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14 14h5v2h-3v3h-2zm-9 0h5v5H8v-3H5zm3-9h2v5H5V8h3zm11 3v2h-5V5h2v3z"/></svg></span>
+  </button>
+</div>
+  
+  
+  
+    
+                  
+
+
+
+<h1 id="chapter-18-observability-and-monitoring-for-aks">Chapter-18: Observability and Monitoring for AKS</h1>
+<p><em>An Enterprise Guide to Azure Monitor, Managed Prometheus, Grafana, Container Insights, OpenTelemetry, Logging, Distributed Tracing, and Alerting</em></p>
+<h2 id="181-introduction">18.1 Introduction</h2>
+<p>A Kubernetes cluster can be healthy from the infrastructure perspective while applications running inside it are experiencing serious problems.</p>
+<p>For example:</p>
+<ul>
+<li>All worker nodes are healthy, but an API is returning HTTP 500 errors.</li>
+<li>Pods are running, but request latency is increasing.</li>
+<li>CPU utilization is normal, but database connection pools are exhausted.</li>
+<li>The cluster is healthy, but DNS resolution between microservices is failing.</li>
+<li>A deployment succeeds, but users experience intermittent errors.</li>
+<li>An application works in one region but fails in another.</li>
+</ul>
+<p>These situations demonstrate why monitoring only infrastructure metrics is insufficient.</p>
+<p>An enterprise AKS environment needs observability across infrastructure, Kubernetes resources, application behavior, and business transactions.</p>
+<h3 id="learning-objectives">Learning objectives</h3>
+<p>By the end of this chapter, readers should understand:</p>
+<ol>
+<li>Monitoring versus observability.</li>
+<li>The three primary telemetry signals: metrics, logs, and traces.</li>
+<li>Azure Monitor architecture for AKS.</li>
+<li>Managed Prometheus and Grafana.</li>
+<li>Container Insights and Log Analytics.</li>
+<li>OpenTelemetry and Application Insights.</li>
+<li>Distributed tracing across microservices.</li>
+<li>SLIs, SLOs, and alerting.</li>
+<li>Monitoring costs and data-retention strategies.</li>
+<li>Terraform-based monitoring configuration.</li>
+</ol>
+<h2 id="182-monitoring-versus-observability">18.2 Monitoring versus observability</h2>
+<p>Monitoring answers predefined questions.</p>
+<p>For example:</p>
+<ul>
+<li>Is the cluster healthy?</li>
+<li>Are nodes running out of memory?</li>
+<li>Is CPU utilization above a threshold?</li>
+<li>Are pods restarting?</li>
+<li>Is an API endpoint returning errors?</li>
+</ul>
+<p>Observability helps engineers investigate unknown or unexpected behavior using telemetry generated by the system.</p>
+<p>For example:</p>
+<ul>
+<li>Why did request latency increase after a deployment?</li>
+<li>Which downstream dependency caused an API timeout?</li>
+<li>Why are only some customers experiencing failures?</li>
+<li>Which microservice is responsible for an increase in database connections?</li>
+</ul>
+<h3 id="1821-the-three-telemetry-signals">18.2.1 The three telemetry signals</h3>
+<table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>What it provides</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Metrics</td>
+<td>Numerical measurements over time</td>
+<td>CPU, memory, request rate</td>
+</tr>
+<tr>
+<td>Logs</td>
+<td>Individual events and records</td>
+<td>Application errors, Kubernetes events</td>
+</tr>
+<tr>
+<td>Traces</td>
+<td>End-to-end request execution paths</td>
+<td>API gateway to orders service to database</td>
+</tr>
+</tbody>
+</table>
+<p>These signals complement each other.</p>
+<p>A metric can indicate that an API is slow. Logs can show the associated errors. Traces can reveal which downstream service caused the delay.</p>
+<pre class="mermaid"><code>flowchart TB
+    APP["Microservice Application"]
+    METRICS["Metrics"]
+    LOGS["Logs"]
+    TRACES["Distributed Traces"]
+
+    APP --&gt; METRICS
+    APP --&gt; LOGS
+    APP --&gt; TRACES
+
+    METRICS --&gt; OBS["Observability Platform"]
+    LOGS --&gt; OBS
+    TRACES --&gt; OBS
+
+    OBS --&gt; DASH["Dashboards"]
+    OBS --&gt; ALERT["Alerts"]
+    OBS --&gt; INVEST["Investigation"]
+
+    classDef app fill:#2D69EC33,stroke:#2D69EC
+    classDef telemetry fill:#F9942033,stroke:#F99420
+    classDef platform fill:#35E47533,stroke:#35E475
+
+    class APP app
+    class METRICS,LOGS,TRACES telemetry
+    class OBS,DASH,ALERT,INVEST platform</code></pre>
+<p><strong>Figure 18.1 — The three pillars of observability</strong></p>
+<h2 id="183-observability-layers-in-aks">18.3 Observability layers in AKS</h2>
+<p>Monitoring should be designed across multiple layers.</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>What to monitor</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Azure infrastructure</td>
+<td>VM, disk, network, load balancer</td>
+<td>Node CPU and disk throughput</td>
+</tr>
+<tr>
+<td>Kubernetes cluster</td>
+<td>API, scheduler, controllers</td>
+<td>API server errors</td>
+</tr>
+<tr>
+<td>Node</td>
+<td>Resource pressure and health</td>
+<td>Memory pressure</td>
+</tr>
+<tr>
+<td>Pod and container</td>
+<td>Restarts and resource usage</td>
+<td>CrashLoopBackOff</td>
+</tr>
+<tr>
+<td>Application</td>
+<td>Latency and errors</td>
+<td>HTTP 500 rate</td>
+</tr>
+<tr>
+<td>Dependency</td>
+<td>Database and external API</td>
+<td>Query latency</td>
+</tr>
+<tr>
+<td>Business</td>
+<td>User and transaction outcomes</td>
+<td>Payment completion rate</td>
+</tr>
+</tbody>
+</table>
+<h3 id="1831-end-to-end-monitoring-architecture">18.3.1 End-to-end monitoring architecture</h3>
+<pre class="mermaid"><code>flowchart TB
+    subgraph Infrastructure["Infrastructure Monitoring"]
+        VM["Node Metrics"]
+        NET["Network Metrics"]
+        DISK["Storage Metrics"]
+    end
+
+    subgraph Kubernetes["Kubernetes Monitoring"]
+        POD["Pod and Container Metrics"]
+        K8S["Kubernetes Events"]
+        API["Control Plane Logs"]
+    end
+
+    subgraph Application["Application Monitoring"]
+        APP["Application Metrics"]
+        LOG["Application Logs"]
+        TRACE["Distributed Traces"]
+    end
+
+    VM --&gt; AZ["Azure Monitor"]
+    NET --&gt; AZ
+    DISK --&gt; AZ
+    POD --&gt; AZ
+    K8S --&gt; AZ
+    API --&gt; AZ
+    APP --&gt; AZ
+    LOG --&gt; AZ
+    TRACE --&gt; AZ
+
+    AZ --&gt; GRAFANA["Azure Managed Grafana"]
+    AZ --&gt; LA["Log Analytics"]
+    AZ --&gt; ALERT["Azure Monitor Alerts"]
+
+    classDef infra fill:#2D69EC33,stroke:#2D69EC
+    classDef kubernetes fill:#F9942033,stroke:#F99420
+    classDef application fill:#912FEA33,stroke:#912FEA
+    classDef monitoring fill:#35E47533,stroke:#35E475
+
+    class VM,NET,DISK infra
+    class POD,K8S,API kubernetes
+    class APP,LOG,TRACE application
+    class AZ,GRAFANA,LA,ALERT monitoring</code></pre>
+<p><strong>Figure 18.2 — Layered AKS observability architecture</strong></p>
+<h2 id="184-azure-monitor-architecture">18.4 Azure Monitor architecture</h2>
+<p>Azure Monitor is Microsoft's monitoring platform for collecting, analyzing, and acting on telemetry from Azure resources and applications.</p>
+<p>For AKS, important capabilities include:</p>
+<ul>
+<li>Azure Monitor metrics.</li>
+<li>Azure Monitor managed service for Prometheus.</li>
+<li>Container Insights.</li>
+<li>Log Analytics.</li>
+<li>Azure Managed Grafana.</li>
+<li>Application Insights.</li>
+<li>Azure Monitor alerts.</li>
+<li>AKS diagnostic settings.</li>
+</ul>
+<p>These services work together to provide infrastructure, Kubernetes, and application visibility. (<a href="https://learn.microsoft.com/azure/azure-monitor/containers/container-insights-overview">Kubernetes monitoring in Azure Monitor - Azure Monitor</a>; <a href="https://learn.microsoft.com/azure/aks/monitor-aks?WT.mc_id=AZ-MVP-5004796">Monitor Azure Kubernetes Service (AKS) - Azure Kubernetes Service</a>)</p>
+<h3 id="1841-monitoring-components">18.4.1 Monitoring components</h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Main responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Azure Monitor</td>
+<td>Central monitoring platform</td>
+</tr>
+<tr>
+<td>Azure Monitor workspace</td>
+<td>Stores managed Prometheus metrics</td>
+</tr>
+<tr>
+<td>Log Analytics workspace</td>
+<td>Stores and queries log data</td>
+</tr>
+<tr>
+<td>Managed Prometheus</td>
+<td>Collects and stores Prometheus-compatible metrics</td>
+</tr>
+<tr>
+<td>Container Insights</td>
+<td>Provides Kubernetes container and log monitoring</td>
+</tr>
+<tr>
+<td>Azure Managed Grafana</td>
+<td>Visualizes metrics and dashboards</td>
+</tr>
+<tr>
+<td>Application Insights</td>
+<td>Application performance monitoring</td>
+</tr>
+<tr>
+<td>Diagnostic settings</td>
+<td>Routes Azure resource logs to destinations</td>
+</tr>
+</tbody>
+</table>
+<p>A common architectural mistake is assuming that one workspace stores every kind of telemetry.</p>
+<p>Managed Prometheus metrics and Log Analytics logs have different storage and query models.</p>
+<h3 id="1842-aks-standard-versus-automatic-monitoring">18.4.2 AKS Standard versus Automatic monitoring</h3>
+<p>Current AKS documentation distinguishes between the monitoring defaults for AKS Standard and AKS Automatic.</p>
+<p>AKS Automatic provides a preconfigured monitoring baseline that includes Managed Prometheus and Container Insights. AKS Standard requires operators to configure the monitoring capabilities they need. (<a href="https://learn.microsoft.com/azure/aks/monitor-aks?WT.mc_id=AZ-MVP-5004796">Monitor Azure Kubernetes Service (AKS) - Azure Kubernetes Service</a>; <a href="https://learn.microsoft.com/en-us/azure/azure-monitor/containers/kubernetes-monitoring-enable?view=azs-1808">Enable Monitoring for Azure Kubernetes Service (AKS) Clusters - Azure Monitor</a>)</p>
+<p>This distinction matters when designing reusable Terraform modules and platform standards.</p>
+<h2 id="185-azure-monitor-managed-service-for-prometheus">18.5 Azure Monitor managed service for Prometheus</h2>
+<p>Prometheus is a widely adopted monitoring system in Kubernetes environments.</p>
+<p>It collects time-series metrics from applications and infrastructure components.</p>
+<p>Examples include:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>http_requests_total
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>http_request_duration_seconds
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>container_cpu_usage_seconds_total
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>container_memory_working_set_bytes
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>kube_pod_status_phase
+</span></code></pre></div>
+<h3 id="1851-prometheus-architecture">18.5.1 Prometheus architecture</h3>
+<p>Prometheus monitoring commonly follows this model:</p>
+<ol>
+<li>An application or exporter exposes a metrics endpoint.</li>
+<li>A collector scrapes the endpoint.</li>
+<li>Metrics are stored as time series.</li>
+<li>PromQL queries analyze the data.</li>
+<li>Dashboards visualize the results.</li>
+<li>Alert rules detect abnormal behavior.</li>
+</ol>
+<p>Azure Monitor managed service for Prometheus provides a managed metrics collection and storage experience compatible with Prometheus and PromQL.</p>
+<p>It reduces the need to operate a self-managed Prometheus server. (<a href="https://learn.microsoft.com/en-us/azure/azure-monitor/essentials/prometheus-metrics-overview">Overview of Azure Monitor with Prometheus - Azure Monitor</a>; <a href="https://learn.microsoft.com/azure/azure-monitor/containers/container-insights-overview">Kubernetes monitoring in Azure Monitor - Azure Monitor</a>)</p>
+<h3 id="1852-managed-prometheus-architecture">18.5.2 Managed Prometheus architecture</h3>
+<pre class="mermaid"><code>flowchart TB
+    APP["Application Metrics Endpoint"]
+    EXPORTER["Node / Kubernetes Exporters"]
+    AMA["Azure Monitor Agent"]
+    AMW["Azure Monitor Workspace"]
+    GRAFANA["Azure Managed Grafana"]
+    ALERT["Prometheus Alert Rules"]
+
+    APP --&gt; AMA
+    EXPORTER --&gt; AMA
+    AMA --&gt; AMW
+    AMW --&gt; GRAFANA
+    AMW --&gt; ALERT
+
+    classDef source fill:#2D69EC33,stroke:#2D69EC
+    classDef agent fill:#F9942033,stroke:#F99420
+    classDef platform fill:#35E47533,stroke:#35E475
+
+    class APP,EXPORTER source
+    class AMA agent
+    class AMW,GRAFANA,ALERT platform</code></pre>
+<p><strong>Figure 18.3 — Azure Monitor managed Prometheus</strong></p>
+<h3 id="1853-enable-managed-prometheus">18.5.3 Enable Managed Prometheus</h3>
+<p>An illustrative command for an AKS Standard cluster is:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>aks<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-platform-prod<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--name<span class="w"> </span>aks-platform-prod<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--enable-azure-monitor-metrics
+</span></code></pre></div>
+<p>To enable control-plane metrics as well, where supported:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>az<span class="w"> </span>aks<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-platform-prod<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--name<span class="w"> </span>aks-platform-prod<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--enable-control-plane-metrics
+</span></code></pre></div>
+<p>Control-plane metrics and control-plane logs are different telemetry sources. Enabling one does not automatically enable the other.</p>
+<p>The monitoring configuration requires an Azure Monitor workspace and appropriate permissions. (<a href="https://learn.microsoft.com/en-us/azure/azure-monitor/containers/kubernetes-monitoring-enable?view=azs-1808">Enable Monitoring for Azure Kubernetes Service (AKS) Clusters - Azure Monitor</a>; <a href="https://learn.microsoft.com/en-us/azure/azure-monitor/containers/kubernetes-monitoring-enable?tabs=create-portal">Enable Monitoring for Azure Kubernetes Service (AKS) Clusters - Azure Monitor</a>)</p>
+<h3 id="1854-prometheus-metric-design">18.5.4 Prometheus metric design</h3>
+<p>Avoid collecting every available metric without a clear operational purpose.</p>
+<p>High-cardinality metrics can increase ingestion and query costs.</p>
+<p>For example, adding customer IDs, request IDs, or unique transaction IDs as metric labels can generate an extremely large number of time series.</p>
+<p>Prefer bounded dimensions such as:</p>
+<ul>
+<li>Application name.</li>
+<li>Environment.</li>
+<li>Region.</li>
+<li>HTTP status class.</li>
+<li>Service operation.</li>
+<li>Deployment version, where useful and controlled.</li>
+</ul>
+<p>Put unique request and transaction identifiers in traces or logs instead of metric labels.</p>
+<h2 id="186-grafana-dashboards">18.6 Grafana dashboards</h2>
+<p>Grafana provides dashboards for visualizing time-series metrics and other monitoring data sources.</p>
+<p>Azure Managed Grafana is a managed Grafana service that integrates with Azure Monitor.</p>
+<h3 id="1861-recommended-dashboard-structure">18.6.1 Recommended dashboard structure</h3>
+<p>An enterprise AKS monitoring platform should provide dashboards at multiple levels.</p>
+<table>
+<thead>
+<tr>
+<th>Dashboard</th>
+<th>Intended audience</th>
+<th>Key information</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enterprise overview</td>
+<td>Leadership and platform operations</td>
+<td>Cluster health and service availability</td>
+</tr>
+<tr>
+<td>Cluster overview</td>
+<td>Platform engineering</td>
+<td>Node health, pod status, capacity</td>
+</tr>
+<tr>
+<td>Namespace overview</td>
+<td>Application teams</td>
+<td>Workload status and resource consumption</td>
+</tr>
+<tr>
+<td>Application overview</td>
+<td>Developers and SREs</td>
+<td>Latency, errors, throughput</td>
+</tr>
+<tr>
+<td>Dependency overview</td>
+<td>Application and database teams</td>
+<td>Database and external API performance</td>
+</tr>
+<tr>
+<td>Capacity dashboard</td>
+<td>Platform engineering</td>
+<td>Resource utilization and growth</td>
+</tr>
+</tbody>
+</table>
+<h3 id="1862-example-dashboard-layout">18.6.2 Example dashboard layout</h3>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g3">
+  <p><strong>AKS production platform overview</strong></p>
+  <div class="ak-fig__grid ak-fig__grid--2 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3">
+        <p class="ak-fig__text ak-fig__t--xs ak-fig__t--strong ak-fig--green ak-fig__ink">Cluster availability</p>
+        <p class="ak-fig__title ak-fig--green ak-fig__ink ak-fig__title--lg">99.95%</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3">
+        <p class="ak-fig__text ak-fig__t--xs ak-fig__t--strong ak-fig--blue ak-fig__ink">Healthy nodes</p>
+        <p class="ak-fig__title ak-fig--blue ak-fig__ink ak-fig__title--lg">12 / 12</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p3">
+        <p class="ak-fig__text ak-fig__t--xs ak-fig__t--strong ak-fig--amber ak-fig__ink">CPU utilization</p>
+        <p class="ak-fig__title ak-fig--amber ak-fig__ink ak-fig__title--lg">64%</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--red ak-fig--tint ak-fig--p3">
+        <p class="ak-fig__text ak-fig__t--xs ak-fig__t--strong ak-fig--red ak-fig__ink">Active alerts</p>
+        <p class="ak-fig__title ak-fig--red ak-fig__ink ak-fig__title--lg">3</p>
+      </div>
+    </div>
+  </div>
+  <p class="ak-fig__text ak-fig__t--xs ak-fig__t--muted">Illustrative dashboard values, not live AKS telemetry.</p>
+</div>
+
+<h3 id="1863-dashboard-design-principles">18.6.3 Dashboard design principles</h3>
+<ul>
+<li>Show service health before infrastructure detail.</li>
+<li>Separate production and non-production views.</li>
+<li>Use consistent environment and cluster labels.</li>
+<li>Display time ranges and data freshness.</li>
+<li>Include links to relevant logs and traces.</li>
+<li>Avoid excessive panels that obscure important signals.</li>
+<li>Use shared dashboards as the starting point for investigation.</li>
+</ul>
+<h2 id="187-container-insights-and-log-analytics">18.7 Container Insights and Log Analytics</h2>
+<p>Container Insights provides Kubernetes monitoring and log collection capabilities through Azure Monitor.</p>
+<p>It can collect information such as:</p>
+<ul>
+<li>Container stdout and stderr logs.</li>
+<li>Kubernetes events.</li>
+<li>Pod and node inventory.</li>
+<li>Container resource usage.</li>
+<li>Workload health information.</li>
+</ul>
+<p>Log Analytics provides a query environment using Kusto Query Language (KQL).</p>
+<h3 id="1871-log-collection-architecture">18.7.1 Log collection architecture</h3>
+<pre class="mermaid"><code>flowchart TB
+    POD["Application Containers"]
+    NODE["AKS Nodes"]
+    EVENT["Kubernetes Events"]
+    AMA["Azure Monitor Agent"]
+    LAW["Log Analytics Workspace"]
+    KQL["KQL Queries"]
+    DASH["Operational Dashboards"]
+
+    POD --&gt; AMA
+    NODE --&gt; AMA
+    EVENT --&gt; AMA
+    AMA --&gt; LAW
+    LAW --&gt; KQL
+    KQL --&gt; DASH
+
+    classDef source fill:#2D69EC33,stroke:#2D69EC
+    classDef collection fill:#F9942033,stroke:#F99420
+    classDef analysis fill:#35E47533,stroke:#35E475
+
+    class POD,NODE,EVENT source
+    class AMA collection
+    class LAW,KQL,DASH analysis</code></pre>
+<p><strong>Figure 18.4 — Container Insights log collection</strong></p>
+<h3 id="1872-enable-container-insights">18.7.2 Enable Container Insights</h3>
+<p>For AKS Standard, an illustrative command is:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>az<span class="w"> </span>aks<span class="w"> </span>enable-addons<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>--addons<span class="w"> </span>monitoring<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>--name<span class="w"> </span>aks-platform-prod<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-platform-prod<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>--workspace-resource-id<span class="w"> </span><span class="s2">"&lt;LOG-ANALYTICS-WORKSPACE-RESOURCE-ID&gt;"</span>
+</span></code></pre></div>
+<p>Monitoring configuration should be reviewed against the current Azure Monitor onboarding process. Some configurations enable Prometheus and container logging together; others enable them separately.</p>
+<h3 id="1873-example-kql-queries">18.7.3 Example KQL queries</h3>
+<p>Find container errors:</p>
+<div class="language-kusto highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">ContainerLogV2</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="n">ago</span><span class="p">(</span><span class="mi">1</span><span class="n">h</span><span class="p">)</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">LogMessage</span><span class="w"> </span><span class="n">has_any</span><span class="w"> </span><span class="p">(</span><span class="s">"ERROR"</span><span class="p">,</span><span class="w"> </span><span class="s">"Exception"</span><span class="p">,</span><span class="w"> </span><span class="s">"Failed"</span><span class="p">)</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="p">|</span><span class="w"> </span><span class="k">project</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="p">,</span><span class="w"> </span><span class="n">PodNamespace</span><span class="p">,</span><span class="w"> </span><span class="n">PodName</span><span class="p">,</span><span class="w"> </span><span class="n">ContainerName</span><span class="p">,</span><span class="w"> </span><span class="n">LogMessage</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="p">|</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="w"> </span><span class="n">desc</span>
+</span></code></pre></div>
+<p>Find restarted containers:</p>
+<div class="language-kusto highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">KubePodInventory</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="n">ago</span><span class="p">(</span><span class="mi">24</span><span class="n">h</span><span class="p">)</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="p">|</span><span class="w"> </span><span class="k">summarize</span><span class="w"> </span><span class="n">LatestRestartCount</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">max</span><span class="p">(</span><span class="n">ContainerRestartCount</span><span class="p">)</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">    </span><span class="k">by</span><span class="w"> </span><span class="n">ClusterName</span><span class="p">,</span><span class="w"> </span><span class="n">Namespace</span><span class="p">,</span><span class="w"> </span><span class="n">PodName</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">LatestRestartCount</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="mi">0</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="p">|</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">LatestRestartCount</span><span class="w"> </span><span class="n">desc</span>
+</span></code></pre></div>
+<p>Inspect Kubernetes events:</p>
+<div class="language-kusto highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">KubeEvents</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="n">ago</span><span class="p">(</span><span class="mi">6</span><span class="n">h</span><span class="p">)</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="p">|</span><span class="w"> </span><span class="k">project</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="p">,</span><span class="w"> </span><span class="n">Namespace</span><span class="p">,</span><span class="w"> </span><span class="n">Name</span><span class="p">,</span><span class="w"> </span><span class="n">Reason</span><span class="p">,</span><span class="w"> </span><span class="n">Message</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="p">|</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="w"> </span><span class="n">desc</span>
+</span></code></pre></div>
+<p>The exact table names and columns depend on the collection mode and schema configuration. Validate the available tables in the target Log Analytics workspace before operationalizing queries.</p>
+<h3 id="1874-log-collection-governance">18.7.4 Log collection governance</h3>
+<p>Not every log should be collected indefinitely.</p>
+<p>Define:</p>
+<ul>
+<li>Which namespaces are collected.</li>
+<li>Which container logs are retained.</li>
+<li>Whether debug logs are excluded.</li>
+<li>How sensitive data is removed before logging.</li>
+<li>Which tables need longer retention.</li>
+<li>Which teams can query production logs.</li>
+<li>How ingestion costs are monitored.</li>
+</ul>
+<p>Never write passwords, access tokens, private keys, or sensitive customer information into application logs.</p>
+<h2 id="188-application-insights-and-opentelemetry">18.8 Application Insights and OpenTelemetry</h2>
+<p>Infrastructure metrics tell operators whether the platform is healthy. Application telemetry explains whether the services running on that platform are behaving correctly.</p>
+<p>Application Insights provides application performance monitoring capabilities through Azure Monitor.</p>
+<p>OpenTelemetry provides a vendor-neutral instrumentation model for metrics, logs, and traces.</p>
+<h3 id="1881-why-opentelemetry-matters">18.8.1 Why OpenTelemetry matters</h3>
+<p>In a microservices environment, a single user request may travel through several services.</p>
+<p>For example:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Mobile Application
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>       |
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>       v
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>API Gateway
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>       |
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>       v
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>Orders Service
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>       |
+</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>       +------&gt; Payments Service
+</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>       |
+</span><span id="__span-7-11"><a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>       +------&gt; Inventory Service
+</span><span id="__span-7-12"><a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>       |
+</span><span id="__span-7-13"><a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>       v
+</span><span id="__span-7-14"><a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>Database
+</span></code></pre></div>
+<p>If the request takes five seconds, infrastructure metrics alone may not identify which component caused the delay.</p>
+<p>Distributed tracing provides a view of the request across the service boundaries.</p>
+<h3 id="1882-opentelemetry-architecture">18.8.2 OpenTelemetry architecture</h3>
+<pre class="mermaid"><code>flowchart TB
+    CLIENT["Client Request"]
+    API["API Gateway"]
+    ORDERS["Orders Service"]
+    PAYMENTS["Payments Service"]
+    INVENTORY["Inventory Service"]
+    DB["Database"]
+
+    API --&gt; ORDERS
+    ORDERS --&gt; PAYMENTS
+    ORDERS --&gt; INVENTORY
+    ORDERS --&gt; DB
+
+    API --&gt; OTEL["OpenTelemetry Collector"]
+    ORDERS --&gt; OTEL
+    PAYMENTS --&gt; OTEL
+    INVENTORY --&gt; OTEL
+
+    OTEL --&gt; AI["Application Insights / Azure Monitor"]
+    AI --&gt; TRACE["Distributed Trace Analysis"]
+
+    classDef service fill:#2D69EC33,stroke:#2D69EC
+    classDef telemetry fill:#F9942033,stroke:#F99420
+    classDef backend fill:#35E47533,stroke:#35E475
+
+    class CLIENT,API,ORDERS,PAYMENTS,INVENTORY,DB service
+    class OTEL telemetry
+    class AI,TRACE backend</code></pre>
+<p><strong>Figure 18.5 — OpenTelemetry distributed tracing architecture</strong></p>
+<h3 id="1883-trace-context-propagation">18.8.3 Trace context propagation</h3>
+<p>For distributed tracing to work, services must propagate trace context between requests.</p>
+<p>OpenTelemetry commonly uses W3C Trace Context headers:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>traceparent
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>tracestate
+</span></code></pre></div>
+<p>A service should:</p>
+<ol>
+<li>Extract incoming trace context.</li>
+<li>Create a span for its operation.</li>
+<li>Propagate trace context to downstream calls.</li>
+<li>Record useful attributes.</li>
+<li>Export telemetry through an approved collector or exporter.</li>
+</ol>
+<p>A trace without context propagation may appear as several unrelated requests rather than one end-to-end transaction.</p>
+<h3 id="1884-instrumentation-practices">18.8.4 Instrumentation practices</h3>
+<p>Instrument applications to capture:</p>
+<ul>
+<li>HTTP request duration.</li>
+<li>HTTP response status.</li>
+<li>Database operation duration.</li>
+<li>External dependency calls.</li>
+<li>Queue processing duration.</li>
+<li>Exceptions.</li>
+<li>Business transaction outcomes.</li>
+</ul>
+<p>Avoid capturing sensitive payloads or credentials in spans.</p>
+<p>Use consistent service attributes such as:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>service.name
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>service.namespace
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>service.version
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>deployment.environment.name
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>cloud.region
+</span></code></pre></div>
+<p>These attributes help filter and correlate telemetry across environments and services.</p>
+<p>OpenTelemetry integration with Azure Monitor and Application Insights continues to evolve. Check the current support and onboarding documentation for the chosen instrumentation and export model.</p>
+<h2 id="189-slis-slos-and-error-budgets">18.9 SLIs, SLOs, and error budgets</h2>
+<p>A monitoring platform should measure service reliability, not simply infrastructure utilization.</p>
+<p>Site Reliability Engineering introduces three useful concepts:</p>
+<ul>
+<li><strong>Service Level Indicator (SLI):</strong> A measurement of service behavior.</li>
+<li><strong>Service Level Objective (SLO):</strong> A target for that measurement over a defined period.</li>
+<li><strong>Error budget:</strong> The amount of unreliability permitted by the SLO.</li>
+</ul>
+<h3 id="1891-example-service-indicators">18.9.1 Example service indicators</h3>
+<table>
+<thead>
+<tr>
+<th>Service characteristic</th>
+<th>SLI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Availability</td>
+<td>Percentage of valid requests completed successfully</td>
+</tr>
+<tr>
+<td>Latency</td>
+<td>Percentage of requests completed within a threshold</td>
+</tr>
+<tr>
+<td>Error rate</td>
+<td>Percentage of requests returning errors</td>
+</tr>
+<tr>
+<td>Throughput</td>
+<td>Successful requests per second</td>
+</tr>
+<tr>
+<td>Data processing</td>
+<td>Percentage of messages processed within target time</td>
+</tr>
+</tbody>
+</table>
+<h3 id="1892-example-slo">18.9.2 Example SLO</h3>
+<p>Suppose a customer-facing API has an availability SLO of 99.9% over a rolling 30-day period.</p>
+<p>The error budget is:</p>
+<div class="arithmatex">\[
+100\%-99.9\%=0.1\%
+\]</div>
+<p>For a 30-day period of 43,200 minutes:</p>
+<div class="arithmatex">\[
+43,200 \times 0.001 = 43.2 \text{ minutes}
+\]</div>
+<p>This means approximately 43.2 minutes of unavailability can occur during the measurement window before the SLO is violated, assuming the SLI is based on time availability.</p>
+<p>A request-based SLI may produce a different interpretation, so define the measurement precisely.</p>
+<h3 id="1893-multi-level-slo-architecture">18.9.3 Multi-level SLO architecture</h3>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Example SLO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform</td>
+<td>AKS cluster API and node availability</td>
+</tr>
+<tr>
+<td>Application</td>
+<td>Orders API successful request percentage</td>
+</tr>
+<tr>
+<td>Dependency</td>
+<td>Database availability and latency</td>
+</tr>
+<tr>
+<td>Business transaction</td>
+<td>Successful checkout completion</td>
+</tr>
+</tbody>
+</table>
+<p>The most valuable SLOs represent user-visible service outcomes rather than internal infrastructure metrics alone.</p>
+<h2 id="1810-alerting-strategy">18.10 Alerting strategy</h2>
+<p>Alerting should identify actionable problems.</p>
+<p>Too many alerts create alert fatigue. Too few alerts allow incidents to remain undetected.</p>
+<p>A useful classification is:</p>
+<table>
+<thead>
+<tr>
+<th>Severity</th>
+<th>Example</th>
+<th>Expected response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Critical</td>
+<td>Customer-facing service unavailable</td>
+<td>Immediate incident response</td>
+</tr>
+<tr>
+<td>High</td>
+<td>Error budget burn rate exceeds threshold</td>
+<td>Urgent investigation</td>
+</tr>
+<tr>
+<td>Medium</td>
+<td>Node capacity approaching limit</td>
+<td>Planned remediation</td>
+</tr>
+<tr>
+<td>Low</td>
+<td>Non-production workload restart</td>
+<td>Normal operational review</td>
+</tr>
+</tbody>
+</table>
+<h3 id="18101-infrastructure-alerts">18.10.1 Infrastructure alerts</h3>
+<p>Examples:</p>
+<ul>
+<li>Node not ready.</li>
+<li>Persistent disk capacity near exhaustion.</li>
+<li>Node memory pressure.</li>
+<li>Cluster autoscaler unable to scale.</li>
+<li>API server availability issue.</li>
+<li>High container restart rate.</li>
+</ul>
+<h3 id="18102-application-alerts">18.10.2 Application alerts</h3>
+<p>Examples:</p>
+<ul>
+<li>HTTP 5xx rate above threshold.</li>
+<li>Request latency above SLO.</li>
+<li>Database connection failures.</li>
+<li>Queue backlog growing.</li>
+<li>External dependency failure.</li>
+<li>Business transaction failure rate increasing.</li>
+</ul>
+<h3 id="18103-alert-design-principles">18.10.3 Alert design principles</h3>
+<p>A good alert should answer:</p>
+<ol>
+<li>What failed?</li>
+<li>Which service or cluster is affected?</li>
+<li>How severe is the issue?</li>
+<li>What is the user impact?</li>
+<li>When did it start?</li>
+<li>Where can the responder investigate?</li>
+<li>What action should be taken?</li>
+</ol>
+<p>Use runbooks and links to relevant dashboards, logs, and traces.</p>
+<h2 id="1811-monitoring-configuration-using-terraform">18.11 Monitoring configuration using Terraform</h2>
+<p>Monitoring resources should be provisioned consistently through infrastructure as code.</p>
+<p>A typical enterprise monitoring foundation includes:</p>
+<ul>
+<li>Azure Monitor workspace.</li>
+<li>Log Analytics workspace.</li>
+<li>Azure Managed Grafana.</li>
+<li>AKS monitoring integration.</li>
+<li>Diagnostic settings.</li>
+<li>Alerts and action groups.</li>
+<li>Retention configuration.</li>
+</ul>
+<h3 id="18111-create-monitoring-workspaces">18.11.1 Create monitoring workspaces</h3>
+<p>Illustrative Terraform:</p>
+<div class="language-hcl highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="kr">resource</span><span class="w"> </span><span class="nc">"azurerm_monitor_workspace"</span><span class="w"> </span><span class="nv">"prometheus"</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">  </span><span class="na">name</span><span class="w">                </span><span class="o">=</span><span class="w"> </span><span class="s2">"amw-platform-prod"</span>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">  </span><span class="na">resource_group_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">azurerm_resource_group.main.name</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">  </span><span class="na">location</span><span class="w">            </span><span class="o">=</span><span class="w"> </span><span class="nv">azurerm_resource_group.main.location</span>
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="p">}</span>
+</span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>
+</span><span id="__span-10-7"><a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="kr">resource</span><span class="w"> </span><span class="nc">"azurerm_log_analytics_workspace"</span><span class="w"> </span><span class="nv">"logs"</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-10-8"><a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="w">  </span><span class="na">name</span><span class="w">                </span><span class="o">=</span><span class="w"> </span><span class="s2">"law-platform-prod"</span>
+</span><span id="__span-10-9"><a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="w">  </span><span class="na">resource_group_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">azurerm_resource_group.main.name</span>
+</span><span id="__span-10-10"><a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="w">  </span><span class="na">location</span><span class="w">            </span><span class="o">=</span><span class="w"> </span><span class="nv">azurerm_resource_group.main.location</span>
+</span><span id="__span-10-11"><a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="w">  </span><span class="na">sku</span><span class="w">                 </span><span class="o">=</span><span class="w"> </span><span class="s2">"PerGB2018"</span>
+</span><span id="__span-10-12"><a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="w">  </span><span class="na">retention_in_days</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="m">90</span>
+</span><span id="__span-10-13"><a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>The Azure Monitor workspace stores managed Prometheus metrics, while the Log Analytics workspace stores collected logs.</p>
+<h3 id="18112-enable-aks-metrics-integration">18.11.2 Enable AKS metrics integration</h3>
+<p>The AzureRM provider supports AKS monitoring configuration, but the exact resource arguments should be checked against the selected provider version.</p>
+<p>Where appropriate, the cluster configuration can enable managed Prometheus and reference the Azure Monitor workspace.</p>
+<p>An illustrative Azure CLI alternative is:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>az<span class="w"> </span>aks<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-platform-prod<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">  </span>--name<span class="w"> </span>aks-platform-prod<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="w">  </span>--enable-azure-monitor-metrics<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="w">  </span>--azure-monitor-workspace-resource-id<span class="w"> </span><span class="s2">"&lt;AMW-RESOURCE-ID&gt;"</span>
+</span></code></pre></div>
+<h3 id="18113-configure-diagnostic-settings">18.11.3 Configure diagnostic settings</h3>
+<p>Control-plane logs should be routed through AKS diagnostic settings to an approved destination.</p>
+<p>An illustrative Terraform resource is:</p>
+<div class="language-hcl highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="kr">resource</span><span class="w"> </span><span class="nc">"azurerm_monitor_diagnostic_setting"</span><span class="w"> </span><span class="nv">"aks"</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="w">  </span><span class="na">name</span><span class="w">                       </span><span class="o">=</span><span class="w"> </span><span class="s2">"aks-platform-diagnostics"</span>
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">  </span><span class="na">target_resource_id</span><span class="w">         </span><span class="o">=</span><span class="w"> </span><span class="nv">azurerm_kubernetes_cluster.main.id</span>
+</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">  </span><span class="na">log_analytics_workspace_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">azurerm_log_analytics_workspace.logs.id</span>
+</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>
+</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="w">  </span><span class="nb">enabled_log</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-12-7"><a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="w">    </span><span class="na">category</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"kube-audit"</span>
+</span><span id="__span-12-8"><a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-12-9"><a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>
+</span><span id="__span-12-10"><a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="w">  </span><span class="nb">enabled_log</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-12-11"><a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="w">    </span><span class="na">category</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"kube-audit-admin"</span>
+</span><span id="__span-12-12"><a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-12-13"><a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>
+</span><span id="__span-12-14"><a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a><span class="w">  </span><span class="nb">enabled_log</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-12-15"><a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a><span class="w">    </span><span class="na">category</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"kube-apiserver"</span>
+</span><span id="__span-12-16"><a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-12-17"><a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a>
+</span><span id="__span-12-18"><a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a><span class="w">  </span><span class="nb">metric</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-12-19"><a id="__codelineno-12-19" name="__codelineno-12-19" href="#__codelineno-12-19"></a><span class="w">    </span><span class="na">category</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"AllMetrics"</span>
+</span><span id="__span-12-20"><a id="__codelineno-12-20" name="__codelineno-12-20" href="#__codelineno-12-20"></a><span class="w">    </span><span class="na">enabled</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="no">true</span>
+</span><span id="__span-12-21"><a id="__codelineno-12-21" name="__codelineno-12-21" href="#__codelineno-12-21"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-12-22"><a id="__codelineno-12-22" name="__codelineno-12-22" href="#__codelineno-12-22"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>The supported diagnostic categories vary by resource and may change. Validate the categories available for the AKS resource before deploying this example.</p>
+<h2 id="1812-monitoring-cost-optimization">18.12 Monitoring cost optimization</h2>
+<p>Monitoring costs can become significant in large Kubernetes environments.</p>
+<p>The primary cost drivers include:</p>
+<ul>
+<li>Log ingestion volume.</li>
+<li>Log retention.</li>
+<li>Metrics ingestion and query patterns.</li>
+<li>High-cardinality time series.</li>
+<li>Application tracing volume.</li>
+<li>Diagnostic log volume.</li>
+<li>Duplicate telemetry collection.</li>
+</ul>
+<h3 id="18121-cost-optimization-techniques">18.12.1 Cost optimization techniques</h3>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Optimization</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Container logs</td>
+<td>Exclude unnecessary debug and noisy logs</td>
+</tr>
+<tr>
+<td>Prometheus metrics</td>
+<td>Limit unnecessary scraping</td>
+</tr>
+<tr>
+<td>Metric labels</td>
+<td>Avoid high-cardinality dimensions</td>
+</tr>
+<tr>
+<td>Traces</td>
+<td>Use appropriate sampling</td>
+</tr>
+<tr>
+<td>Retention</td>
+<td>Match retention to operational and compliance requirements</td>
+</tr>
+<tr>
+<td>Workspaces</td>
+<td>Design appropriate separation by environment and region</td>
+</tr>
+<tr>
+<td>Dashboards</td>
+<td>Avoid expensive, overly broad queries</td>
+</tr>
+<tr>
+<td>Diagnostic logs</td>
+<td>Enable only required categories</td>
+</tr>
+</tbody>
+</table>
+<p>Azure Monitor managed Prometheus and Log Analytics have different pricing models. Estimate costs before onboarding large clusters and monitor ingestion after rollout. (<a href="https://learn.microsoft.com/en-us/azure/azure-monitor/essentials/prometheus-metrics-overview">Overview of Azure Monitor with Prometheus - Azure Monitor</a>; <a href="https://learn.microsoft.com/en-us/azure/architecture/aws-professional/eks-to-aks/monitoring">Kubernetes Monitoring and Logging - Azure Architecture Center</a>)</p>
+<h3 id="18122-sampling-and-trace-volume">18.12.2 Sampling and trace volume</h3>
+<p>A service receiving millions of requests per day may not need to retain every successful trace.</p>
+<p>Use an appropriate sampling strategy:</p>
+<ul>
+<li>Retain errors and failures.</li>
+<li>Retain slow requests.</li>
+<li>Sample normal successful traffic.</li>
+<li>Preserve sufficient context for incident investigation.</li>
+<li>Ensure trace correlation remains useful across services.</li>
+</ul>
+<p>Sampling must be designed consistently across distributed services. Independent sampling decisions at each microservice can create incomplete traces.</p>
+<h2 id="1813-troubleshooting-observability">18.13 Troubleshooting observability</h2>
+<h3 id="18131-metrics-are-missing">18.13.1 Metrics are missing</h3>
+<p>Possible causes:</p>
+<ul>
+<li>Managed Prometheus is not enabled.</li>
+<li>Azure Monitor Agent is not running.</li>
+<li>Metrics endpoint is unavailable.</li>
+<li>Scrape configuration is incorrect.</li>
+<li>Network connectivity is blocked.</li>
+<li>Metric labels or allow-lists exclude required data.</li>
+</ul>
+<p>Useful commands:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>kube-system
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>kubectl<span class="w"> </span>get<span class="w"> </span>daemonsets<span class="w"> </span>-n<span class="w"> </span>kube-system
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>kubectl<span class="w"> </span>get<span class="w"> </span>services<span class="w"> </span>-A
+</span></code></pre></div>
+<p>Check the Azure Monitor workspace and the cluster's monitoring integration.</p>
+<h3 id="18132-container-logs-are-missing">18.13.2 Container logs are missing</h3>
+<p>Possible causes:</p>
+<ul>
+<li>Container Insights is not enabled.</li>
+<li>The Azure Monitor agent is unhealthy.</li>
+<li>Collection settings exclude the namespace.</li>
+<li>The application writes logs to files instead of stdout/stderr.</li>
+<li>The Log Analytics workspace or destination configuration is incorrect.</li>
+</ul>
+<p>Check agent health:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>kube-system<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>ama
+</span></code></pre></div>
+<p>Verify that the application emits structured logs to standard output and standard error where appropriate.</p>
+<h3 id="18133-distributed-traces-are-incomplete">18.13.3 Distributed traces are incomplete</h3>
+<p>Possible causes:</p>
+<ul>
+<li>OpenTelemetry instrumentation is missing.</li>
+<li>Trace context is not propagated.</li>
+<li>An intermediary removes tracing headers.</li>
+<li>Sampling configuration is inconsistent.</li>
+<li>An exporter is failing.</li>
+<li>Sensitive or malformed attributes are rejected by the telemetry pipeline.</li>
+</ul>
+<p>Investigate a single request from the gateway through every downstream service.</p>
+<h3 id="18134-alerts-are-not-firing">18.13.4 Alerts are not firing</h3>
+<p>Check:</p>
+<ul>
+<li>Metric or query correctness.</li>
+<li>Evaluation frequency.</li>
+<li>Thresholds.</li>
+<li>Alert state.</li>
+<li>Action group configuration.</li>
+<li>Notification destination.</li>
+<li>Permissions and resource scope.</li>
+<li>Data ingestion delays.</li>
+</ul>
+<p>An alert should be tested by generating a controlled condition in a non-production environment.</p>
+<h2 id="1814-enterprise-observability-operating-model">18.14 Enterprise observability operating model</h2>
+<p>An enterprise platform should define clear responsibilities for telemetry ownership.</p>
+<table>
+<thead>
+<tr>
+<th>Team</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform engineering</td>
+<td>Cluster and node monitoring</td>
+</tr>
+<tr>
+<td>Application teams</td>
+<td>Application metrics, logs, and traces</td>
+</tr>
+<tr>
+<td>Database team</td>
+<td>Database health and performance</td>
+</tr>
+<tr>
+<td>SRE</td>
+<td>SLOs, alerting, incident response</td>
+</tr>
+<tr>
+<td>Security operations</td>
+<td>Security monitoring and threat detection</td>
+</tr>
+<tr>
+<td>FinOps</td>
+<td>Monitoring ingestion and retention cost management</td>
+</tr>
+</tbody>
+</table>
+<p>A shared observability platform should provide common dashboards, naming standards, metric conventions, alert routing, and access governance.</p>
+<h2 id="1815-enterprise-aks-observability-baseline">18.15 Enterprise AKS observability baseline</h2>
+<h3 id="infrastructure-and-kubernetes">Infrastructure and Kubernetes</h3>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Node metrics collected.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Pod and container metrics collected.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Cluster health dashboards available.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Control-plane logs configured.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Kubernetes events collected.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Node capacity alerts configured.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Restart and crash-loop alerts configured.</li>
+</ul>
+<h3 id="application-telemetry">Application telemetry</h3>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> OpenTelemetry instrumentation implemented.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> HTTP request metrics collected.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Distributed tracing enabled.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Trace context propagated between services.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Structured logging implemented.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Sensitive data excluded from logs.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Application dashboards created.</li>
+</ul>
+<h3 id="reliability">Reliability</h3>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> SLIs defined for critical services.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> SLOs approved.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Error budgets monitored.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Critical alerts mapped to incident response.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Runbooks available.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Synthetic availability checks implemented where appropriate.</li>
+</ul>
+<h3 id="governance-and-cost">Governance and cost</h3>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Monitoring workspaces provisioned through Terraform.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Data retention policies defined.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Log collection filters configured.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Prometheus cardinality controlled.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Trace sampling configured.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Monitoring ingestion costs reviewed.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Access to production telemetry restricted.</li>
+</ul>
+<h2 id="1816-chapter-summary">18.16 Chapter summary</h2>
+<p>Observability is essential for operating microservices reliably on AKS.</p>
+<p>Azure Monitor provides the platform for collecting and analyzing infrastructure and application telemetry. Managed Prometheus provides Kubernetes metrics, Grafana provides visualization, and Container Insights provides container and Kubernetes log monitoring.</p>
+<p>OpenTelemetry adds vendor-neutral instrumentation and distributed tracing across microservices.</p>
+<p>A mature monitoring architecture goes beyond dashboards. It defines meaningful SLIs and SLOs, actionable alerts, operational runbooks, data-retention policies, and cost controls.</p>
+<p>The most important principles are:</p>
+<ol>
+<li>Monitor infrastructure, Kubernetes, applications, dependencies, and business outcomes.</li>
+<li>Use metrics, logs, and traces together.</li>
+<li>Use Managed Prometheus for Kubernetes time-series metrics.</li>
+<li>Use Log Analytics for log analysis.</li>
+<li>Use Grafana for operational visualization.</li>
+<li>Instrument applications using OpenTelemetry.</li>
+<li>Define user-focused SLIs and SLOs.</li>
+<li>Make alerts actionable.</li>
+<li>Control telemetry volume and cardinality.</li>
+<li>Treat observability as a shared platform capability.</li>
+</ol>
+<h3 id="references">References</h3>
+<ul>
+<li><a href="https://learn.microsoft.com/en-us/azure/aks/monitor-aks">Monitor AKS</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/containers/container-insights-overview">Kubernetes monitoring in Azure Monitor</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/containers/kubernetes-monitoring-enable">Enable AKS monitoring</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/essentials/prometheus-metrics-overview">Azure Monitor managed Prometheus</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/managed-grafana/overview">Azure Managed Grafana</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/containers/container-insights-overview">Container Insights</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/app/app-insights-overview">Application Insights</a></li>
+<li><a href="https://opentelemetry.io/docs/">OpenTelemetry documentation</a></li>
+<li><a href="https://learn.microsoft.com/en-us/kusto/query/">Kusto Query Language</a></li>
+<li><a href="https://azure.microsoft.com/en-us/pricing/details/monitor/">Azure Monitor pricing</a></li>
+</ul>
+
+
+
+
+
+
+
+
+
+  
+
+
+
+
+                
+  
+
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../17-storage-databases/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Storage, Databases, and Persistent Data for AKS">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Storage, Databases, and Persistent Data for AKS
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../19-secrets-configuration/" class="md-footer__link md-footer__link--next" aria-label="Next: Secrets Management and Configuration for AKS">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Secrets Management and Configuration for AKS
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      &copy; Copyright 2018–2026 <a href="https://anjikeesari.com/"  target="_blank" rel="noopener">Anji Keesari</a> - All Rights Reserved
+
+    </div>
+  
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/akeesari" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M202.1 328.7c0 20.9-10.9 55.1-36.7 55.1s-36.7-34.2-36.7-55.1 10.9-55.1 36.7-55.1 36.7 34.2 36.7 55.1M496 278.2c0 31.9-3.2 65.7-17.5 95-37.9 76.6-142.1 74.8-216.7 74.8-75.8 0-186.2 2.7-225.6-74.8-14.6-29-20.2-63.1-20.2-95 0-41.9 13.9-81.5 41.5-113.6-5.2-15.8-7.7-32.4-7.7-48.8 0-21.5 4.9-32.3 14.6-51.8 45.3 0 74.3 9 108.8 36 29-6.9 58.8-10 88.7-10 27 0 54.2 2.9 80.4 9.2 34-26.7 63-35.2 107.8-35.2 9.8 19.5 14.6 30.3 14.6 51.8 0 16.4-2.6 32.7-7.7 48.2 27.5 32.4 39 72.3 39 114.2m-64.3 50.5c0-43.9-26.7-82.6-73.5-82.6-18.9 0-37 3.4-56 6-14.9 2.3-29.8 3.2-45.1 3.2-15.2 0-30.1-.9-45.1-3.2-18.7-2.6-37-6-56-6-46.8 0-73.5 38.7-73.5 82.6 0 87.8 80.4 101.3 150.4 101.3h48.2c70.3 0 150.6-13.4 150.6-101.3m-82.6-55.1c-25.8 0-36.7 34.2-36.7 55.1s10.9 55.1 36.7 55.1 36.7-34.2 36.7-55.1-10.9-55.1-36.7-55.1"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/in/anjikeesari" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://medium.com/@anjkeesari" target="_blank" rel="noopener" title="medium.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M369.4 32c43.4 0 78.6 35.2 78.6 78.6v83.8c-1.9-.1-3.8-.2-5.7-.2h-.4c-10 0-22.3 2.4-31.1 6.8-10 4.6-18.7 11.5-26 20.6-11.8 14.6-18.9 34.3-20.6 56.4-.1.7-.1 1.3-.2 2s-.1 1.2-.1 1.9c-.1 1.2-.1 2.4-.1 3.6 0 1.9-.1 3.8 0 5.8 1.2 50.1 28.2 90.2 76.3 90.2 2.7 0 5.3-.1 7.9-.4v20.4c0 43.4-35.2 78.6-78.6 78.6L78.6 480C35.2 480 0 444.8 0 401.4V110.6C0 67.2 35.2 32 78.6 32zM82.3 138.9l.3.1c13.2 3 19.8 7.4 19.8 23.4v187.2c0 16-6.7 20.4-19.9 23.4l-.3.1v2.8H135v-2.8l-.3-.1c-13.2-3-19.9-7.4-19.9-23.4V173.3l86.1 202.5h4.9l88.6-208.2v186.6c-1.1 12.6-7.8 16.5-19.7 19.2l-.3.1v2.7h91.9v-2.7l-.3-.1c-11.9-2.7-18.7-6.6-19.9-19.2l-.1-191.8h.1c0-16 6.7-20.4 19.9-23.4l.3-.1v-2.7h-72.2l-67 157.4-67-157.4H82.3zM448 340.3c-25.1-7.4-43-35.1-41.2-67.8h41.1v67.8zm-6.4-135.6c2.3 0 4.4.3 6.4.9V263h-40.2c1.5-33.6 13.6-57.9 33.8-58.3"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.youtube.com/@anji.keesari" target="_blank" rel="noopener" title="www.youtube.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M549.7 124.1c-6.2-23.7-24.8-42.3-48.3-48.6C458.9 64 288.1 64 288.1 64S117.3 64 74.7 75.5c-23.5 6.3-42 24.9-48.3 48.6C15 167 15 256.4 15 256.4s0 89.4 11.4 132.3c6.3 23.6 24.8 41.5 48.3 47.8C117.3 448 288.1 448 288.1 448s170.8 0 213.4-11.5c23.5-6.3 42-24.2 48.3-47.8 11.4-42.9 11.4-132.3 11.4-132.3s0-89.4-11.4-132.3zM232.2 337.6V175.2l142.7 81.2z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://twitter.com" target="_blank" rel="noopener" title="twitter.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M459.4 151.7c.3 4.5.3 9.1.3 13.6 0 138.7-105.6 298.6-298.6 298.6-59.5 0-114.7-17.2-161.1-47.1 8.4 1 16.6 1.3 25.3 1.3 49.1 0 94.2-16.6 130.3-44.8-46.1-1-84.8-31.2-98.1-72.8 6.5 1 13 1.6 19.8 1.6 9.4 0 18.8-1.3 27.6-3.6-48.1-9.7-84.1-52-84.1-103v-1.3c14 7.8 30.2 12.7 47.4 13.3-28.3-18.8-46.8-51-46.8-87.4 0-19.5 5.2-37.4 14.3-53C87.4 130.8 165 172.4 252.1 176.9c-1.6-7.8-2.6-15.9-2.6-24C249.5 95.1 296.3 48 354.4 48c30.2 0 57.5 12.7 76.7 33.1 23.7-4.5 46.5-13.3 66.6-25.3-7.8 24.4-24.4 44.8-46.1 57.8 21.1-2.3 41.6-8.1 60.4-16.2-14.3 20.8-32.2 39.3-52.6 54.3"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["content.code.copy", "content.code.annotate", "navigation.indexes", "navigation.footer", "content.tooltips", "navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "navigation.instant", "navigation.tracking", "header.autohide", "search.highlight", "search.share", "search.suggest", "toc.follow"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.c21346df.min.js"></script>
+      
+        <script src="../../../javascripts/extra.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

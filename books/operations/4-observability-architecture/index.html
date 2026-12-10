@@ -1,0 +1,6452 @@
+<!-- Elements added to main will be displayed on all pages -->
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Portfolio and technical blog of Anji Keesari, Cloud Architect: articles on Azure, Kubernetes, DevOps, Terraform and software architecture.">
+      
+      
+        <meta name="author" content="Anji Keesari">
+      
+      
+        <link rel="canonical" href="https://anjikeesari.com/books/operations/4-observability-architecture/">
+      
+      
+        <link rel="prev" href="../3-production-architecture-reliability-design/">
+      
+      
+        <link rel="next" href="../5-slis-slos-error-budgets/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/ak-logo.ico">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+    
+    
+      
+        <title>Observability Architecture for Microservices - Anji Keesari</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+  
+
+
+  
+  
+
+<script id="__analytics">function __md_analytics(){function e(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],e("js",new Date),e("config","G-LJDPP0N88G"),document.addEventListener("DOMContentLoaded",(function(){document.forms.search&&document.forms.search.query.addEventListener("blur",(function(){this.value&&e("event","search",{search_term:this.value})}));document$.subscribe((function(){var t=document.forms.feedback;if(void 0!==t)for(var a of t.querySelectorAll("[type=submit]"))a.addEventListener("click",(function(a){a.preventDefault();var n=document.location.pathname,d=this.getAttribute("data-md-value");e("event","feedback",{page:n,data:d}),t.firstElementChild.disabled=!0;var r=t.querySelector(".md-feedback__note [data-md-value='"+d+"']");r&&(r.hidden=!1)})),t.hidden=!1})),location$.subscribe((function(t){e("config","G-LJDPP0N88G",{page_path:t.pathname})}))}));var t=document.createElement("script");t.async=!0,t.src="https://www.googletagmanager.com/gtag/js?id=G-LJDPP0N88G",document.getElementById("__analytics").insertAdjacentElement("afterEnd",t)}</script>
+  
+    <script>"undefined"!=typeof __md_analytics&&__md_analytics()</script>
+  
+
+    
+    
+  
+  
+  
+  <script>try{var s=JSON.parse(localStorage.getItem("ak-reader")||"{}"),d=document.documentElement;["font","tone","width","focus"].forEach(function(k){if(s[k])d.setAttribute("data-ak-"+k,s[k])});if(s.size)d.style.setProperty("--ak-read-size",s.size+"px")}catch(e){}</script>
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chapter-4-observability-architecture-for-microservices" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="Anji Keesari" class="md-header__button md-logo" aria-label="Anji Keesari" data-md-component="logo">
+      
+  <img src="../../../assets/images/ak-logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Anji Keesari
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Observability Architecture for Microservices
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="blue"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="blue"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6m0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4M7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../about/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  About
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../research/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Research
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Books
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../awards/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Awards
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../articles/1-article-collection/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Articles
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../developertools/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Tools
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../resources/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Resources
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../contact/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Contact
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Anji Keesari" class="md-nav__button md-logo" aria-label="Anji Keesari" data-md-component="logo">
+      
+  <img src="../../../assets/images/ak-logo.png" alt="logo">
+
+    </a>
+    Anji Keesari
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Home
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../about/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    About
+    
+  </span>
+  
+
+              
+            </a>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            About
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../research/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Research
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            Research
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../research/publications/algo-trading/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Published
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            Published
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../research/publications/messaging-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    High-Throughput Cloud-Native Messaging
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../research/publications/ai-agent-microservices-integration/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    In Progress
+    
+  </span>
+  
+
+              
+            </a>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            In Progress
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../" class="md-nav__link ">
+              
+                <span class="md-ellipsis">← All books</span>
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            Books
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+                  
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_6" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Operating and Scaling Microservices in Production
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_6" id="__nav_4_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_6">
+            <span class="md-nav__icon md-icon"></span>
+            Operating and Scaling Microservices in Production
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_6_2" id="__nav_4_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Getting started
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            Getting started
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../toc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Table of Contents
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_6_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4_6_3" id="__nav_4_6_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Chapters
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_6_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_6_3">
+            <span class="md-nav__icon md-icon"></span>
+            Chapters
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../1-introduction-production-operations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Introduction to Production Microservices Operations
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2-site-reliability-engineering-principles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Site Reliability Engineering Principles
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../3-production-architecture-reliability-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Production Architecture and Reliability Design
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    Observability Architecture for Microservices
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    Observability Architecture for Microservices
+    
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#41-introduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Introduction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#42-observability-fundamentals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Observability Fundamentals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#43-the-three-pillars-of-observability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 The Three Pillars of Observability
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#44-observability-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 Observability Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#45-metrics-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 Metrics Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#46-centralized-logging-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.6 Centralized Logging Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#47-distributed-tracing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.7 Distributed Tracing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#48-opentelemetry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.8 OpenTelemetry
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#49-kubernetes-observability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.9 Kubernetes Observability
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#410-azure-observability-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.10 Azure Observability Services
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#411-dashboards-and-alerting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.11 Dashboards and Alerting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#412-enterprise-observability-standards" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.12 Enterprise Observability Standards
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#413-practical-implementation-observability-for-an-aks-microservices-application" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.13 Practical Implementation: Observability for an AKS Microservices Application
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#414-common-observability-mistakes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.14 Common Observability Mistakes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#415-chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.15 Chapter Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#416-review-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.16 Review Questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#417-practical-exercises" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.17 Practical Exercises
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#418-further-reading-and-references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.18 Further Reading and References
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-chapter-chapter-5-service-level-indicators-service-level-objectives-and-error-budgets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Next Chapter — Chapter 5: Service Level Indicators, Service Level Objectives, and Error Budgets
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../5-slis-slos-error-budgets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Service Level Indicators, Service Level Objectives, and Error Budgets
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../6-incident-management-production-troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Incident Management and Production Troubleshooting
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../7-disaster-recovery-business-continuity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Disaster Recovery and Business Continuity
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../8-security-operations-production-governance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Security Operations and Production Governance
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9-performance-engineering-capacity-management/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Performance Engineering and Capacity Management
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-cloud-cost-optimization-finops/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Cloud Cost Optimization and FinOps for Microservices
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-operational-automation-aiops/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Operational Automation and AIOps for Microservices
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12-production-readiness-operational-excellence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Production Readiness, Operational Excellence, and Continuous Improvement
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../conclusion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Book Conclusion
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../awards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Awards
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Articles
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Articles
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/1-article-collection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Articles
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20261120.1-aks-github-actions-runners/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Self-Hosted GitHub Runners on AKS with ARC
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20251113.1-aks-workload-identity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Pod Connection to PostgreSQL
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240325.1-cronjob/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Kubernetes CronJob
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240323.1-redis-connection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Connecting to Azure Cache for Redis
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240302.1-alerts-cpu-memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Setup Azure Monitor Alerts for CPU & Memory Spikes
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240218.1-build-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Running Azure DevOps Private Agents in AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/mkdocs-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Create Website using Material for MkDocs
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/app-availability-alert/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Application Availability Alerts Setup
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/azure-log-alerts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Log Alerts Setup
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/keycloak/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Getting Started with Keycloak
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/drupal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Getting Started with Drupal
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/docker-fundamentals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Exploring Docker Fundamentals
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/dev-containers-introduction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    What are Development Containers?
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/dev-containers-local-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Developing Applications inside a Dev Containers
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/pv-pvc-stuck/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Delete PV and PVC stuck in terminating state
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/namespace-stuck/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Kubernetes Namespace Stuck
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/git-reset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Undoing changes with git reset
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/hide-full-path/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Hiding the Full path in VSCode Terminal
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/app-service-publishing-profile/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Interacting with Azure App Service
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/single-sign-on/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Single Sign-On - Introduction
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/oatuh2.0-flows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Single Sign-On - OAuth 2.0 flows
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/mac-terminal-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Setting up Mac Terminal with Oh-My-Zsh
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/windows-terminal-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Setting up Windows Terminal with Oh-My-Posh
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../developertools/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Tools
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Tools
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_2" id="__nav_7_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Setup Guides
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_2">
+            <span class="md-nav__icon md-icon"></span>
+            Setup Guides
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/software/workstation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Workstation
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/software/windows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Windows
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/software/mac/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    macOS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/tools/network-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Network Tools
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_4" id="__nav_7_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    AI Engineering
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_4">
+            <span class="md-nav__icon md-icon"></span>
+            AI Engineering
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/ai-engineering/ai-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Concepts
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/ai-engineering/ai-learning-roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Learning Roadmap
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/ai-engineering/ai-technology-stack/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Tech Stack
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_5" id="__nav_7_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Cheat Sheets
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_5">
+            <span class="md-nav__icon md-icon"></span>
+            Cheat Sheets
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/git-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Git
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/dotnet-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    .NET CLI
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/dockerfile-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Dockerfile
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/docker-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Docker
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/docker-compose-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Docker Compose
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/kubectl-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Kubectl
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/helm-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Helm
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/argocd-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    ArgoCD
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/terraform-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Terraform
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/az-cli-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure CLI
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/az-acr-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure ACR
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/postgresql-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    PostgreSQL
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/redis-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Redis
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/dig-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Dig
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/cloud-compare-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Cloud Compare
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../resources/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Resources
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Resources
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_8_2" id="__nav_8_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Video Tutorials
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_2">
+            <span class="md-nav__icon md-icon"></span>
+            Video Tutorials
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../resources/azure-cloud/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Reference Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../resources/webapi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    .NET Core Web API
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../contact/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Contact
+    
+  </span>
+  
+
+              
+            </a>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            Contact
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#41-introduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Introduction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#42-observability-fundamentals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Observability Fundamentals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#43-the-three-pillars-of-observability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 The Three Pillars of Observability
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#44-observability-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 Observability Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#45-metrics-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 Metrics Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#46-centralized-logging-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.6 Centralized Logging Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#47-distributed-tracing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.7 Distributed Tracing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#48-opentelemetry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.8 OpenTelemetry
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#49-kubernetes-observability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.9 Kubernetes Observability
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#410-azure-observability-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.10 Azure Observability Services
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#411-dashboards-and-alerting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.11 Dashboards and Alerting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#412-enterprise-observability-standards" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.12 Enterprise Observability Standards
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#413-practical-implementation-observability-for-an-aks-microservices-application" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.13 Practical Implementation: Observability for an AKS Microservices Application
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#414-common-observability-mistakes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.14 Common Observability Mistakes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#415-chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.15 Chapter Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#416-review-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.16 Review Questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#417-practical-exercises" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.17 Practical Exercises
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#418-further-reading-and-references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.18 Further Reading and References
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-chapter-chapter-5-service-level-indicators-service-level-objectives-and-error-budgets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Next Chapter — Chapter 5: Service Level Indicators, Service Level Objectives, and Error Budgets
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+  
+    
+    <span class="ak-reading" hidden
+      
+      ></span>
+    
+<div class="ak-progress" aria-hidden="true"><span></span></div>
+<div class="ak-reader" data-ak-reader>
+  <div class="ak-reader__panel" id="ak-reader-panel" role="dialog" aria-label="Reading settings" hidden>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Text size</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-act="smaller" aria-label="Smaller text">A&minus;</button>
+        <button type="button" data-act="larger" aria-label="Larger text" class="ak-reader__big">A+</button>
+      </div>
+    </div>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Font</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-set="font" data-val="" class="ak-reader__serif">Serif</button>
+        <button type="button" data-set="font" data-val="sans">Sans</button>
+      </div>
+    </div>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Page</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-set="tone" data-val="light">Light</button>
+        <button type="button" data-set="tone" data-val="sepia">Sepia</button>
+        <button type="button" data-set="tone" data-val="dark">Dark</button>
+      </div>
+    </div>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Width</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-set="width" data-val="narrow">Narrow</button>
+        <button type="button" data-set="width" data-val="medium">Medium</button>
+        <button type="button" data-set="width" data-val="">Wide</button>
+      </div>
+    </div>
+    <button type="button" data-act="reset" class="ak-reader__reset">Reset to default</button>
+  </div>
+  
+  <button type="button" class="ak-reader__btn" data-act="listen" aria-pressed="false" title="Listen to this chapter" aria-label="Listen to this chapter" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 1c-5 0-9 4-9 9v7a3 3 0 0 0 3 3h3v-8H5v-2a7 7 0 0 1 7-7 7 7 0 0 1 7 7v2h-4v8h3a3 3 0 0 0 3-3v-7c0-5-4.03-9-9-9"/></svg></button>
+  <button type="button" class="ak-reader__btn" data-act="panel" aria-expanded="false" aria-controls="ak-reader-panel" title="Reading settings">Aa</button>
+  <button type="button" class="ak-reader__btn" data-act="focus" aria-pressed="false" title="Focus mode (Esc to leave)">
+    <span class="ak-reader__on"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 5h5v2H7v3H5zm9 0h5v5h-2V7h-3zm3 9h2v5h-5v-2h3zm-7 3v2H5v-5h2v3z"/></svg></span>
+    <span class="ak-reader__off"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14 14h5v2h-3v3h-2zm-9 0h5v5H8v-3H5zm3-9h2v5H5V8h3zm11 3v2h-5V5h2v3z"/></svg></span>
+  </button>
+</div>
+  
+  
+  
+    
+                  
+
+
+
+<h1 id="chapter-4-observability-architecture-for-microservices">Chapter 4 — Observability Architecture for Microservices</h1>
+<p><em>Book 4: Operating and Scaling Microservices in Production</em></p>
+<p><strong>Building End-to-End Visibility with Metrics, Logs, Distributed Tracing, and OpenTelemetry</strong></p>
+<hr />
+<h2 id="41-introduction">4.1 Introduction</h2>
+<p>Modern microservices applications are distributed systems. A single customer request may travel through an API gateway, multiple application services, databases, message brokers, caches, and external APIs before completing.</p>
+<p>When everything works correctly, this complexity may be invisible.</p>
+<p>When something fails, however, identifying the source of the problem can become difficult.</p>
+<p>Consider a customer submitting an order:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Customer
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>   |
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>   v
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>API Gateway
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>   |
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>   v
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>Order Service
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>   |
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>   +------&gt; Customer Service
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>   |
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>   +------&gt; Payment Service
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>   |
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>   +------&gt; Inventory Service
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>   |
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>   +------&gt; Order Database
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>   |
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>   v
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>Notification Service
+</span></code></pre></div>
+<p>Suppose customers report that order submissions are taking 15 seconds instead of the normal 2 seconds.</p>
+<p>The Order Service may be healthy. Its Kubernetes pods may be running. CPU and memory utilization may appear normal.</p>
+<p>However, the Payment Service might be experiencing database connection delays, or an external payment provider might be responding slowly.</p>
+<p>Without sufficient visibility across service boundaries, troubleshooting becomes guesswork.</p>
+<p>This is the problem observability addresses.</p>
+<p><strong>Observability is the ability to understand the internal state and behavior of a system by analyzing the outputs it produces.</strong></p>
+<p>For microservices, observability must provide visibility across application services, infrastructure, networks, databases, messaging systems, and external dependencies.</p>
+<h3 id="learning-objectives">Learning objectives</h3>
+<p>By the end of this chapter, readers should understand how to:</p>
+<ol>
+<li>Define observability and distinguish it from traditional monitoring.</li>
+<li>Design a centralized observability architecture.</li>
+<li>Understand metrics, logs, and distributed tracing.</li>
+<li>Implement distributed tracing with OpenTelemetry.</li>
+<li>Integrate Kubernetes and application telemetry.</li>
+<li>Use Azure Monitor, Log Analytics, and Application Insights.</li>
+<li>Establish correlation across distributed transactions.</li>
+<li>Build dashboards and actionable alerts.</li>
+<li>Define enterprise observability standards.</li>
+<li>Design observability for large-scale microservices environments.</li>
+</ol>
+<h3 id="chapter-structure">Chapter structure</h3>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Topic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4.1</td>
+<td>Introduction</td>
+</tr>
+<tr>
+<td>4.2</td>
+<td>Observability fundamentals</td>
+</tr>
+<tr>
+<td>4.3</td>
+<td>The three pillars of observability</td>
+</tr>
+<tr>
+<td>4.4</td>
+<td>Observability architecture</td>
+</tr>
+<tr>
+<td>4.5</td>
+<td>Metrics architecture</td>
+</tr>
+<tr>
+<td>4.6</td>
+<td>Centralized logging</td>
+</tr>
+<tr>
+<td>4.7</td>
+<td>Distributed tracing</td>
+</tr>
+<tr>
+<td>4.8</td>
+<td>OpenTelemetry</td>
+</tr>
+<tr>
+<td>4.9</td>
+<td>Kubernetes observability</td>
+</tr>
+<tr>
+<td>4.10</td>
+<td>Azure observability services</td>
+</tr>
+<tr>
+<td>4.11</td>
+<td>Dashboards and alerting</td>
+</tr>
+<tr>
+<td>4.12</td>
+<td>Enterprise observability standards</td>
+</tr>
+<tr>
+<td>4.13</td>
+<td>Implementation example</td>
+</tr>
+<tr>
+<td>4.14</td>
+<td>Summary and review questions</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="42-observability-fundamentals">4.2 Observability Fundamentals</h2>
+<h3 id="421-monitoring-versus-observability">4.2.1 Monitoring versus observability</h3>
+<p>Monitoring and observability are related, but they solve different problems.</p>
+<p>Monitoring focuses on collecting and evaluating known signals to determine whether a system is operating within expected conditions.</p>
+<p>Observability provides the ability to investigate system behavior, including problems that were not anticipated when monitoring rules were created.</p>
+<p>For example:</p>
+<p><strong>Monitoring question:</strong></p>
+<p>Is the Order Service responding successfully?</p>
+<p><strong>Observability question:</strong></p>
+<p>Why are orders taking 15 seconds to complete, which downstream dependency is responsible, and which customer transactions are affected?</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Monitoring</th>
+<th>Observability</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Primary objective</td>
+<td>Detect known problems</td>
+<td>Understand system behavior</td>
+</tr>
+<tr>
+<td>Approach</td>
+<td>Predefined metrics and alerts</td>
+<td>Explore telemetry and relationships</td>
+</tr>
+<tr>
+<td>Focus</td>
+<td>System health</td>
+<td>System behavior and context</td>
+</tr>
+<tr>
+<td>Typical question</td>
+<td>Is the service down?</td>
+<td>Why is the service slow?</td>
+</tr>
+<tr>
+<td>Investigation</td>
+<td>Threshold-based</td>
+<td>Contextual and exploratory</td>
+</tr>
+<tr>
+<td>Scope</td>
+<td>Often component-oriented</td>
+<td>End-to-end distributed systems</td>
+</tr>
+</tbody>
+</table>
+<p>Monitoring is an essential part of observability. A mature observability platform combines both.</p>
+<h3 id="422-why-traditional-monitoring-is-insufficient">4.2.2 Why traditional monitoring is insufficient</h3>
+<p>Traditional infrastructure monitoring often focuses on:</p>
+<ul>
+<li>CPU utilization.</li>
+<li>Memory consumption.</li>
+<li>Disk utilization.</li>
+<li>Network traffic.</li>
+<li>Server availability.</li>
+<li>Process status.</li>
+</ul>
+<p>These metrics remain important, but they do not provide enough information to understand modern distributed applications.</p>
+<p>Consider a Kubernetes application with 20 microservices.</p>
+<p>All Kubernetes nodes may be healthy, but customers could still experience failures because:</p>
+<ul>
+<li>An API dependency is slow.</li>
+<li>A database connection pool is exhausted.</li>
+<li>A message queue has accumulated thousands of messages.</li>
+<li>A recent release introduced a performance regression.</li>
+<li>A third-party service is returning errors.</li>
+</ul>
+<p>Infrastructure health does not necessarily indicate application health.</p>
+<p>Enterprise observability must therefore connect infrastructure telemetry with application-level telemetry.</p>
+<h3 id="423-the-observability-feedback-loop">4.2.3 The observability feedback loop</h3>
+<p>Observability supports continuous operational improvement.</p>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p class="ak-fig__title">Figure 4.1 — Observability feedback loop</p>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Instrument applications and infrastructure</strong></p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Collect telemetry</strong></p>
+    <p class="ak-fig__caption">Metrics · Logs · Traces</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Analyze and correlate</strong></p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--purple ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Detect and investigate issues</strong></p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Resolve, learn, and improve</strong></p>
+  </div>
+  <p class="ak-fig__caption">The feedback loop turns operational data into engineering improvements.</p>
+</div>
+
+<p>Observability should not be treated as a dashboard project. It is an engineering capability that supports reliability, performance, security, and operational decision-making.</p>
+<hr />
+<h2 id="43-the-three-pillars-of-observability">4.3 The Three Pillars of Observability</h2>
+<p>The three traditional pillars of observability are:</p>
+<ol>
+<li>Metrics.</li>
+<li>Logs.</li>
+<li>Distributed traces.</li>
+</ol>
+<p>Each provides a different perspective on application behavior.</p>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g3">
+  <p class="ak-fig__title">Figure 4.2 — Three pillars of observability</p>
+  <div class="ak-fig__grid ak-fig__grid--3 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--g2 ak-fig--center">
+        <svg class="ak-fig__icon ak-fig--blue ak-fig__ink" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h2v14h14v2H4V4Zm14.3 2.3 1.4 1.4-5.2 5.2-3-3-3.3 3.3-1.4-1.4L11.5 7.1l3 3 3.8-3.8Z"/></svg>
+        <p><strong>Metrics</strong></p>
+        <p class="ak-fig__caption">What is happening?</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--g2 ak-fig--center">
+        <svg class="ak-fig__icon ak-fig--green ak-fig__ink" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Zm0 1.5L18.5 8H14V3.5Z"/></svg>
+        <p><strong>Logs</strong></p>
+        <p class="ak-fig__caption">What happened?</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--purple ak-fig--tint ak-fig--p3 ak-fig--g2 ak-fig--center">
+        <svg class="ak-fig__icon ak-fig--purple ak-fig__ink" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 1 1 5.83V11h5a1 1 0 0 1 1 1v4.17a3 3 0 1 1-2 0V13h-4v3.17a3 3 0 1 1-2 0V13H7v3.17a3 3 0 1 1-2 0V12a1 1 0 0 1 1-1h5V7.83A3 3 0 0 1 12 2Z"/></svg>
+        <p><strong>Traces</strong></p>
+        <p class="ak-fig__caption">Where did it happen?</p>
+      </div>
+    </div>
+  </div>
+  <p class="ak-fig__caption">Combining all three provides a more complete understanding of distributed application behavior.</p>
+</div>
+
+<h3 id="431-metrics">4.3.1 Metrics</h3>
+<p>Metrics are numerical measurements collected over time.</p>
+<p>Examples include:</p>
+<ul>
+<li>Request count.</li>
+<li>Request duration.</li>
+<li>HTTP error rate.</li>
+<li>CPU utilization.</li>
+<li>Memory consumption.</li>
+<li>Database connection count.</li>
+<li>Queue depth.</li>
+<li>Pod restart count.</li>
+</ul>
+<p>Example:</p>
+<table>
+<thead>
+<tr>
+<th>Time</th>
+<th style="text-align: right;">Request count</th>
+<th style="text-align: right;">Error rate</th>
+<th style="text-align: right;">Average latency</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10:00</td>
+<td style="text-align: right;">1,200</td>
+<td style="text-align: right;">0.2%</td>
+<td style="text-align: right;">180 ms</td>
+</tr>
+<tr>
+<td>10:05</td>
+<td style="text-align: right;">1,500</td>
+<td style="text-align: right;">0.3%</td>
+<td style="text-align: right;">190 ms</td>
+</tr>
+<tr>
+<td>10:10</td>
+<td style="text-align: right;">2,100</td>
+<td style="text-align: right;">2.5%</td>
+<td style="text-align: right;">850 ms</td>
+</tr>
+<tr>
+<td>10:15</td>
+<td style="text-align: right;">2,500</td>
+<td style="text-align: right;">5.8%</td>
+<td style="text-align: right;">1,450 ms</td>
+</tr>
+</tbody>
+</table>
+<p>The increasing error rate and latency indicate that the application may be experiencing a performance or dependency problem.</p>
+<p>Metrics are particularly useful for:</p>
+<ul>
+<li>Detecting trends.</li>
+<li>Identifying anomalies.</li>
+<li>Measuring availability.</li>
+<li>Evaluating service-level objectives.</li>
+<li>Capacity planning.</li>
+<li>Triggering alerts.</li>
+</ul>
+<h3 id="432-logs">4.3.2 Logs</h3>
+<p>Logs are timestamped records of events generated by applications, infrastructure, and platform components.</p>
+<p>Example:</p>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">"timestamp"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-12-08T10:15:30Z"</span><span class="p">,</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="nt">"level"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ERROR"</span><span class="p">,</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="nt">"service"</span><span class="p">:</span><span class="w"> </span><span class="s2">"payment-service"</span><span class="p">,</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="nt">"environment"</span><span class="p">:</span><span class="w"> </span><span class="s2">"production"</span><span class="p">,</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Payment provider request timed out"</span><span class="p">,</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span><span class="nt">"trace_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"8b1c9f..."</span><span class="p">,</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span><span class="nt">"transaction_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"order-12345"</span><span class="p">,</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span><span class="nt">"duration_ms"</span><span class="p">:</span><span class="w"> </span><span class="mi">5000</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>Logs provide detailed context about an event.</p>
+<p>They are useful for:</p>
+<ul>
+<li>Investigating application errors.</li>
+<li>Understanding business events.</li>
+<li>Diagnosing configuration problems.</li>
+<li>Reviewing security events.</li>
+<li>Identifying failed transactions.</li>
+<li>Supporting incident investigations.</li>
+</ul>
+<p>Structured logging is generally preferable to unstructured text because fields can be filtered and queried consistently.</p>
+<h3 id="433-distributed-tracing">4.3.3 Distributed tracing</h3>
+<p>Distributed tracing follows a request as it travels through multiple services.</p>
+<p>A trace consists of spans.</p>
+<p>Each span represents an operation, such as:</p>
+<ul>
+<li>An API request.</li>
+<li>A database query.</li>
+<li>An HTTP call.</li>
+<li>A message-processing operation.</li>
+</ul>
+<p>Example:</p>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p class="ak-fig__title">Figure 4.3 — Distributed trace across microservices</p>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p2">
+    <p><strong>End-to-end request</strong></p>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Total duration: 1,850 ms</p>
+  </div>
+  <div class="ak-fig__box ak-fig--g1">
+    <div class="ak-fig__row ak-fig--between ak-fig--vcenter">
+      <span class="ak-fig__text ak-fig__t--sm ak-fig__t--strong">API Gateway</span>
+      <p class="ak-fig__caption">1,850 ms</p>
+    </div>
+    <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--bar ak-fig--w75">
+    </div>
+  </div>
+  <div class="ak-fig__box ak-fig--indent ak-fig--g1">
+    <div class="ak-fig__row ak-fig--between ak-fig--vcenter">
+      <span class="ak-fig__text ak-fig__t--sm">Order Service</span>
+      <p class="ak-fig__caption">1,700 ms</p>
+    </div>
+    <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--bar ak-fig--w75">
+    </div>
+    <div class="ak-fig__box ak-fig--indent ak-fig--g1">
+      <div class="ak-fig__row ak-fig--between ak-fig--vcenter">
+        <span class="ak-fig__text ak-fig__t--sm">Customer Service</span>
+        <p class="ak-fig__caption">120 ms</p>
+      </div>
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--bar ak-fig--w25">
+      </div>
+      <div class="ak-fig__row ak-fig--between ak-fig--vcenter">
+        <span class="ak-fig__text ak-fig__t--sm">Payment Service</span>
+        <p class="ak-fig__caption">1,450 ms</p>
+      </div>
+      <div class="ak-fig__box ak-fig--red ak-fig--tint ak-fig--bar ak-fig--w75">
+      </div>
+      <div class="ak-fig__row ak-fig--between ak-fig--vcenter">
+        <span class="ak-fig__text ak-fig__t--sm">Order Database</span>
+        <p class="ak-fig__caption">90 ms</p>
+      </div>
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--bar ak-fig--w25">
+      </div>
+    </div>
+  </div>
+  <span class="ak-fig__badge ak-fig--amber">Likely bottleneck: Payment Service</span>
+  <p class="ak-fig__caption">Illustrative trace durations. Actual span relationships and timing can overlap in parallel execution.</p>
+</div>
+
+<p>In this example, the Payment Service accounts for most of the observed request time.</p>
+<p>A distributed trace allows an engineer to identify the slow operation without manually investigating every service.</p>
+<h3 id="434-how-the-three-pillars-work-together">4.3.4 How the three pillars work together</h3>
+<p>Consider an incident where customers cannot complete payments.</p>
+<table>
+<thead>
+<tr>
+<th>Pillar</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Metrics</td>
+<td>Payment failure rate increased to 8%</td>
+</tr>
+<tr>
+<td>Logs</td>
+<td>Payment provider requests are timing out</td>
+</tr>
+<tr>
+<td>Traces</td>
+<td>Payment provider call accounts for most transaction latency</td>
+</tr>
+</tbody>
+</table>
+<p>Together, these signals help the engineering team identify the affected component and understand the failure.</p>
+<h3 id="435-additional-observability-signals">4.3.5 Additional observability signals</h3>
+<p>Although metrics, logs, and traces are the traditional pillars, modern observability platforms may also include:</p>
+<ul>
+<li>Continuous profiling.</li>
+<li>Real-user monitoring.</li>
+<li>Synthetic transaction monitoring.</li>
+<li>Network flow telemetry.</li>
+<li>Kubernetes events.</li>
+<li>Deployment and change events.</li>
+<li>Security and audit events.</li>
+</ul>
+<p>These signals provide additional context, particularly for complex production environments.</p>
+<hr />
+<h2 id="44-observability-architecture">4.4 Observability Architecture</h2>
+<p>A centralized observability architecture collects telemetry from distributed workloads and makes it available for investigation and operational decision-making.</p>
+<h3 id="441-high-level-architecture">4.4.1 High-level architecture</h3>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p class="ak-fig__title">Figure 4.4 — Enterprise observability reference architecture</p>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Application and infrastructure sources</strong></p>
+    <p class="ak-fig__caption">Microservices · AKS · Databases · Network · Cloud services</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Telemetry instrumentation and collection</strong></p>
+    <p class="ak-fig__caption">OpenTelemetry SDKs · Agents · Collectors · Platform integrations</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Telemetry processing</strong></p>
+    <p class="ak-fig__caption">Enrichment · Filtering · Sampling · Routing · Transformation</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__grid ak-fig__grid--3 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p2 ak-fig--center">
+        <p><strong>Metrics</strong></p>
+        <p class="ak-fig__caption">Time-series storage</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p2 ak-fig--center">
+        <p><strong>Logs</strong></p>
+        <p class="ak-fig__caption">Log analytics</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--purple ak-fig--tint ak-fig--p2 ak-fig--center">
+        <p><strong>Traces</strong></p>
+        <p class="ak-fig__caption">Trace storage</p>
+      </div>
+    </div>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Operational experience</strong></p>
+    <p class="ak-fig__caption">Dashboards · Alerts · Incident investigation · SLO reporting · Analytics</p>
+  </div>
+</div>
+
+<p>This architecture separates telemetry generation, collection, processing, storage, and consumption.</p>
+<p>This separation is important because a large enterprise may operate hundreds of applications across multiple Kubernetes clusters and environments.</p>
+<h3 id="442-telemetry-sources">4.4.2 Telemetry sources</h3>
+<p>Typical telemetry sources include:</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Data collected</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Application services</td>
+<td>Requests, exceptions, dependencies</td>
+</tr>
+<tr>
+<td>Kubernetes API</td>
+<td>Pod, deployment, and cluster state</td>
+</tr>
+<tr>
+<td>Container runtime</td>
+<td>Container health and resource consumption</td>
+</tr>
+<tr>
+<td>Worker nodes</td>
+<td>CPU, memory, disk, and network</td>
+</tr>
+<tr>
+<td>Databases</td>
+<td>Query duration, connections, errors</td>
+</tr>
+<tr>
+<td>Message brokers</td>
+<td>Queue depth, throughput, processing delays</td>
+</tr>
+<tr>
+<td>Load balancers</td>
+<td>Request volume and backend health</td>
+</tr>
+<tr>
+<td>Cloud services</td>
+<td>Platform metrics and diagnostic logs</td>
+</tr>
+<tr>
+<td>CI/CD pipelines</td>
+<td>Deployment status and release events</td>
+</tr>
+</tbody>
+</table>
+<h3 id="443-telemetry-processing">4.4.3 Telemetry processing</h3>
+<p>Telemetry should not always be sent directly to long-term storage.</p>
+<p>A processing layer may:</p>
+<ul>
+<li>Add environment and application metadata.</li>
+<li>Normalize service names.</li>
+<li>Remove sensitive information.</li>
+<li>Filter unnecessary events.</li>
+<li>Sample high-volume traces.</li>
+<li>Route telemetry to different destinations.</li>
+<li>Apply retention policies.</li>
+</ul>
+<p>For example, all services may include the following common attributes:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>service.name
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>service.version
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>deployment.environment
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>cloud.provider
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>cloud.region
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>k8s.cluster.name
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>k8s.namespace.name
+</span></code></pre></div>
+<p>Consistent metadata enables cross-application filtering and comparison.</p>
+<h3 id="444-centralized-versus-distributed-collection">4.4.4 Centralized versus distributed collection</h3>
+<p>Two common collection approaches are available.</p>
+<p><strong>Agent-based collection</strong></p>
+<p>An agent runs on infrastructure or alongside workloads and collects local telemetry.</p>
+<p>Examples include Kubernetes DaemonSet collectors and infrastructure monitoring agents.</p>
+<p><strong>Centralized collection</strong></p>
+<p>Applications and agents send telemetry to a shared collection service.</p>
+<p>A centralized collector can process and route telemetry to multiple destinations.</p>
+<p>A practical enterprise architecture often combines both approaches.</p>
+<hr />
+<h2 id="45-metrics-architecture">4.5 Metrics Architecture</h2>
+<p>Metrics are essential for monitoring application performance, infrastructure health, and service reliability.</p>
+<p>A strong metrics strategy starts by defining what needs to be measured.</p>
+<h3 id="451-types-of-metrics">4.5.1 Types of metrics</h3>
+<table>
+<thead>
+<tr>
+<th>Metric category</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Infrastructure</td>
+<td>CPU, memory, disk, network</td>
+</tr>
+<tr>
+<td>Kubernetes</td>
+<td>Pod restarts, pending pods, node readiness</td>
+</tr>
+<tr>
+<td>Application</td>
+<td>Request count, latency, error rate</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>Connections, query latency, deadlocks</td>
+</tr>
+<tr>
+<td>Messaging</td>
+<td>Queue depth, processing rate</td>
+</tr>
+<tr>
+<td>Business</td>
+<td>Orders completed, payments processed</td>
+</tr>
+<tr>
+<td>Reliability</td>
+<td>Availability, SLO compliance, error budget</td>
+</tr>
+</tbody>
+</table>
+<h3 id="452-golden-signals">4.5.2 Golden signals</h3>
+<p>A widely used SRE approach is to monitor four golden signals:</p>
+<ol>
+<li>Latency.</li>
+<li>Traffic.</li>
+<li>Errors.</li>
+<li>Saturation.</li>
+</ol>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g3">
+  <p class="ak-fig__title">Figure 4.5 — Four golden signals</p>
+  <div class="ak-fig__grid ak-fig__grid--2 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3">
+        <p><strong>Latency</strong></p>
+        <p class="ak-fig__title ak-fig--blue ak-fig__ink ak-fig__title--lg">250 ms</p>
+        <p class="ak-fig__caption">How long requests take</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3">
+        <p><strong>Traffic</strong></p>
+        <p class="ak-fig__title ak-fig--green ak-fig__ink ak-fig__title--lg">2,500</p>
+        <p class="ak-fig__caption">Requests per minute</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--red ak-fig--tint ak-fig--p3">
+        <p><strong>Errors</strong></p>
+        <p class="ak-fig__title ak-fig--red ak-fig__ink ak-fig__title--lg">1.2%</p>
+        <p class="ak-fig__caption">Failed requests</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p3">
+        <p><strong>Saturation</strong></p>
+        <p class="ak-fig__title ak-fig--amber ak-fig__ink ak-fig__title--lg">78%</p>
+        <p class="ak-fig__caption">Resource pressure</p>
+      </div>
+    </div>
+  </div>
+  <p class="ak-fig__caption">Illustrative values for an application dashboard, not recommended universal thresholds.</p>
+</div>
+
+<p>These four signals provide a useful starting point for service monitoring.</p>
+<h3 id="453-latency-measurement">4.5.3 Latency measurement</h3>
+<p>Latency measures the time required to complete an operation.</p>
+<p>Averages alone can hide poor user experiences.</p>
+<p>For example:</p>
+<table>
+<thead>
+<tr>
+<th>Percentile</th>
+<th style="text-align: right;">Request duration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>p50</td>
+<td style="text-align: right;">120 ms</td>
+</tr>
+<tr>
+<td>p75</td>
+<td style="text-align: right;">180 ms</td>
+</tr>
+<tr>
+<td>p90</td>
+<td style="text-align: right;">350 ms</td>
+</tr>
+<tr>
+<td>p95</td>
+<td style="text-align: right;">600 ms</td>
+</tr>
+<tr>
+<td>p99</td>
+<td style="text-align: right;">2,400 ms</td>
+</tr>
+</tbody>
+</table>
+<p>The p99 value means that 99% of measured requests completed within 2,400 milliseconds, while the slowest 1% took longer.</p>
+<p>Percentile metrics help identify the experience of slower requests.</p>
+<p>Production dashboards should generally include p50, p95, and p99 latency for critical APIs.</p>
+<h3 id="454-traffic-measurement">4.5.4 Traffic measurement</h3>
+<p>Traffic measures the volume of work handled by a service.</p>
+<p>Examples:</p>
+<ul>
+<li>HTTP requests per second.</li>
+<li>Messages processed per minute.</li>
+<li>Database queries per second.</li>
+<li>Orders submitted per hour.</li>
+</ul>
+<p>Traffic metrics are essential for understanding workload demand and planning capacity.</p>
+<h3 id="455-error-measurement">4.5.5 Error measurement</h3>
+<p>Errors represent failed operations.</p>
+<p>Examples:</p>
+<ul>
+<li>HTTP 4xx and 5xx responses.</li>
+<li>Application exceptions.</li>
+<li>Database errors.</li>
+<li>Failed message processing.</li>
+<li>External dependency failures.</li>
+</ul>
+<p>Not every HTTP 4xx response indicates a service reliability failure. Metrics must distinguish expected client errors from server-side failures.</p>
+<h3 id="456-saturation-measurement">4.5.6 Saturation measurement</h3>
+<p>Saturation indicates how close a system is to its capacity limits.</p>
+<p>Examples:</p>
+<ul>
+<li>CPU utilization.</li>
+<li>Memory pressure.</li>
+<li>Thread pool exhaustion.</li>
+<li>Database connection pool usage.</li>
+<li>Queue depth.</li>
+<li>Network throughput.</li>
+</ul>
+<p>A system can remain available while becoming increasingly saturated. Saturation metrics can provide early warnings before customer-facing failures occur.</p>
+<h3 id="457-metric-cardinality">4.5.7 Metric cardinality</h3>
+<p>Metric cardinality refers to the number of unique combinations of metric labels or dimensions.</p>
+<p>For example, the following labels may be manageable:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>service = order-service
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>environment = production
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>region = westus2
+</span></code></pre></div>
+<p>But adding a unique customer ID or request ID to every metric can create an enormous number of time series.</p>
+<p>This can increase storage, ingestion, and query costs.</p>
+<p>A good practice is:</p>
+<ul>
+<li>Use metrics for aggregated measurements.</li>
+<li>Use traces and logs for individual transaction identifiers.</li>
+<li>Avoid high-cardinality metric labels.</li>
+<li>Establish consistent metric naming and dimensions.</li>
+</ul>
+<hr />
+<h2 id="46-centralized-logging-architecture">4.6 Centralized Logging Architecture</h2>
+<p>Centralized logging brings application and infrastructure logs into a common platform for search, correlation, and analysis.</p>
+<p>Without centralized logging, engineers may need to connect to individual servers or Kubernetes pods to inspect log files.</p>
+<p>That approach becomes increasingly difficult as applications scale dynamically.</p>
+<h3 id="461-logging-architecture">4.6.1 Logging architecture</h3>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p class="ak-fig__title">Figure 4.6 — Centralized logging architecture</p>
+  <div class="ak-fig__grid ak-fig__grid--3 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p2 ak-fig--center">
+        <p><strong>Pod A</strong></p>
+        <p class="ak-fig__caption">Application logs</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p2 ak-fig--center">
+        <p><strong>Pod B</strong></p>
+        <p class="ak-fig__caption">Application logs</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p2 ak-fig--center">
+        <p><strong>Pod C</strong></p>
+        <p class="ak-fig__caption">Application logs</p>
+      </div>
+    </div>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Log collection agents</strong></p>
+    <p class="ak-fig__caption">Container log collection and enrichment</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Processing and routing</strong></p>
+    <p class="ak-fig__caption">Parsing · Filtering · Metadata enrichment</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--purple ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Centralized log platform</strong></p>
+    <p class="ak-fig__caption">Search · Retention · Analytics · Alerting</p>
+  </div>
+</div>
+
+<h3 id="462-structured-logging">4.6.2 Structured logging</h3>
+<p>Applications should produce structured logs in a consistent format.</p>
+<p>Example:</p>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">{</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nt">"timestamp"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-12-08T12:30:00Z"</span><span class="p">,</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="nt">"level"</span><span class="p">:</span><span class="w"> </span><span class="s2">"INFO"</span><span class="p">,</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="nt">"service"</span><span class="p">:</span><span class="w"> </span><span class="s2">"order-service"</span><span class="p">,</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2.4.1"</span><span class="p">,</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span><span class="nt">"environment"</span><span class="p">:</span><span class="w"> </span><span class="s2">"production"</span><span class="p">,</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Order created successfully"</span><span class="p">,</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span><span class="nt">"order_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ORD-10001"</span><span class="p">,</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span><span class="nt">"trace_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"abc123"</span><span class="p">,</span>
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">  </span><span class="nt">"span_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"def456"</span><span class="p">,</span>
+</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span><span class="nt">"duration_ms"</span><span class="p">:</span><span class="w"> </span><span class="mi">185</span>
+</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>This makes it possible to search for all events associated with a specific service, transaction, or trace.</p>
+<h3 id="463-log-levels">4.6.3 Log levels</h3>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Purpose</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TRACE</td>
+<td>Very detailed diagnostic information</td>
+<td>Function execution details</td>
+</tr>
+<tr>
+<td>DEBUG</td>
+<td>Development and troubleshooting</td>
+<td>Request processing decisions</td>
+</tr>
+<tr>
+<td>INFO</td>
+<td>Normal operational events</td>
+<td>Order successfully created</td>
+</tr>
+<tr>
+<td>WARN</td>
+<td>Unexpected but recoverable condition</td>
+<td>Retry required</td>
+</tr>
+<tr>
+<td>ERROR</td>
+<td>Operation failed</td>
+<td>Database query failed</td>
+</tr>
+<tr>
+<td>FATAL</td>
+<td>Application cannot continue</td>
+<td>Critical startup failure</td>
+</tr>
+</tbody>
+</table>
+<p>Log levels should be used consistently.</p>
+<p>Producing excessive DEBUG or TRACE logs in production can increase ingestion costs and make important events harder to find.</p>
+<h3 id="464-logging-standards">4.6.4 Logging standards</h3>
+<p>An enterprise logging standard should define:</p>
+<ul>
+<li>Required structured fields.</li>
+<li>Timestamp format and timezone.</li>
+<li>Service and environment identifiers.</li>
+<li>Trace and span identifiers.</li>
+<li>Log severity.</li>
+<li>Sensitive-data handling.</li>
+<li>Retention requirements.</li>
+<li>Access controls.</li>
+<li>Sampling and filtering policies.</li>
+</ul>
+<p>Sensitive data such as passwords, access tokens, payment information, and personal information should not be written to application logs.</p>
+<h3 id="465-log-retention-and-cost-management">4.6.5 Log retention and cost management</h3>
+<p>Not every log requires the same retention period.</p>
+<table>
+<thead>
+<tr>
+<th>Log category</th>
+<th>Example retention strategy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>High-volume diagnostic logs</td>
+<td>Shorter retention</td>
+</tr>
+<tr>
+<td>Application operational logs</td>
+<td>Based on troubleshooting needs</td>
+</tr>
+<tr>
+<td>Security audit logs</td>
+<td>Based on compliance requirements</td>
+</tr>
+<tr>
+<td>Financial transaction audit records</td>
+<td>Based on regulatory and business requirements</td>
+</tr>
+<tr>
+<td>Long-term analytical data</td>
+<td>Archive where appropriate</td>
+</tr>
+</tbody>
+</table>
+<p>Retention must be determined by operational, regulatory, and legal requirements.</p>
+<hr />
+<h2 id="47-distributed-tracing">4.7 Distributed Tracing</h2>
+<p>Distributed tracing is one of the most important observability capabilities for microservices.</p>
+<p>It allows engineers to follow a request across multiple services and identify where latency, errors, or unexpected behavior occur.</p>
+<h3 id="471-why-distributed-tracing-is-necessary">4.7.1 Why distributed tracing is necessary</h3>
+<p>Consider a customer-facing application with six services.</p>
+<p>A customer submits a request to the API Gateway. The gateway forwards it to the Order Service, which calls the Customer Service and Payment Service before storing the order.</p>
+<p>Traditional logs may show that each service received requests, but they may not clearly establish which operations belong to the same customer transaction.</p>
+<p>Distributed tracing solves this problem by associating operations with a shared trace context.</p>
+<h3 id="472-trace-span-and-context">4.7.2 Trace, span, and context</h3>
+<p>Three concepts are fundamental.</p>
+<p><strong>Trace:</strong> The complete journey of one operation through a distributed system.</p>
+<p><strong>Span:</strong> An individual operation within the trace.</p>
+<p><strong>Trace context:</strong> The information used to associate operations across service boundaries.</p>
+<p>A trace can contain multiple parent-child relationships.</p>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p class="ak-fig__title">Figure 4.7 — Trace and span relationships</p>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Trace ID: 8b1c9f...</strong></p>
+    <p class="ak-fig__caption">Customer order transaction</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Span 1 — API Gateway</strong></p>
+  </div>
+  <div class="ak-fig__box ak-fig--indent ak-fig--g2">
+    <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3">
+      <p><strong>Span 2 — Order Service</strong></p>
+    </div>
+    <div class="ak-fig__grid ak-fig__grid--2 ak-fig--g2">
+      <div class="ak-fig__cell">
+        <div class="ak-fig__box ak-fig--purple ak-fig--tint ak-fig--p2 ak-fig--center">
+          <p><strong>Span 3</strong></p>
+          <p class="ak-fig__caption">Customer lookup</p>
+        </div>
+      </div>
+      <div class="ak-fig__cell">
+        <div class="ak-fig__box ak-fig--red ak-fig--tint ak-fig--p2 ak-fig--center">
+          <p><strong>Span 4</strong></p>
+          <p class="ak-fig__caption">Payment request</p>
+        </div>
+      </div>
+    </div>
+    <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p2 ak-fig--center">
+      <p><strong>Span 5 — Database operation</strong></p>
+    </div>
+  </div>
+  <p class="ak-fig__caption">Child spans provide detail about operations performed as part of the parent request.</p>
+</div>
+
+<h3 id="473-trace-propagation">4.7.3 Trace propagation</h3>
+<p>Trace context must be propagated between services.</p>
+<p>For HTTP-based communication, W3C Trace Context is a widely adopted standard.</p>
+<p>A request may include headers such as:</p>
+<div class="language-http highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="err">traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="err">tracestate: vendor=value</span>
+</span></code></pre></div>
+<p>The receiving service extracts the trace context and continues the same trace.</p>
+<p>Without propagation, each service may create an independent trace, making end-to-end investigation difficult.</p>
+<h3 id="474-asynchronous-tracing">4.7.4 Asynchronous tracing</h3>
+<p>Not all microservice communication happens through synchronous HTTP requests.</p>
+<p>Many enterprise applications use:</p>
+<ul>
+<li>Azure Service Bus.</li>
+<li>Kafka.</li>
+<li>RabbitMQ.</li>
+<li>Event-driven messaging.</li>
+<li>Background workers.</li>
+</ul>
+<p>Trace context should be propagated through message metadata so that the producer and consumer operations can be correlated.</p>
+<p>For example:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Order Service
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>     |
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>     | Publish order-created event
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>     | Include trace context
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>     v
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>Message Broker
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>     |
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>     | Deliver message
+</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>     v
+</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>Notification Worker
+</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>     |
+</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>     v
+</span><span id="__span-6-13"><a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>Send notification
+</span></code></pre></div>
+<p>The asynchronous operation may occur much later than the original request. The trace model should represent that relationship accurately.</p>
+<h3 id="475-sampling">4.7.5 Sampling</h3>
+<p>Large applications may generate millions of traces.</p>
+<p>Storing every trace can become expensive.</p>
+<p>Sampling determines which traces are retained.</p>
+<p>Common strategies include:</p>
+<table>
+<thead>
+<tr>
+<th>Sampling approach</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Head-based sampling</td>
+<td>Decision made when the trace starts</td>
+</tr>
+<tr>
+<td>Probability sampling</td>
+<td>Retain a configured proportion</td>
+</tr>
+<tr>
+<td>Tail-based sampling</td>
+<td>Decision made after observing trace data</td>
+</tr>
+<tr>
+<td>Error-aware sampling</td>
+<td>Prioritize traces containing failures</td>
+</tr>
+<tr>
+<td>Latency-aware sampling</td>
+<td>Prioritize unusually slow traces</td>
+</tr>
+</tbody>
+</table>
+<p>Tail-based sampling can retain traces that would otherwise be discarded because the sampling decision can consider the completed trace.</p>
+<p>However, it requires additional processing and buffering resources.</p>
+<p>A production sampling strategy should balance cost, diagnostic coverage, and system performance.</p>
+<hr />
+<h2 id="48-opentelemetry">4.8 OpenTelemetry</h2>
+<p>OpenTelemetry (OTel) is an open-source observability framework for generating, collecting, processing, and exporting telemetry.</p>
+<p>It provides vendor-neutral instrumentation and telemetry pipelines.</p>
+<p>This is especially valuable for enterprise organizations that operate multiple application stacks and may change observability backends over time.</p>
+<h3 id="481-why-opentelemetry">4.8.1 Why OpenTelemetry?</h3>
+<p>Without a common telemetry standard, individual applications may implement different logging, metrics, and tracing approaches.</p>
+<p>For example:</p>
+<ul>
+<li>Java applications use one instrumentation library.</li>
+<li>Python services use another.</li>
+<li>.NET applications use a proprietary agent.</li>
+<li>Node.js services export telemetry differently.</li>
+</ul>
+<p>This makes enterprise-wide observability difficult to standardize.</p>
+<p>OpenTelemetry provides common concepts and protocols.</p>
+<p>Benefits include:</p>
+<ul>
+<li>Vendor-neutral instrumentation.</li>
+<li>Consistent telemetry models.</li>
+<li>Support for multiple programming languages.</li>
+<li>Standardized trace propagation.</li>
+<li>Flexible telemetry export.</li>
+<li>Integration with many observability platforms.</li>
+</ul>
+<h3 id="482-opentelemetry-architecture">4.8.2 OpenTelemetry architecture</h3>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p class="ak-fig__title">Figure 4.8 — OpenTelemetry architecture</p>
+  <div class="ak-fig__grid ak-fig__grid--2 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+        <p><strong>Java service</strong></p>
+        <p class="ak-fig__caption">OTel SDK</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--center">
+        <p><strong>Python service</strong></p>
+        <p class="ak-fig__caption">OTel SDK</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--purple ak-fig--tint ak-fig--p3 ak-fig--center">
+        <p><strong>.NET service</strong></p>
+        <p class="ak-fig__caption">OTel SDK</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p3 ak-fig--center">
+        <p><strong>Node.js service</strong></p>
+        <p class="ak-fig__caption">OTel SDK</p>
+      </div>
+    </div>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>OpenTelemetry Collector</strong></p>
+    <p class="ak-fig__caption">Receive · Process · Export</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__grid ak-fig__grid--3 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p2 ak-fig--center">
+        <p>Metrics backend</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p2 ak-fig--center">
+        <p>Log backend</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--purple ak-fig--tint ak-fig--p2 ak-fig--center">
+        <p>Trace backend</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3 id="483-opentelemetry-components">4.8.3 OpenTelemetry components</h3>
+<p>OpenTelemetry includes several important components.</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>API</td>
+<td>Defines telemetry interfaces</td>
+</tr>
+<tr>
+<td>SDK</td>
+<td>Implements telemetry generation and processing</td>
+</tr>
+<tr>
+<td>Instrumentation libraries</td>
+<td>Capture framework and application activity</td>
+</tr>
+<tr>
+<td>Exporters</td>
+<td>Send telemetry to supported destinations</td>
+</tr>
+<tr>
+<td>Collector</td>
+<td>Receive, process, and export telemetry</td>
+</tr>
+<tr>
+<td>Semantic conventions</td>
+<td>Standardize names and attributes</td>
+</tr>
+</tbody>
+</table>
+<h3 id="484-opentelemetry-collector">4.8.4 OpenTelemetry Collector</h3>
+<p>The OpenTelemetry Collector is a vendor-neutral service that receives, processes, and exports telemetry.</p>
+<p>Its architecture consists of:</p>
+<ul>
+<li>Receivers.</li>
+<li>Processors.</li>
+<li>Exporters.</li>
+<li>Extensions.</li>
+<li>Pipelines.</li>
+</ul>
+<p>Example configuration:</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nt">receivers</span><span class="p">:</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span><span class="nt">otlp</span><span class="p">:</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">    </span><span class="nt">protocols</span><span class="p">:</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">      </span><span class="nt">grpc</span><span class="p">:</span>
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">        </span><span class="nt">endpoint</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.0.0.0:4317</span>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">      </span><span class="nt">http</span><span class="p">:</span>
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">        </span><span class="nt">endpoint</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.0.0.0:4318</span>
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>
+</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="nt">processors</span><span class="p">:</span>
+</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="w">  </span><span class="nt">batch</span><span class="p">:</span>
+</span><span id="__span-7-11"><a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="w">    </span><span class="nt">timeout</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5s</span>
+</span><span id="__span-7-12"><a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="w">    </span><span class="nt">send_batch_size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1024</span>
+</span><span id="__span-7-13"><a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>
+</span><span id="__span-7-14"><a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="nt">exporters</span><span class="p">:</span>
+</span><span id="__span-7-15"><a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a><span class="w">  </span><span class="nt">debug</span><span class="p">:</span>
+</span><span id="__span-7-16"><a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a><span class="w">    </span><span class="nt">verbosity</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">basic</span>
+</span><span id="__span-7-17"><a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>
+</span><span id="__span-7-18"><a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a><span class="nt">service</span><span class="p">:</span>
+</span><span id="__span-7-19"><a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a><span class="w">  </span><span class="nt">pipelines</span><span class="p">:</span>
+</span><span id="__span-7-20"><a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a><span class="w">    </span><span class="nt">traces</span><span class="p">:</span>
+</span><span id="__span-7-21"><a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a><span class="w">      </span><span class="nt">receivers</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">otlp</span><span class="p p-Indicator">]</span>
+</span><span id="__span-7-22"><a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a><span class="w">      </span><span class="nt">processors</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">batch</span><span class="p p-Indicator">]</span>
+</span><span id="__span-7-23"><a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a><span class="w">      </span><span class="nt">exporters</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">debug</span><span class="p p-Indicator">]</span>
+</span><span id="__span-7-24"><a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>
+</span><span id="__span-7-25"><a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a><span class="w">    </span><span class="nt">metrics</span><span class="p">:</span>
+</span><span id="__span-7-26"><a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a><span class="w">      </span><span class="nt">receivers</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">otlp</span><span class="p p-Indicator">]</span>
+</span><span id="__span-7-27"><a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a><span class="w">      </span><span class="nt">processors</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">batch</span><span class="p p-Indicator">]</span>
+</span><span id="__span-7-28"><a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a><span class="w">      </span><span class="nt">exporters</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">debug</span><span class="p p-Indicator">]</span>
+</span><span id="__span-7-29"><a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a>
+</span><span id="__span-7-30"><a id="__codelineno-7-30" name="__codelineno-7-30" href="#__codelineno-7-30"></a><span class="w">    </span><span class="nt">logs</span><span class="p">:</span>
+</span><span id="__span-7-31"><a id="__codelineno-7-31" name="__codelineno-7-31" href="#__codelineno-7-31"></a><span class="w">      </span><span class="nt">receivers</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">otlp</span><span class="p p-Indicator">]</span>
+</span><span id="__span-7-32"><a id="__codelineno-7-32" name="__codelineno-7-32" href="#__codelineno-7-32"></a><span class="w">      </span><span class="nt">processors</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">batch</span><span class="p p-Indicator">]</span>
+</span><span id="__span-7-33"><a id="__codelineno-7-33" name="__codelineno-7-33" href="#__codelineno-7-33"></a><span class="w">      </span><span class="nt">exporters</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">debug</span><span class="p p-Indicator">]</span>
+</span></code></pre></div>
+<p>This example uses the debug exporter to demonstrate telemetry flow. Production deployments should configure secure, supported destinations and appropriate resource limits.</p>
+<h3 id="485-collector-deployment-patterns">4.8.5 Collector deployment patterns</h3>
+<p>There are two common deployment patterns in Kubernetes.</p>
+<p><strong>Agent pattern</strong></p>
+<p>A Collector runs close to workloads, often as a DaemonSet.</p>
+<p>Advantages:</p>
+<ul>
+<li>Local telemetry collection.</li>
+<li>Node-level integration.</li>
+<li>Reduced application configuration complexity.</li>
+<li>Useful for infrastructure and container telemetry.</li>
+</ul>
+<p><strong>Gateway pattern</strong></p>
+<p>A centralized Collector runs as a Deployment or dedicated service.</p>
+<p>Advantages:</p>
+<ul>
+<li>Centralized processing.</li>
+<li>Shared routing policies.</li>
+<li>Easier backend integration.</li>
+<li>Centralized filtering and enrichment.</li>
+</ul>
+<p>A large enterprise may combine both.</p>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p class="ak-fig__title">Figure 4.9 — OpenTelemetry agent and gateway deployment</p>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>AKS workloads</strong></p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__grid ak-fig__grid--2 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--border ak-fig--p3 ak-fig--center">
+        <p><strong>Node 1</strong></p>
+        <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p2 ak-fig--center ak-fig--w75">
+          <p>OTel Agent</p>
+        </div>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--border ak-fig--p3 ak-fig--center">
+        <p><strong>Node 2</strong></p>
+        <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p2 ak-fig--center ak-fig--w75">
+          <p>OTel Agent</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Central OTel Gateway</strong></p>
+    <p class="ak-fig__caption">Filtering · Sampling · Routing</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--purple ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Observability backends</strong></p>
+  </div>
+</div>
+
+<h3 id="486-application-instrumentation">4.8.6 Application instrumentation</h3>
+<p>Applications can use OpenTelemetry SDKs or automatic instrumentation.</p>
+<p>Automatic instrumentation can capture common operations such as HTTP requests, database calls, and framework activity.</p>
+<p>Manual instrumentation allows developers to create custom spans and metrics around business operations.</p>
+<p>For example, a developer may add a custom span around order validation or payment processing.</p>
+<p>This distinction is important:</p>
+<ul>
+<li>Automatic instrumentation provides broad technical visibility.</li>
+<li>Manual instrumentation adds business-specific context.</li>
+</ul>
+<p>A mature implementation usually uses both.</p>
+<hr />
+<h2 id="49-kubernetes-observability">4.9 Kubernetes Observability</h2>
+<p>Kubernetes introduces additional operational complexity because workloads are dynamic.</p>
+<p>Pods are created, terminated, rescheduled, and scaled automatically.</p>
+<p>An observability platform must understand both application behavior and Kubernetes resource state.</p>
+<h3 id="491-kubernetes-observability-layers">4.9.1 Kubernetes observability layers</h3>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>What to monitor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cluster</td>
+<td>Cluster health and API server behavior</td>
+</tr>
+<tr>
+<td>Node</td>
+<td>CPU, memory, disk, network, readiness</td>
+</tr>
+<tr>
+<td>Namespace</td>
+<td>Resource consumption and workload distribution</td>
+</tr>
+<tr>
+<td>Deployment</td>
+<td>Desired versus available replicas</td>
+</tr>
+<tr>
+<td>Pod</td>
+<td>Restarts, readiness, resource usage</td>
+</tr>
+<tr>
+<td>Container</td>
+<td>CPU throttling, memory, exit status</td>
+</tr>
+<tr>
+<td>Service</td>
+<td>Endpoints and traffic</td>
+</tr>
+<tr>
+<td>Ingress</td>
+<td>Request volume, latency, errors</td>
+</tr>
+<tr>
+<td>Application</td>
+<td>Business and technical metrics</td>
+</tr>
+</tbody>
+</table>
+<h3 id="492-kubernetes-telemetry-architecture">4.9.2 Kubernetes telemetry architecture</h3>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p class="ak-fig__title">Figure 4.10 — Kubernetes observability architecture</p>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>AKS Cluster</strong></p>
+  </div>
+  <div class="ak-fig__grid ak-fig__grid--2 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3">
+        <p><strong>Application telemetry</strong></p>
+        <p class="ak-fig__caption">Logs · Metrics · Traces</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p3">
+        <p><strong>Infrastructure telemetry</strong></p>
+        <p class="ak-fig__caption">Nodes · Pods · Containers</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--purple ak-fig--tint ak-fig--p3">
+        <p><strong>Kubernetes events</strong></p>
+        <p class="ak-fig__caption">Scheduling · Restarts · Failures</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3">
+        <p><strong>Platform telemetry</strong></p>
+        <p class="ak-fig__caption">API · Control plane · Network</p>
+      </div>
+    </div>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Centralized observability platform</strong></p>
+  </div>
+</div>
+
+<h3 id="493-kubernetes-health-indicators">4.9.3 Kubernetes health indicators</h3>
+<p>Some important Kubernetes signals include:</p>
+<table>
+<thead>
+<tr>
+<th>Metric or event</th>
+<th>What it indicates</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pod restart count</td>
+<td>Application or container instability</td>
+</tr>
+<tr>
+<td>Pending pods</td>
+<td>Scheduling or capacity problems</td>
+</tr>
+<tr>
+<td>CrashLoopBackOff</td>
+<td>Repeated container startup failure</td>
+</tr>
+<tr>
+<td>OOMKilled</td>
+<td>Container exceeded memory limits</td>
+</tr>
+<tr>
+<td>Node NotReady</td>
+<td>Node health issue</td>
+</tr>
+<tr>
+<td>Desired vs available replicas</td>
+<td>Deployment availability</td>
+</tr>
+<tr>
+<td>CPU throttling</td>
+<td>CPU limit pressure</td>
+</tr>
+<tr>
+<td>Persistent volume errors</td>
+<td>Storage-related issues</td>
+</tr>
+</tbody>
+</table>
+<p>These signals should be correlated with application telemetry.</p>
+<p>For example, a sudden increase in API latency combined with CPU throttling may indicate insufficient CPU allocation.</p>
+<h3 id="494-application-health-versus-pod-health">4.9.4 Application health versus pod health</h3>
+<p>A pod can be running while the application is unable to process requests.</p>
+<p>For example:</p>
+<ul>
+<li>The application process is alive.</li>
+<li>The database connection pool is exhausted.</li>
+<li>The application cannot successfully execute business operations.</li>
+</ul>
+<p>A simple process check may incorrectly report the application as healthy.</p>
+<p>Kubernetes probes should therefore reflect different health conditions.</p>
+<table>
+<thead>
+<tr>
+<th>Probe</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Startup probe</td>
+<td>Determines whether application startup has completed</td>
+</tr>
+<tr>
+<td>Liveness probe</td>
+<td>Determines whether the container should be restarted</td>
+</tr>
+<tr>
+<td>Readiness probe</td>
+<td>Determines whether the pod should receive traffic</td>
+</tr>
+</tbody>
+</table>
+<p>Readiness should reflect whether the application can accept requests. Liveness should avoid unnecessary restarts during temporary dependency outages.</p>
+<hr />
+<h2 id="410-azure-observability-services">4.10 Azure Observability Services</h2>
+<p>Microsoft Azure provides several services that support enterprise observability.</p>
+<p>The most relevant include:</p>
+<ul>
+<li>Azure Monitor.</li>
+<li>Log Analytics workspaces.</li>
+<li>Application Insights.</li>
+<li>Container insights.</li>
+<li>Azure Managed Prometheus.</li>
+<li>Azure Managed Grafana.</li>
+<li>Diagnostic settings.</li>
+<li>Alerts and action groups.</li>
+</ul>
+<p>The correct architecture depends on the telemetry requirements, workload types, data volumes, and operational model.</p>
+<h3 id="4101-azure-monitor">4.10.1 Azure Monitor</h3>
+<p>Azure Monitor is Microsoft's centralized monitoring and observability service for Azure resources and applications.</p>
+<p>It supports:</p>
+<ul>
+<li>Metrics.</li>
+<li>Logs.</li>
+<li>Alerts.</li>
+<li>Dashboards.</li>
+<li>Application performance monitoring.</li>
+<li>Kubernetes monitoring.</li>
+<li>Diagnostic data collection.</li>
+</ul>
+<!-- TODO: add a diagram here (ChatGPT image placeholder: Microsoft Azure Monitor overview portal metrics logs alerts dashboard screenshot) -->
+
+<p>Azure Monitor provides the broader monitoring platform, while other services contribute specialized collection, analysis, and visualization capabilities.</p>
+<h3 id="4102-log-analytics-workspace">4.10.2 Log Analytics workspace</h3>
+<p>A Log Analytics workspace is a central destination for collecting and querying log data.</p>
+<p>It supports the Kusto Query Language (KQL).</p>
+<p>Example query:</p>
+<div class="language-kusto highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">AppRequests</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="p">|</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">TimeGenerated</span><span class="w"> </span><span class="p">&gt;</span><span class="w"> </span><span class="n">ago</span><span class="p">(</span><span class="mi">1</span><span class="n">h</span><span class="p">)</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="p">|</span><span class="w"> </span><span class="k">summarize</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">    </span><span class="n">TotalRequests</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="k">count</span><span class="p">(),</span>
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">    </span><span class="n">FailedRequests</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">countif</span><span class="p">(</span><span class="n">Success</span><span class="w"> </span><span class="p">==</span><span class="w"> </span><span class="n">false</span><span class="p">),</span>
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">    </span><span class="n">AverageDuration</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">avg</span><span class="p">(</span><span class="n">DurationMs</span><span class="p">)</span>
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">  </span><span class="k">by</span><span class="w"> </span><span class="n">AppRoleName</span>
+</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="p">|</span><span class="w"> </span><span class="k">order</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">FailedRequests</span><span class="w"> </span><span class="n">desc</span>
+</span></code></pre></div>
+<p>This query provides a service-level summary of request volume, failures, and average duration for the previous hour.</p>
+<p>The exact table names depend on the configured Application Insights data model and ingestion mode.</p>
+<h3 id="4103-application-insights">4.10.3 Application Insights</h3>
+<p>Application Insights provides application performance monitoring capabilities.</p>
+<p>It helps developers and operators understand:</p>
+<ul>
+<li>Request performance.</li>
+<li>Application exceptions.</li>
+<li>Dependency calls.</li>
+<li>Availability tests.</li>
+<li>Distributed transaction behavior.</li>
+<li>Application telemetry.</li>
+</ul>
+<!-- TODO: add a diagram here (ChatGPT image placeholder: Azure Application Insights application map distributed tracing transaction diagnostics portal screenshot) -->
+
+<p>Application Insights is particularly useful for instrumented applications that require end-to-end application diagnostics.</p>
+<h3 id="4104-azure-monitor-for-aks">4.10.4 Azure Monitor for AKS</h3>
+<p>Azure Monitor supports Kubernetes monitoring through Container Insights and related capabilities.</p>
+<p>It can help monitor:</p>
+<ul>
+<li>Cluster and node health.</li>
+<li>Container resource consumption.</li>
+<li>Pod status.</li>
+<li>Kubernetes events.</li>
+<li>Workload performance.</li>
+</ul>
+<p>For Prometheus-based metrics, Azure Managed Prometheus provides a managed metrics platform that integrates with Azure Monitor and Grafana.</p>
+<h3 id="4105-azure-managed-prometheus-and-grafana">4.10.5 Azure Managed Prometheus and Grafana</h3>
+<p>Prometheus is widely used for collecting and querying Kubernetes and application metrics.</p>
+<p>Azure Managed Prometheus provides a managed service for Prometheus metrics.</p>
+<p>Azure Managed Grafana provides visualization capabilities for dashboards and operational metrics.</p>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p class="ak-fig__title">Figure 4.11 — Azure observability service integration</p>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>AKS and application workloads</strong></p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__grid ak-fig__grid--2 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--center">
+        <p><strong>Azure Monitor</strong></p>
+        <p class="ak-fig__caption">Platform telemetry</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--purple ak-fig--tint ak-fig--p3 ak-fig--center">
+        <p><strong>OpenTelemetry</strong></p>
+        <p class="ak-fig__caption">Application telemetry</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+        <p><strong>Managed Prometheus</strong></p>
+        <p class="ak-fig__caption">Metrics</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p3 ak-fig--center">
+        <p><strong>Log Analytics</strong></p>
+        <p class="ak-fig__caption">Logs and queries</p>
+      </div>
+    </div>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Azure Managed Grafana and Azure Monitor Workbooks</strong></p>
+    <p class="ak-fig__caption">Dashboards · Visualization · Investigation</p>
+  </div>
+</div>
+
+<p>An enterprise architecture may use multiple tools, but should avoid unnecessary duplication of telemetry collection and storage.</p>
+<h3 id="4106-selecting-azure-observability-services">4.10.6 Selecting Azure observability services</h3>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Azure capability</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Centralized platform monitoring</td>
+<td>Azure Monitor</td>
+</tr>
+<tr>
+<td>Log collection and KQL analysis</td>
+<td>Log Analytics</td>
+</tr>
+<tr>
+<td>Application performance monitoring</td>
+<td>Application Insights</td>
+</tr>
+<tr>
+<td>AKS container monitoring</td>
+<td>Container Insights</td>
+</tr>
+<tr>
+<td>Prometheus metrics</td>
+<td>Azure Managed Prometheus</td>
+</tr>
+<tr>
+<td>Metrics dashboards</td>
+<td>Azure Managed Grafana</td>
+</tr>
+<tr>
+<td>Custom operational workbooks</td>
+<td>Azure Monitor Workbooks</td>
+</tr>
+<tr>
+<td>Threshold-based notifications</td>
+<td>Azure Monitor Alerts</td>
+</tr>
+<tr>
+<td>Resource diagnostic logs</td>
+<td>Azure Diagnostic Settings</td>
+</tr>
+</tbody>
+</table>
+<p>Service capabilities and supported integrations evolve. Enterprise designs should validate current regional availability, pricing, retention options, and product limitations before implementation.</p>
+<hr />
+<h2 id="411-dashboards-and-alerting">4.11 Dashboards and Alerting</h2>
+<p>Collecting telemetry is only useful when teams can interpret it and act on it.</p>
+<p>Dashboards should present the information needed by different operational roles.</p>
+<p>Alerts should identify conditions requiring investigation or intervention.</p>
+<h3 id="4111-dashboard-hierarchy">4.11.1 Dashboard hierarchy</h3>
+<p>An enterprise observability strategy should provide multiple dashboard levels.</p>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p class="ak-fig__title">Figure 4.12 — Enterprise observability dashboard hierarchy</p>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Executive dashboard</strong></p>
+    <p class="ak-fig__caption">Business availability · Critical incidents · Service performance</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Application dashboard</strong></p>
+    <p class="ak-fig__caption">Request rate · Latency · Error rate · Dependencies</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Platform dashboard</strong></p>
+    <p class="ak-fig__caption">AKS · Nodes · Pods · Databases · Network</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--purple ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Engineering diagnostics</strong></p>
+    <p class="ak-fig__caption">Traces · Logs · Exceptions · Deployment details</p>
+  </div>
+</div>
+
+<h3 id="4112-dashboard-design-principles">4.11.2 Dashboard design principles</h3>
+<p>A useful dashboard should:</p>
+<ul>
+<li>Present critical information first.</li>
+<li>Show the time range being analyzed.</li>
+<li>Include service and environment filters.</li>
+<li>Highlight abnormal behavior.</li>
+<li>Show historical trends.</li>
+<li>Provide links to deeper diagnostics.</li>
+<li>Avoid unnecessary visual complexity.</li>
+</ul>
+<p>A dashboard should answer a specific operational question.</p>
+<p>For example:</p>
+<p><strong>Application dashboard:</strong> Are customers experiencing errors or slow responses?</p>
+<p><strong>Platform dashboard:</strong> Is the Kubernetes environment healthy and sufficiently provisioned?</p>
+<p><strong>Executive dashboard:</strong> Are business-critical services meeting their reliability targets?</p>
+<h3 id="4113-alerting-strategy">4.11.3 Alerting strategy</h3>
+<p>An alert should be actionable.</p>
+<p>A good alert should communicate:</p>
+<ol>
+<li>What happened?</li>
+<li>Which service is affected?</li>
+<li>How severe is the issue?</li>
+<li>What is the customer impact?</li>
+<li>What should the responding engineer investigate?</li>
+</ol>
+<p>Example alert:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>Alert: Payment Service Elevated Error Rate
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>Environment: Production
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>Severity: High
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>Service: payment-service
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
+</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>Condition:
+</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>HTTP 5xx error rate exceeded the configured threshold.
+</span><span id="__span-9-9"><a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>
+</span><span id="__span-9-10"><a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>Observed:
+</span><span id="__span-9-11"><a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>8.2% errors over the evaluation window.
+</span><span id="__span-9-12"><a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>
+</span><span id="__span-9-13"><a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>Potential impact:
+</span><span id="__span-9-14"><a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>Customers may be unable to complete payments.
+</span><span id="__span-9-15"><a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>
+</span><span id="__span-9-16"><a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>Suggested investigation:
+</span><span id="__span-9-17"><a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>1. Review payment-service traces.
+</span><span id="__span-9-18"><a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>2. Check external payment provider health.
+</span><span id="__span-9-19"><a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>3. Review database connection metrics.
+</span><span id="__span-9-20"><a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>4. Inspect recent deployments.
+</span></code></pre></div>
+<h3 id="4114-avoiding-alert-fatigue">4.11.4 Avoiding alert fatigue</h3>
+<p>Too many alerts can reduce operational effectiveness.</p>
+<p>Common causes include:</p>
+<ul>
+<li>Alerts for low-impact conditions.</li>
+<li>Duplicate alerts from multiple monitoring systems.</li>
+<li>Static thresholds that ignore workload patterns.</li>
+<li>Alerts without an owner.</li>
+<li>Alerts without clear remediation steps.</li>
+</ul>
+<p>A mature alerting strategy should prioritize customer impact and service objectives.</p>
+<h3 id="4115-alert-severity-model">4.11.5 Alert severity model</h3>
+<table>
+<thead>
+<tr>
+<th>Severity</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Critical</td>
+<td>Major customer or business impact</td>
+<td>Production payment service unavailable</td>
+</tr>
+<tr>
+<td>High</td>
+<td>Significant degradation</td>
+<td>High API error rate</td>
+</tr>
+<tr>
+<td>Medium</td>
+<td>Potential reliability risk</td>
+<td>Queue backlog increasing</td>
+</tr>
+<tr>
+<td>Low</td>
+<td>Informational or early warning</td>
+<td>Noncritical capacity trend</td>
+</tr>
+</tbody>
+</table>
+<p>Severity definitions should be standardized across teams and aligned with the organization's incident management process.</p>
+<hr />
+<h2 id="412-enterprise-observability-standards">4.12 Enterprise Observability Standards</h2>
+<p>Large organizations frequently operate hundreds of applications across multiple environments and teams.</p>
+<p>Without standards, each application may implement telemetry differently.</p>
+<p>This makes centralized monitoring, cross-service investigation, and cost management difficult.</p>
+<p>An enterprise observability framework should define common requirements.</p>
+<h3 id="4121-standard-telemetry-metadata">4.12.1 Standard telemetry metadata</h3>
+<p>Every application should provide consistent metadata.</p>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Example</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>service.name</td>
+<td>order-service</td>
+<td>Identifies the service</td>
+</tr>
+<tr>
+<td>service.version</td>
+<td>2.4.1</td>
+<td>Identifies deployed version</td>
+</tr>
+<tr>
+<td>deployment.environment</td>
+<td>production</td>
+<td>Identifies environment</td>
+</tr>
+<tr>
+<td>team.name</td>
+<td>commerce-platform</td>
+<td>Identifies ownership</td>
+</tr>
+<tr>
+<td>application.name</td>
+<td>customer-platform</td>
+<td>Identifies application</td>
+</tr>
+<tr>
+<td>cloud.region</td>
+<td>westus2</td>
+<td>Identifies deployment region</td>
+</tr>
+<tr>
+<td>k8s.namespace.name</td>
+<td>commerce</td>
+<td>Identifies namespace</td>
+</tr>
+<tr>
+<td>trace_id</td>
+<td>Unique trace ID</td>
+<td>Correlates operations</td>
+</tr>
+</tbody>
+</table>
+<p>The exact metadata schema should be standardized and mapped to OpenTelemetry semantic conventions where applicable.</p>
+<h3 id="4122-service-ownership">4.12.2 Service ownership</h3>
+<p>Every production service should have an identifiable owner.</p>
+<table>
+<thead>
+<tr>
+<th>Ownership attribute</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Application</td>
+<td>Customer Platform</td>
+</tr>
+<tr>
+<td>Service</td>
+<td>Order Service</td>
+</tr>
+<tr>
+<td>Technical owner</td>
+<td>Commerce Engineering</td>
+</tr>
+<tr>
+<td>Operational owner</td>
+<td>Platform Operations</td>
+</tr>
+<tr>
+<td>Business owner</td>
+<td>Order Management</td>
+</tr>
+<tr>
+<td>Support channel</td>
+<td>Engineering on-call</td>
+</tr>
+<tr>
+<td>Criticality</td>
+<td>Business critical</td>
+</tr>
+</tbody>
+</table>
+<p>Ownership information should be available during incident investigation.</p>
+<h3 id="4123-observability-maturity-model">4.12.3 Observability maturity model</h3>
+<p>Organizations can assess their maturity through several stages.</p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Maturity</th>
+<th>Characteristics</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Basic</td>
+<td>Manual logs and infrastructure monitoring</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Centralized</td>
+<td>Shared logging and dashboards</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Integrated</td>
+<td>Application metrics, logs, and traces</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Standardized</td>
+<td>Enterprise metadata and consistent instrumentation</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Proactive</td>
+<td>SLO-driven alerting and anomaly detection</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Intelligent</td>
+<td>Automated analysis and operational remediation</td>
+</tr>
+</tbody>
+</table>
+<p>The highest maturity level is not necessarily appropriate for every application.</p>
+<p>The objective is to provide observability proportional to business criticality and operational risk.</p>
+<h3 id="4124-observability-cost-management">4.12.4 Observability cost management</h3>
+<p>Observability costs can grow significantly with application scale.</p>
+<p>Important cost drivers include:</p>
+<ul>
+<li>Log ingestion volume.</li>
+<li>Metric cardinality.</li>
+<li>Trace sampling.</li>
+<li>Data retention.</li>
+<li>Query frequency.</li>
+<li>Duplicate telemetry.</li>
+<li>Excessive diagnostic verbosity.</li>
+</ul>
+<p>A cost-management strategy should include:</p>
+<ol>
+<li>Standard log levels.</li>
+<li>Retention by data classification.</li>
+<li>Metric cardinality controls.</li>
+<li>Trace sampling policies.</li>
+<li>Filtering of unnecessary telemetry.</li>
+<li>Centralized cost reporting.</li>
+<li>Application-level telemetry ownership.</li>
+</ol>
+<p>Observability should provide enough information to operate reliably without generating uncontrolled data costs.</p>
+<hr />
+<h2 id="413-practical-implementation-observability-for-an-aks-microservices-application">4.13 Practical Implementation: Observability for an AKS Microservices Application</h2>
+<p>This section combines the chapter's concepts into an implementation scenario.</p>
+<h3 id="4131-scenario">4.13.1 Scenario</h3>
+<p>An enterprise runs the following application on AKS:</p>
+<ul>
+<li>React frontend.</li>
+<li>.NET Order Service.</li>
+<li>Python Payment Service.</li>
+<li>Java Customer Service.</li>
+<li>Azure SQL Database.</li>
+<li>Azure Service Bus.</li>
+<li>Notification Worker.</li>
+</ul>
+<p>The objective is to establish centralized observability across all services.</p>
+<h3 id="4132-target-architecture">4.13.2 Target architecture</h3>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p class="ak-fig__title">Figure 4.13 — AKS enterprise observability implementation</p>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>AKS application workloads</strong></p>
+    <p class="ak-fig__caption">React · .NET · Python · Java · Background workers</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>OpenTelemetry instrumentation</strong></p>
+    <p class="ak-fig__caption">Automatic and manual instrumentation</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>OpenTelemetry Collector</strong></p>
+    <p class="ak-fig__caption">Collection · Enrichment · Processing · Export</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__grid ak-fig__grid--2 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--center">
+        <p><strong>Azure Monitor</strong></p>
+        <p class="ak-fig__caption">Platform metrics</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--purple ak-fig--tint ak-fig--p3 ak-fig--center">
+        <p><strong>Application Insights</strong></p>
+        <p class="ak-fig__caption">Application telemetry</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p3 ak-fig--center">
+        <p><strong>Log Analytics</strong></p>
+        <p class="ak-fig__caption">Centralized log analysis</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+        <p><strong>Managed Prometheus</strong></p>
+        <p class="ak-fig__caption">Metrics collection</p>
+      </div>
+    </div>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Operational dashboards and alerts</strong></p>
+  </div>
+</div>
+
+<p>This is a reference design rather than a mandatory product combination. For example, teams can use Application Insights with OpenTelemetry instrumentation and configure supported Azure Monitor exporters or ingestion paths. The chosen architecture should avoid duplicate collection and overlapping charges.</p>
+<h3 id="4133-implementation-phases">4.13.3 Implementation phases</h3>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Activities</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Foundation</td>
+<td>Create observability resources and access controls</td>
+<td>Central telemetry destination</td>
+</tr>
+<tr>
+<td>2. Infrastructure</td>
+<td>Enable AKS and platform monitoring</td>
+<td>Cluster visibility</td>
+</tr>
+<tr>
+<td>3. Application instrumentation</td>
+<td>Configure OTel SDKs and exporters</td>
+<td>Application telemetry</td>
+</tr>
+<tr>
+<td>4. Distributed tracing</td>
+<td>Enable context propagation</td>
+<td>End-to-end request visibility</td>
+</tr>
+<tr>
+<td>5. Centralized logging</td>
+<td>Standardize structured logs</td>
+<td>Cross-service investigation</td>
+</tr>
+<tr>
+<td>6. Dashboards</td>
+<td>Create application and platform dashboards</td>
+<td>Operational visibility</td>
+</tr>
+<tr>
+<td>7. Alerting</td>
+<td>Configure actionable alerts</td>
+<td>Early failure detection</td>
+</tr>
+<tr>
+<td>8. Governance</td>
+<td>Define ownership, retention, and cost controls</td>
+<td>Enterprise consistency</td>
+</tr>
+</tbody>
+</table>
+<h3 id="4134-example-investigating-a-slow-order-transaction">4.13.4 Example: investigating a slow order transaction</h3>
+<p>Assume the operations team receives an alert:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Order Service p95 latency exceeded 2 seconds.
+</span></code></pre></div>
+<p>The engineer follows this investigation sequence:</p>
+<p><strong>Step 1 — Review application metrics</strong></p>
+<p>The dashboard shows that Order Service latency increased while request traffic remained normal.</p>
+<p><strong>Step 2 — Review distributed traces</strong></p>
+<p>The traces show that Payment Service is consuming most of the request duration.</p>
+<p><strong>Step 3 — Review structured logs</strong></p>
+<p>Payment Service logs indicate repeated timeouts when calling an external payment provider.</p>
+<p><strong>Step 4 — Review dependency health</strong></p>
+<p>The external provider is experiencing elevated response times.</p>
+<p><strong>Step 5 — Apply mitigation</strong></p>
+<p>Depending on the business workflow, the team may:</p>
+<ul>
+<li>Activate circuit-breaker behavior.</li>
+<li>Queue eligible operations.</li>
+<li>Reduce nonessential downstream calls.</li>
+<li>Communicate service degradation.</li>
+<li>Engage the external provider.</li>
+</ul>
+<p><strong>Step 6 — Validate recovery</strong></p>
+<p>Metrics and traces confirm that request latency and error rates have returned to acceptable levels.</p>
+<p><strong>Step 7 — Improve reliability</strong></p>
+<p>The team reviews timeout settings, retry policies, alerting thresholds, and dependency failure behavior.</p>
+<p>This example demonstrates why metrics, logs, and traces must work together.</p>
+<hr />
+<h2 id="414-common-observability-mistakes">4.14 Common Observability Mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>Consequence</th>
+<th>Recommended approach</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Monitoring only infrastructure</td>
+<td>Application failures remain invisible</td>
+<td>Include application telemetry</td>
+</tr>
+<tr>
+<td>No distributed tracing</td>
+<td>Difficult cross-service troubleshooting</td>
+<td>Implement trace propagation</td>
+</tr>
+<tr>
+<td>Unstructured logs</td>
+<td>Difficult search and correlation</td>
+<td>Standardize structured logging</td>
+</tr>
+<tr>
+<td>Inconsistent service names</td>
+<td>Fragmented dashboards</td>
+<td>Define naming standards</td>
+</tr>
+<tr>
+<td>High-cardinality metrics</td>
+<td>Increased storage and query cost</td>
+<td>Use aggregated dimensions</td>
+</tr>
+<tr>
+<td>Excessive logging</td>
+<td>Higher ingestion cost and noise</td>
+<td>Apply log-level standards</td>
+</tr>
+<tr>
+<td>No ownership metadata</td>
+<td>Slow incident routing</td>
+<td>Maintain service ownership</td>
+</tr>
+<tr>
+<td>Alerts without actions</td>
+<td>Alert fatigue</td>
+<td>Make alerts actionable</td>
+</tr>
+<tr>
+<td>No telemetry retention policy</td>
+<td>Uncontrolled costs</td>
+<td>Define data lifecycle</td>
+</tr>
+<tr>
+<td>Duplicate telemetry collection</td>
+<td>Increased cost and complexity</td>
+<td>Design a unified collection architecture</td>
+</tr>
+<tr>
+<td>No deployment correlation</td>
+<td>Difficult release-related investigations</td>
+<td>Record deployment events and versions</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="415-chapter-summary">4.15 Chapter Summary</h2>
+<p>Observability is a core capability for operating modern microservices platforms.</p>
+<p>It provides the information necessary to understand application behavior, identify performance bottlenecks, troubleshoot failures, and continuously improve reliability.</p>
+<p>The most important concepts covered in this chapter are:</p>
+<ol>
+<li><strong>Monitoring and observability:</strong> Monitoring detects known conditions, while observability supports deeper investigation of system behavior.</li>
+<li><strong>Metrics:</strong> Provide numerical measurements of application and infrastructure performance.</li>
+<li><strong>Logs:</strong> Provide detailed records of application and infrastructure events.</li>
+<li><strong>Distributed tracing:</strong> Follows individual requests across multiple services.</li>
+<li><strong>OpenTelemetry:</strong> Provides a vendor-neutral framework for telemetry generation and collection.</li>
+<li><strong>Kubernetes observability:</strong> Combines application telemetry with cluster, node, pod, and container health.</li>
+<li><strong>Azure observability:</strong> Uses Azure Monitor, Application Insights, Log Analytics, and managed metrics services.</li>
+<li><strong>Dashboards and alerts:</strong> Transform telemetry into actionable operational information.</li>
+<li><strong>Enterprise standards:</strong> Establish consistent metadata, service ownership, retention, and cost management.</li>
+<li><strong>Continuous improvement:</strong> Observability enables teams to learn from incidents and improve application reliability.</li>
+</ol>
+<p>The key principle is that a production application should never operate as a black box. Every critical service should produce enough telemetry for engineers to understand its behavior and investigate failures efficiently.</p>
+<hr />
+<h2 id="416-review-questions">4.16 Review Questions</h2>
+<ol>
+<li>What is the difference between monitoring and observability?</li>
+<li>Why are infrastructure metrics alone insufficient for microservices?</li>
+<li>Explain the three traditional pillars of observability.</li>
+<li>What is the difference between a metric and a log?</li>
+<li>What are the four golden signals?</li>
+<li>What do p95 and p99 latency represent?</li>
+<li>What is metric cardinality, and why does it matter?</li>
+<li>Explain the relationship between traces, spans, and trace context.</li>
+<li>Why is trace propagation important across microservices?</li>
+<li>What is the purpose of the OpenTelemetry Collector?</li>
+<li>What are the differences between agent and gateway Collector deployment patterns?</li>
+<li>How does Kubernetes readiness differ from liveness?</li>
+<li>What are the roles of Azure Monitor, Log Analytics, and Application Insights?</li>
+<li>How can an organization reduce observability costs?</li>
+<li>What information should an actionable production alert contain?</li>
+</ol>
+<h2 id="417-practical-exercises">4.17 Practical Exercises</h2>
+<p><strong>Exercise 1 — Design an observability architecture</strong></p>
+<p>Design an observability architecture for an application with five microservices, a database, and a message broker.</p>
+<p>Include:</p>
+<ul>
+<li>Telemetry sources.</li>
+<li>Collection architecture.</li>
+<li>Storage destinations.</li>
+<li>Dashboards.</li>
+<li>Alerting.</li>
+<li>Retention policies.</li>
+</ul>
+<p><strong>Exercise 2 — Define service metrics</strong></p>
+<p>For an Order Service, define:</p>
+<ul>
+<li>Request count.</li>
+<li>Request latency.</li>
+<li>Error rate.</li>
+<li>CPU and memory utilization.</li>
+<li>Database connection usage.</li>
+<li>Queue processing delay.</li>
+</ul>
+<p><strong>Exercise 3 — Implement distributed tracing</strong></p>
+<p>Instrument two services so that a request entering Service A can be traced through Service B.</p>
+<p>Verify that:</p>
+<ul>
+<li>Both services share the same trace ID.</li>
+<li>Parent-child span relationships are correct.</li>
+<li>Errors are recorded.</li>
+<li>Service names and versions are available.</li>
+</ul>
+<p><strong>Exercise 4 — Investigate a production issue</strong></p>
+<p>Assume the Payment Service is experiencing increased latency.</p>
+<p>Use metrics, logs, and traces to identify the root cause and propose a mitigation.</p>
+<hr />
+<h2 id="418-further-reading-and-references">4.18 Further Reading and References</h2>
+<ul>
+<li><a href="https://opentelemetry.io/docs/">OpenTelemetry Documentation</a></li>
+<li><a href="https://opentelemetry.io/docs/collector/">OpenTelemetry Collector</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/">Azure Monitor Documentation</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/app/app-insights-overview">Application Insights Overview</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/containers/container-insights-overview">Azure Monitor Container Insights</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/metrics/prometheus-metrics-overview">Azure Monitor Managed Prometheus</a></li>
+<li><a href="https://sre.google/sre-book/monitoring-distributed-systems/">Google SRE — Monitoring Distributed Systems</a></li>
+<li><a href="https://www.w3.org/TR/trace-context/">W3C Trace Context Specification</a></li>
+</ul>
+<hr />
+<h2 id="next-chapter-chapter-5-service-level-indicators-service-level-objectives-and-error-budgets">Next Chapter — Chapter 5: Service Level Indicators, Service Level Objectives, and Error Budgets</h2>
+<p>The next chapter moves from collecting observability data to measuring and managing service reliability.</p>
+<p>It will cover:</p>
+<ul>
+<li>Service Level Indicators (SLIs).</li>
+<li>Service Level Objectives (SLOs).</li>
+<li>Service Level Agreements (SLAs).</li>
+<li>Availability and latency objectives.</li>
+<li>Error budget calculation.</li>
+<li>Error budget policies.</li>
+<li>Reliability versus feature velocity.</li>
+<li>SLO dashboards and alerting.</li>
+<li>Implementing SLOs for enterprise microservices.</li>
+<li>An end-to-end AKS application reliability example.</li>
+</ul>
+<p>This chapter will establish the measurement framework that connects engineering reliability with business expectations.</p>
+
+
+
+
+
+
+
+
+
+  
+
+
+
+
+                
+  
+
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../3-production-architecture-reliability-design/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Production Architecture and Reliability Design">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Production Architecture and Reliability Design
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../5-slis-slos-error-budgets/" class="md-footer__link md-footer__link--next" aria-label="Next: Service Level Indicators, Service Level Objectives, and Error Budgets">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Service Level Indicators, Service Level Objectives, and Error Budgets
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      &copy; Copyright 2018–2026 <a href="https://anjikeesari.com/"  target="_blank" rel="noopener">Anji Keesari</a> - All Rights Reserved
+
+    </div>
+  
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/akeesari" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M202.1 328.7c0 20.9-10.9 55.1-36.7 55.1s-36.7-34.2-36.7-55.1 10.9-55.1 36.7-55.1 36.7 34.2 36.7 55.1M496 278.2c0 31.9-3.2 65.7-17.5 95-37.9 76.6-142.1 74.8-216.7 74.8-75.8 0-186.2 2.7-225.6-74.8-14.6-29-20.2-63.1-20.2-95 0-41.9 13.9-81.5 41.5-113.6-5.2-15.8-7.7-32.4-7.7-48.8 0-21.5 4.9-32.3 14.6-51.8 45.3 0 74.3 9 108.8 36 29-6.9 58.8-10 88.7-10 27 0 54.2 2.9 80.4 9.2 34-26.7 63-35.2 107.8-35.2 9.8 19.5 14.6 30.3 14.6 51.8 0 16.4-2.6 32.7-7.7 48.2 27.5 32.4 39 72.3 39 114.2m-64.3 50.5c0-43.9-26.7-82.6-73.5-82.6-18.9 0-37 3.4-56 6-14.9 2.3-29.8 3.2-45.1 3.2-15.2 0-30.1-.9-45.1-3.2-18.7-2.6-37-6-56-6-46.8 0-73.5 38.7-73.5 82.6 0 87.8 80.4 101.3 150.4 101.3h48.2c70.3 0 150.6-13.4 150.6-101.3m-82.6-55.1c-25.8 0-36.7 34.2-36.7 55.1s10.9 55.1 36.7 55.1 36.7-34.2 36.7-55.1-10.9-55.1-36.7-55.1"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/in/anjikeesari" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://medium.com/@anjkeesari" target="_blank" rel="noopener" title="medium.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M369.4 32c43.4 0 78.6 35.2 78.6 78.6v83.8c-1.9-.1-3.8-.2-5.7-.2h-.4c-10 0-22.3 2.4-31.1 6.8-10 4.6-18.7 11.5-26 20.6-11.8 14.6-18.9 34.3-20.6 56.4-.1.7-.1 1.3-.2 2s-.1 1.2-.1 1.9c-.1 1.2-.1 2.4-.1 3.6 0 1.9-.1 3.8 0 5.8 1.2 50.1 28.2 90.2 76.3 90.2 2.7 0 5.3-.1 7.9-.4v20.4c0 43.4-35.2 78.6-78.6 78.6L78.6 480C35.2 480 0 444.8 0 401.4V110.6C0 67.2 35.2 32 78.6 32zM82.3 138.9l.3.1c13.2 3 19.8 7.4 19.8 23.4v187.2c0 16-6.7 20.4-19.9 23.4l-.3.1v2.8H135v-2.8l-.3-.1c-13.2-3-19.9-7.4-19.9-23.4V173.3l86.1 202.5h4.9l88.6-208.2v186.6c-1.1 12.6-7.8 16.5-19.7 19.2l-.3.1v2.7h91.9v-2.7l-.3-.1c-11.9-2.7-18.7-6.6-19.9-19.2l-.1-191.8h.1c0-16 6.7-20.4 19.9-23.4l.3-.1v-2.7h-72.2l-67 157.4-67-157.4H82.3zM448 340.3c-25.1-7.4-43-35.1-41.2-67.8h41.1v67.8zm-6.4-135.6c2.3 0 4.4.3 6.4.9V263h-40.2c1.5-33.6 13.6-57.9 33.8-58.3"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.youtube.com/@anji.keesari" target="_blank" rel="noopener" title="www.youtube.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M549.7 124.1c-6.2-23.7-24.8-42.3-48.3-48.6C458.9 64 288.1 64 288.1 64S117.3 64 74.7 75.5c-23.5 6.3-42 24.9-48.3 48.6C15 167 15 256.4 15 256.4s0 89.4 11.4 132.3c6.3 23.6 24.8 41.5 48.3 47.8C117.3 448 288.1 448 288.1 448s170.8 0 213.4-11.5c23.5-6.3 42-24.2 48.3-47.8 11.4-42.9 11.4-132.3 11.4-132.3s0-89.4-11.4-132.3zM232.2 337.6V175.2l142.7 81.2z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://twitter.com" target="_blank" rel="noopener" title="twitter.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M459.4 151.7c.3 4.5.3 9.1.3 13.6 0 138.7-105.6 298.6-298.6 298.6-59.5 0-114.7-17.2-161.1-47.1 8.4 1 16.6 1.3 25.3 1.3 49.1 0 94.2-16.6 130.3-44.8-46.1-1-84.8-31.2-98.1-72.8 6.5 1 13 1.6 19.8 1.6 9.4 0 18.8-1.3 27.6-3.6-48.1-9.7-84.1-52-84.1-103v-1.3c14 7.8 30.2 12.7 47.4 13.3-28.3-18.8-46.8-51-46.8-87.4 0-19.5 5.2-37.4 14.3-53C87.4 130.8 165 172.4 252.1 176.9c-1.6-7.8-2.6-15.9-2.6-24C249.5 95.1 296.3 48 354.4 48c30.2 0 57.5 12.7 76.7 33.1 23.7-4.5 46.5-13.3 66.6-25.3-7.8 24.4-24.4 44.8-46.1 57.8 21.1-2.3 41.6-8.1 60.4-16.2-14.3 20.8-32.2 39.3-52.6 54.3"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["content.code.copy", "content.code.annotate", "navigation.indexes", "navigation.footer", "content.tooltips", "navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "navigation.instant", "navigation.tracking", "header.autohide", "search.highlight", "search.share", "search.suggest", "toc.follow"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.c21346df.min.js"></script>
+      
+        <script src="../../../javascripts/extra.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

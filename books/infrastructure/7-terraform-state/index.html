@@ -1,0 +1,5989 @@
+<!-- Elements added to main will be displayed on all pages -->
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Portfolio and technical blog of Anji Keesari, Cloud Architect: articles on Azure, Kubernetes, DevOps, Terraform and software architecture.">
+      
+      
+        <meta name="author" content="Anji Keesari">
+      
+      
+        <link rel="canonical" href="https://anjikeesari.com/books/infrastructure/7-terraform-state/">
+      
+      
+        <link rel="prev" href="../6-terraform-modules/">
+      
+      
+        <link rel="next" href="../8-terraform-cicd-governance/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/ak-logo.ico">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+    
+    
+      
+        <title>Terraform State Management and Environment Architecture - Anji Keesari</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+  
+
+
+  
+  
+
+<script id="__analytics">function __md_analytics(){function e(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],e("js",new Date),e("config","G-LJDPP0N88G"),document.addEventListener("DOMContentLoaded",(function(){document.forms.search&&document.forms.search.query.addEventListener("blur",(function(){this.value&&e("event","search",{search_term:this.value})}));document$.subscribe((function(){var t=document.forms.feedback;if(void 0!==t)for(var a of t.querySelectorAll("[type=submit]"))a.addEventListener("click",(function(a){a.preventDefault();var n=document.location.pathname,d=this.getAttribute("data-md-value");e("event","feedback",{page:n,data:d}),t.firstElementChild.disabled=!0;var r=t.querySelector(".md-feedback__note [data-md-value='"+d+"']");r&&(r.hidden=!1)})),t.hidden=!1})),location$.subscribe((function(t){e("config","G-LJDPP0N88G",{page_path:t.pathname})}))}));var t=document.createElement("script");t.async=!0,t.src="https://www.googletagmanager.com/gtag/js?id=G-LJDPP0N88G",document.getElementById("__analytics").insertAdjacentElement("afterEnd",t)}</script>
+  
+    <script>"undefined"!=typeof __md_analytics&&__md_analytics()</script>
+  
+
+    
+    
+  
+  
+  
+  <script>try{var s=JSON.parse(localStorage.getItem("ak-reader")||"{}"),d=document.documentElement;["font","tone","width","focus"].forEach(function(k){if(s[k])d.setAttribute("data-ak-"+k,s[k])});if(s.size)d.style.setProperty("--ak-read-size",s.size+"px")}catch(e){}</script>
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chapter-7-terraform-state-management-and-environment-architecture" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="Anji Keesari" class="md-header__button md-logo" aria-label="Anji Keesari" data-md-component="logo">
+      
+  <img src="../../../assets/images/ak-logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Anji Keesari
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Terraform State Management and Environment Architecture
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="blue"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="blue"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6m0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4M7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../about/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  About
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../research/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Research
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Books
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../awards/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Awards
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../articles/1-article-collection/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Articles
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../developertools/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Tools
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../resources/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Resources
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../contact/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Contact
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Anji Keesari" class="md-nav__button md-logo" aria-label="Anji Keesari" data-md-component="logo">
+      
+  <img src="../../../assets/images/ak-logo.png" alt="logo">
+
+    </a>
+    Anji Keesari
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Home
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../about/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    About
+    
+  </span>
+  
+
+              
+            </a>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            About
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../research/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Research
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            Research
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../research/publications/algo-trading/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Published
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            Published
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../research/publications/messaging-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    High-Throughput Cloud-Native Messaging
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../research/publications/ai-agent-microservices-integration/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    In Progress
+    
+  </span>
+  
+
+              
+            </a>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            In Progress
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../" class="md-nav__link ">
+              
+                <span class="md-ellipsis">← All books</span>
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            Books
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+                  
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Building Scalable Kubernetes Infrastructure
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_4" id="__nav_4_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            Building Scalable Kubernetes Infrastructure
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_4_2" id="__nav_4_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Getting started
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            Getting started
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../toc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Table of Contents
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4_4_3" id="__nav_4_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Chapters
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_4_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            Chapters
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../1-enterprise-microservices-infrastructure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Introduction to Enterprise Microservices Infrastructure
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2-azure-landing-zones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Architecture and Enterprise Landing Zones
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../3-azure-networking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Networking Architecture for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../4-identity-security-governance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Enterprise Identity, Security, and Governance Foundations
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../5-terraform-fundamentals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Terraform Fundamentals for Azure Infrastructure
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../6-terraform-modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Enterprise Terraform Module Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    Terraform State Management and Environment Architecture
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    Terraform State Management and Environment Architecture
+    
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#chapter-overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chapter Overview
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#71-understanding-terraform-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.1 Understanding Terraform State
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#72-understanding-local-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.2 Understanding Local State
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#73-remote-state-management" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.3 Remote State Management
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#74-configuring-azure-storage-for-terraform-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.4 Configuring Azure Storage for Terraform State
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#75-terraform-state-locking-and-concurrent-execution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.5 Terraform State Locking and Concurrent Execution
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#76-terraform-environment-isolation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.6 Terraform Environment Isolation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#77-terraform-workspaces-versus-separate-environment-configurations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.7 Terraform Workspaces Versus Separate Environment Configurations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#78-enterprise-terraform-repository-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.8 Enterprise Terraform Repository Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#79-sharing-information-between-terraform-states" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.9 Sharing Information Between Terraform States
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#710-protecting-terraform-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.10 Protecting Terraform State
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#711-terraform-state-backup-and-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.11 Terraform State Backup and Recovery
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#712-migrating-from-local-state-to-azure-remote-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.12 Migrating from Local State to Azure Remote State
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#713-terraform-state-management-in-azure-devops-pipelines" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.13 Terraform State Management in Azure DevOps Pipelines
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#714-common-terraform-state-management-problems" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.14 Common Terraform State Management Problems
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#715-enterprise-best-practices" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.15 Enterprise Best Practices
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#716-practical-implementation-enterprise-aks-state-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.16 Practical Implementation: Enterprise AKS State Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#717-chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.17 Chapter Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references-and-further-reading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References and Further Reading
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-chapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Next Chapter
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../8-terraform-cicd-governance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Terraform CI/CD and Infrastructure Governance
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9-kubernetes-aks-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Kubernetes and Azure Kubernetes Service Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-enterprise-aks-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Designing Enterprise AKS Infrastructure
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-provisioning-aks-terraform/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Provisioning AKS with Terraform
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12-aks-networking-traffic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Networking and Traffic Management
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13-aks-traffic-ingress/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Application Traffic and Ingress Infrastructure
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../14-aks-security-identity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Security and Identity Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../15-aks-platform-extensions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Platform Extensions and Cluster Configuration
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../16-container-registry-images/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Container Registry and Image Management for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../17-storage-databases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Storage, Databases, and Persistent Data for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../18-observability-monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Observability and Monitoring for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../19-secrets-configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Secrets Management and Configuration for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../20-autoscaling-performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Autoscaling and Performance Optimization for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../21-high-availability-disaster-recovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    High Availability and Disaster Recovery for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../22-backup-recovery-continuity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Backup, Recovery, and Business Continuity for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../23-upgrades-maintenance-lifecycle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Upgrades, Maintenance, and Lifecycle Management
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../24-troubleshooting-production-support/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Troubleshooting and Production Support
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../25-cost-optimization-finops/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Cost Optimization and FinOps
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../26-platform-engineering-reference-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Enterprise AKS Platform Engineering and Reference Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../awards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Awards
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Articles
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Articles
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/1-article-collection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Articles
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20261120.1-aks-github-actions-runners/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Self-Hosted GitHub Runners on AKS with ARC
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20251113.1-aks-workload-identity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Pod Connection to PostgreSQL
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240325.1-cronjob/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Kubernetes CronJob
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240323.1-redis-connection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Connecting to Azure Cache for Redis
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240302.1-alerts-cpu-memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Setup Azure Monitor Alerts for CPU & Memory Spikes
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240218.1-build-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Running Azure DevOps Private Agents in AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/mkdocs-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Create Website using Material for MkDocs
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/app-availability-alert/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Application Availability Alerts Setup
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/azure-log-alerts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Log Alerts Setup
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/keycloak/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Getting Started with Keycloak
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/drupal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Getting Started with Drupal
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/docker-fundamentals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Exploring Docker Fundamentals
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/dev-containers-introduction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    What are Development Containers?
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/dev-containers-local-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Developing Applications inside a Dev Containers
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/pv-pvc-stuck/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Delete PV and PVC stuck in terminating state
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/namespace-stuck/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Kubernetes Namespace Stuck
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/git-reset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Undoing changes with git reset
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/hide-full-path/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Hiding the Full path in VSCode Terminal
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/app-service-publishing-profile/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Interacting with Azure App Service
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/single-sign-on/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Single Sign-On - Introduction
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/oatuh2.0-flows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Single Sign-On - OAuth 2.0 flows
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/mac-terminal-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Setting up Mac Terminal with Oh-My-Zsh
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/windows-terminal-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Setting up Windows Terminal with Oh-My-Posh
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../developertools/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Tools
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Tools
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_2" id="__nav_7_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Setup Guides
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_2">
+            <span class="md-nav__icon md-icon"></span>
+            Setup Guides
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/software/workstation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Workstation
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/software/windows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Windows
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/software/mac/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    macOS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/tools/network-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Network Tools
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_4" id="__nav_7_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    AI Engineering
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_4">
+            <span class="md-nav__icon md-icon"></span>
+            AI Engineering
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/ai-engineering/ai-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Concepts
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/ai-engineering/ai-learning-roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Learning Roadmap
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/ai-engineering/ai-technology-stack/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Tech Stack
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_5" id="__nav_7_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Cheat Sheets
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_5">
+            <span class="md-nav__icon md-icon"></span>
+            Cheat Sheets
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/git-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Git
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/dotnet-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    .NET CLI
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/dockerfile-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Dockerfile
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/docker-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Docker
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/docker-compose-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Docker Compose
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/kubectl-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Kubectl
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/helm-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Helm
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/argocd-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    ArgoCD
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/terraform-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Terraform
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/az-cli-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure CLI
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/az-acr-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure ACR
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/postgresql-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    PostgreSQL
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/redis-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Redis
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/dig-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Dig
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/cloud-compare-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Cloud Compare
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../resources/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Resources
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Resources
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_8_2" id="__nav_8_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Video Tutorials
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_2">
+            <span class="md-nav__icon md-icon"></span>
+            Video Tutorials
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../resources/azure-cloud/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Reference Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../resources/webapi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    .NET Core Web API
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../contact/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Contact
+    
+  </span>
+  
+
+              
+            </a>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            Contact
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#chapter-overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chapter Overview
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#71-understanding-terraform-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.1 Understanding Terraform State
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#72-understanding-local-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.2 Understanding Local State
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#73-remote-state-management" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.3 Remote State Management
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#74-configuring-azure-storage-for-terraform-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.4 Configuring Azure Storage for Terraform State
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#75-terraform-state-locking-and-concurrent-execution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.5 Terraform State Locking and Concurrent Execution
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#76-terraform-environment-isolation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.6 Terraform Environment Isolation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#77-terraform-workspaces-versus-separate-environment-configurations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.7 Terraform Workspaces Versus Separate Environment Configurations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#78-enterprise-terraform-repository-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.8 Enterprise Terraform Repository Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#79-sharing-information-between-terraform-states" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.9 Sharing Information Between Terraform States
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#710-protecting-terraform-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.10 Protecting Terraform State
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#711-terraform-state-backup-and-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.11 Terraform State Backup and Recovery
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#712-migrating-from-local-state-to-azure-remote-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.12 Migrating from Local State to Azure Remote State
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#713-terraform-state-management-in-azure-devops-pipelines" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.13 Terraform State Management in Azure DevOps Pipelines
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#714-common-terraform-state-management-problems" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.14 Common Terraform State Management Problems
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#715-enterprise-best-practices" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.15 Enterprise Best Practices
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#716-practical-implementation-enterprise-aks-state-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.16 Practical Implementation: Enterprise AKS State Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#717-chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.17 Chapter Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references-and-further-reading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References and Further Reading
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-chapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Next Chapter
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+  
+    
+    <span class="ak-reading" hidden
+      
+      ></span>
+    
+<div class="ak-progress" aria-hidden="true"><span></span></div>
+<div class="ak-reader" data-ak-reader>
+  <div class="ak-reader__panel" id="ak-reader-panel" role="dialog" aria-label="Reading settings" hidden>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Text size</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-act="smaller" aria-label="Smaller text">A&minus;</button>
+        <button type="button" data-act="larger" aria-label="Larger text" class="ak-reader__big">A+</button>
+      </div>
+    </div>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Font</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-set="font" data-val="" class="ak-reader__serif">Serif</button>
+        <button type="button" data-set="font" data-val="sans">Sans</button>
+      </div>
+    </div>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Page</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-set="tone" data-val="light">Light</button>
+        <button type="button" data-set="tone" data-val="sepia">Sepia</button>
+        <button type="button" data-set="tone" data-val="dark">Dark</button>
+      </div>
+    </div>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Width</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-set="width" data-val="narrow">Narrow</button>
+        <button type="button" data-set="width" data-val="medium">Medium</button>
+        <button type="button" data-set="width" data-val="">Wide</button>
+      </div>
+    </div>
+    <button type="button" data-act="reset" class="ak-reader__reset">Reset to default</button>
+  </div>
+  
+  <button type="button" class="ak-reader__btn" data-act="listen" aria-pressed="false" title="Listen to this chapter" aria-label="Listen to this chapter" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 1c-5 0-9 4-9 9v7a3 3 0 0 0 3 3h3v-8H5v-2a7 7 0 0 1 7-7 7 7 0 0 1 7 7v2h-4v8h3a3 3 0 0 0 3-3v-7c0-5-4.03-9-9-9"/></svg></button>
+  <button type="button" class="ak-reader__btn" data-act="panel" aria-expanded="false" aria-controls="ak-reader-panel" title="Reading settings">Aa</button>
+  <button type="button" class="ak-reader__btn" data-act="focus" aria-pressed="false" title="Focus mode (Esc to leave)">
+    <span class="ak-reader__on"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 5h5v2H7v3H5zm9 0h5v5h-2V7h-3zm3 9h2v5h-5v-2h3zm-7 3v2H5v-5h2v3z"/></svg></span>
+    <span class="ak-reader__off"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14 14h5v2h-3v3h-2zm-9 0h5v5H8v-3H5zm3-9h2v5H5V8h3zm11 3v2h-5V5h2v3z"/></svg></span>
+  </button>
+</div>
+  
+  
+  
+    
+                  
+
+
+
+<h1 id="chapter-7-terraform-state-management-and-environment-architecture">Chapter-7: Terraform State Management and Environment Architecture</h1>
+<p><em>Building Secure, Reliable, and Scalable Terraform State Management for Enterprise Azure Infrastructure</em></p>
+<h2 id="chapter-overview">Chapter Overview</h2>
+<p>Terraform state management is one of the most important aspects of enterprise infrastructure automation. While Terraform configuration defines the desired infrastructure, Terraform state records the relationship between the configuration and the actual resources deployed in the cloud.</p>
+<p>As infrastructure grows across multiple applications, teams, subscriptions, and environments, managing Terraform state becomes increasingly important. Poor state management can lead to resource conflicts, accidental infrastructure changes, inconsistent deployments, and even production outages.</p>
+<p>For enterprise Azure environments, Terraform state management must be designed with security, reliability, isolation, and operational consistency in mind.</p>
+<p>This chapter explains how to design and implement an enterprise-grade Terraform state management architecture using Azure Storage. It also covers environment isolation, remote state, state locking, recovery, and best practices for managing Terraform configurations across development, test, UAT, and production environments.</p>
+<h2 id="71-understanding-terraform-state">7.1 Understanding Terraform State</h2>
+<p>Terraform state is a structured data file that maintains information about infrastructure managed by Terraform.</p>
+<p>By default, Terraform stores this information in a file named:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>terraform.tfstate
+</span></code></pre></div>
+<p>The state file contains information such as:</p>
+<ul>
+<li>Terraform-managed resource identifiers.</li>
+<li>Resource attributes and configuration details.</li>
+<li>Relationships between resources.</li>
+<li>Provider metadata.</li>
+<li>Resource dependencies.</li>
+<li>Outputs and other information required by Terraform.</li>
+</ul>
+<p>Terraform uses this information to determine what infrastructure currently exists and what changes are required to achieve the desired configuration.</p>
+<h3 id="711-why-terraform-needs-state">7.1.1 Why Terraform Needs State</h3>
+<p>Consider an Azure environment where Terraform provisions:</p>
+<ul>
+<li>A resource group.</li>
+<li>A virtual network.</li>
+<li>Subnets.</li>
+<li>A network security group.</li>
+<li>An Azure Kubernetes Service cluster.</li>
+<li>An Azure Container Registry.</li>
+</ul>
+<p>Terraform needs to understand which resources it previously created so that it can compare the existing infrastructure with the desired configuration.</p>
+<p>Without state, Terraform would not have a reliable record connecting the resources in its configuration to the corresponding Azure resources.</p>
+<p>The Terraform execution process can be represented as follows:</p>
+<pre class="mermaid"><code>flowchart TD
+    A["Terraform Configuration"] --&gt; B["Terraform Init"]
+    B --&gt; C["Load Terraform State"]
+    C --&gt; D["Refresh Resource Information"]
+    D --&gt; E["Compare Desired and Existing Infrastructure"]
+    E --&gt; F["Generate Execution Plan"]
+    F --&gt; G{"Approval Required?"}
+    G --&gt;|Yes| H["Human Approval"]
+    G --&gt;|No| I["Execute Changes"]
+    H --&gt; I
+    I --&gt; J["Update Terraform State"]
+    J --&gt; K["Infrastructure State Synchronized"]
+
+    classDef config fill:#2D69EC33,stroke:#2D69EC
+    classDef process fill:#35E47533,stroke:#35E475
+    classDef decision fill:#F9942033,stroke:#F99420
+    classDef state fill:#912FEA33,stroke:#912FEA
+
+    class A config
+    class B,D,E,F,I process
+    class G decision
+    class C,J,K state</code></pre>
+<p>The state file is therefore essential to Terraform's ability to manage infrastructure consistently.</p>
+<h3 id="712-terraform-configuration-versus-state">7.1.2 Terraform Configuration Versus State</h3>
+<p>Terraform configuration and Terraform state serve different purposes.</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Terraform Configuration</th>
+<th>Terraform State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Purpose</td>
+<td>Defines desired infrastructure</td>
+<td>Records managed infrastructure</td>
+</tr>
+<tr>
+<td>Format</td>
+<td><code>.tf</code> files</td>
+<td>JSON-based state file</td>
+</tr>
+<tr>
+<td>Created by</td>
+<td>Infrastructure engineers</td>
+<td>Terraform</td>
+</tr>
+<tr>
+<td>Version controlled</td>
+<td>Yes</td>
+<td>Generally no</td>
+</tr>
+<tr>
+<td>Contains</td>
+<td>Resources, variables, modules</td>
+<td>Resource mappings and attributes</td>
+</tr>
+<tr>
+<td>Primary responsibility</td>
+<td>Describe desired infrastructure</td>
+<td>Track managed infrastructure</td>
+</tr>
+</tbody>
+</table>
+<p>For example, the following Terraform configuration defines an Azure resource group:</p>
+<div class="language-hcl highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kr">resource</span><span class="w"> </span><span class="nc">"azurerm_resource_group"</span><span class="w"> </span><span class="nv">"application"</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="na">name</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"rg-app-dev"</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="na">location</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"East US"</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>Terraform state maintains the relationship between this configuration resource address:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>azurerm_resource_group.application
+</span></code></pre></div>
+<p>and the actual Azure resource identifier.</p>
+<p>This relationship allows Terraform to manage the resource during subsequent executions.</p>
+<h2 id="72-understanding-local-state">7.2 Understanding Local State</h2>
+<p>Terraform uses local state by default when no remote backend is configured.</p>
+<p>After executing Terraform commands, a local state file is created in the working directory.</p>
+<p>Example directory structure:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>terraform/
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>├── main.tf
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>├── variables.tf
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>├── outputs.tf
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>├── providers.tf
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>├── terraform.tf
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>├── terraform.tfstate
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>└── terraform.tfstate.backup
+</span></code></pre></div>
+<h3 id="721-advantages-of-local-state">7.2.1 Advantages of Local State</h3>
+<p>Local state is useful for:</p>
+<ul>
+<li>Learning Terraform.</li>
+<li>Developing small infrastructure configurations.</li>
+<li>Performing isolated experiments.</li>
+<li>Testing Terraform modules.</li>
+<li>Running individual developer workflows.</li>
+</ul>
+<p>It is simple because no remote storage service is required.</p>
+<h3 id="722-limitations-of-local-state">7.2.2 Limitations of Local State</h3>
+<p>Local state becomes problematic when multiple engineers or CI/CD pipelines manage the same infrastructure.</p>
+<p>Consider this scenario:</p>
+<ol>
+<li>Engineer A clones the Terraform repository.</li>
+<li>Engineer B clones the same repository.</li>
+<li>Both engineers initialize Terraform independently.</li>
+<li>Each engineer creates a different local state file.</li>
+<li>Both execute Terraform operations against the same Azure environment.</li>
+</ol>
+<p>Each engineer may have a different understanding of the infrastructure.</p>
+<p>This can result in:</p>
+<ul>
+<li>Infrastructure inconsistencies.</li>
+<li>Duplicate resource creation attempts.</li>
+<li>Unintended infrastructure changes.</li>
+<li>State synchronization problems.</li>
+<li>Difficult troubleshooting and recovery.</li>
+</ul>
+<p><strong>Enterprise recommendation</strong></p>
+<p>Local state should generally be limited to development and experimentation. Enterprise infrastructure should use a centralized remote backend.</p>
+<h2 id="73-remote-state-management">7.3 Remote State Management</h2>
+<p>Remote state stores Terraform state in a centralized storage service instead of keeping it on an individual engineer's machine.</p>
+<p>For Azure environments, Azure Blob Storage is a commonly used backend.</p>
+<p>The Azure Storage backend provides:</p>
+<ul>
+<li>Centralized state storage.</li>
+<li>State locking and concurrency control through Azure Blob leases.</li>
+<li>Access control through Azure identity and storage permissions.</li>
+<li>Storage redundancy and data protection options.</li>
+<li>Integration with Azure monitoring and governance capabilities.</li>
+</ul>
+<h3 id="731-enterprise-remote-state-architecture">7.3.1 Enterprise Remote State Architecture</h3>
+<p>A typical enterprise implementation uses a dedicated Azure Storage Account for Terraform state.</p>
+<p>The architecture can be represented as:</p>
+<pre class="mermaid"><code>flowchart TB
+    subgraph USERS["Infrastructure Engineering"]
+        A["Engineer Workstation"]
+        B["Azure DevOps Pipeline"]
+        C["Infrastructure Automation Agent"]
+    end
+
+    subgraph IDENTITY["Identity and Access"]
+        D["Microsoft Entra ID"]
+        E["Managed Identity / Workload Identity"]
+    end
+
+    subgraph STATE["Centralized Terraform State"]
+        F["Azure Storage Account"]
+        G["Blob Container"]
+        H["Terraform State Files"]
+    end
+
+    subgraph AZURE["Azure Infrastructure"]
+        I["Resource Groups"]
+        J["Virtual Networks"]
+        K["AKS Clusters"]
+        L["Platform Services"]
+    end
+
+    A --&gt; D
+    B --&gt; E
+    C --&gt; E
+    D --&gt; F
+    E --&gt; F
+    F --&gt; G
+    G --&gt; H
+
+    A --&gt; I
+    B --&gt; I
+    C --&gt; I
+    I --&gt; J
+    I --&gt; K
+    I --&gt; L
+
+    classDef identity fill:#F9942033,stroke:#F99420
+    classDef state fill:#2D69EC33,stroke:#2D69EC
+    classDef infrastructure fill:#35E47533,stroke:#35E475
+    classDef users fill:#912FEA33,stroke:#912FEA
+
+    class A,B,C users
+    class D,E identity
+    class F,G,H state
+    class I,J,K,L infrastructure</code></pre>
+<p>The important principle is that engineers and pipelines access the same centralized state rather than maintaining independent local copies.</p>
+<h2 id="74-configuring-azure-storage-for-terraform-state">7.4 Configuring Azure Storage for Terraform State</h2>
+<p>Before configuring the Terraform backend, an Azure Storage Account and Blob Container must be available.</p>
+<p>A dedicated storage account is recommended for Terraform state management rather than mixing state files with application data.</p>
+<h3 id="741-azure-storage-architecture">7.4.1 Azure Storage Architecture</h3>
+<p>A sample resource naming convention:</p>
+<table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Resource Group</td>
+<td><code>rg-tfstate-prod</code></td>
+</tr>
+<tr>
+<td>Storage Account</td>
+<td><code>sttfstateprod001</code></td>
+</tr>
+<tr>
+<td>Blob Container</td>
+<td><code>tfstate</code></td>
+</tr>
+<tr>
+<td>State File</td>
+<td><code>aks-platform-dev.tfstate</code></td>
+</tr>
+<tr>
+<td>Azure Region</td>
+<td>East US</td>
+</tr>
+</tbody>
+</table>
+<p>A typical directory and state organization might look like this:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Azure Subscription
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>│
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>└── rg-tfstate-prod
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    │
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    └── sttfstateprod001
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>        │
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>        └── tfstate
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>            │
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>            ├── networking-dev.tfstate
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>            ├── networking-test.tfstate
+</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>            ├── networking-prod.tfstate
+</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>            │
+</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>            ├── aks-dev.tfstate
+</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>            ├── aks-test.tfstate
+</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>            ├── aks-prod.tfstate
+</span><span id="__span-4-16"><a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>            │
+</span><span id="__span-4-17"><a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>            ├── platform-dev.tfstate
+</span><span id="__span-4-18"><a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>            └── platform-prod.tfstate
+</span></code></pre></div>
+<p>The state files are logically separated by infrastructure stack and environment.</p>
+<h3 id="742-provisioning-the-storage-account">7.4.2 Provisioning the Storage Account</h3>
+<p>The following example provisions a storage account using Terraform.</p>
+<p>For the initial bootstrap, use a separate state-management configuration or an established platform provisioning process. Do not configure the backend to depend on a storage account that has not yet been created.</p>
+<div class="language-hcl highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kr">resource</span><span class="w"> </span><span class="nc">"azurerm_resource_group"</span><span class="w"> </span><span class="nv">"tfstate"</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="na">name</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"rg-tfstate-prod"</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="na">location</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"East US"</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="p">}</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="kr">resource</span><span class="w"> </span><span class="nc">"azurerm_storage_account"</span><span class="w"> </span><span class="nv">"tfstate"</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">  </span><span class="na">name</span><span class="w">                     </span><span class="o">=</span><span class="w"> </span><span class="s2">"sttfstateprod001"</span>
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">  </span><span class="na">resource_group_name</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="nv">azurerm_resource_group.tfstate.name</span>
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">  </span><span class="na">location</span><span class="w">                 </span><span class="o">=</span><span class="w"> </span><span class="nv">azurerm_resource_group.tfstate.location</span>
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">  </span><span class="na">account_tier</span><span class="w">             </span><span class="o">=</span><span class="w"> </span><span class="s2">"Standard"</span>
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">  </span><span class="na">account_replication_type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"ZRS"</span>
+</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>
+</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="w">  </span><span class="na">min_tls_version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"TLS1_2"</span>
+</span><span id="__span-5-14"><a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>
+</span><span id="__span-5-15"><a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="w">  </span><span class="na">allow_nested_items_to_be_public</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">false</span>
+</span><span id="__span-5-16"><a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>
+</span><span id="__span-5-17"><a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="w">  </span><span class="na">shared_access_key_enabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">false</span>
+</span><span id="__span-5-18"><a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>
+</span><span id="__span-5-19"><a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="w">  </span><span class="nb">blob_properties</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-5-20"><a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a><span class="w">    </span><span class="na">versioning_enabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">true</span>
+</span><span id="__span-5-21"><a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>
+</span><span id="__span-5-22"><a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a><span class="w">    </span><span class="nb">delete_retention_policy</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-5-23"><a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a><span class="w">      </span><span class="na">days</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">30</span>
+</span><span id="__span-5-24"><a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-5-25"><a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>
+</span><span id="__span-5-26"><a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a><span class="w">    </span><span class="nb">container_delete_retention_policy</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-5-27"><a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a><span class="w">      </span><span class="na">days</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="m">30</span>
+</span><span id="__span-5-28"><a id="__codelineno-5-28" name="__codelineno-5-28" href="#__codelineno-5-28"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-5-29"><a id="__codelineno-5-29" name="__codelineno-5-29" href="#__codelineno-5-29"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-5-30"><a id="__codelineno-5-30" name="__codelineno-5-30" href="#__codelineno-5-30"></a>
+</span><span id="__span-5-31"><a id="__codelineno-5-31" name="__codelineno-5-31" href="#__codelineno-5-31"></a><span class="w">  </span><span class="nb">tags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-5-32"><a id="__codelineno-5-32" name="__codelineno-5-32" href="#__codelineno-5-32"></a><span class="w">    </span><span class="na">environment</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"shared"</span>
+</span><span id="__span-5-33"><a id="__codelineno-5-33" name="__codelineno-5-33" href="#__codelineno-5-33"></a><span class="w">    </span><span class="na">purpose</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"terraform-state"</span>
+</span><span id="__span-5-34"><a id="__codelineno-5-34" name="__codelineno-5-34" href="#__codelineno-5-34"></a><span class="w">    </span><span class="na">managed_by</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s2">"terraform"</span>
+</span><span id="__span-5-35"><a id="__codelineno-5-35" name="__codelineno-5-35" href="#__codelineno-5-35"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-5-36"><a id="__codelineno-5-36" name="__codelineno-5-36" href="#__codelineno-5-36"></a><span class="p">}</span>
+</span><span id="__span-5-37"><a id="__codelineno-5-37" name="__codelineno-5-37" href="#__codelineno-5-37"></a>
+</span><span id="__span-5-38"><a id="__codelineno-5-38" name="__codelineno-5-38" href="#__codelineno-5-38"></a><span class="kr">resource</span><span class="w"> </span><span class="nc">"azurerm_storage_container"</span><span class="w"> </span><span class="nv">"tfstate"</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-5-39"><a id="__codelineno-5-39" name="__codelineno-5-39" href="#__codelineno-5-39"></a><span class="w">  </span><span class="na">name</span><span class="w">                  </span><span class="o">=</span><span class="w"> </span><span class="s2">"tfstate"</span>
+</span><span id="__span-5-40"><a id="__codelineno-5-40" name="__codelineno-5-40" href="#__codelineno-5-40"></a><span class="w">  </span><span class="na">storage_account_id</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="nv">azurerm_storage_account.tfstate.id</span>
+</span><span id="__span-5-41"><a id="__codelineno-5-41" name="__codelineno-5-41" href="#__codelineno-5-41"></a><span class="w">  </span><span class="na">container_access_type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"private"</span>
+</span><span id="__span-5-42"><a id="__codelineno-5-42" name="__codelineno-5-42" href="#__codelineno-5-42"></a><span class="p">}</span>
+</span></code></pre></div>
+<p><strong>Important implementation considerations:</strong></p>
+<ul>
+<li>Enable storage account security controls.</li>
+<li>Disable public blob access.</li>
+<li>Use Microsoft Entra ID authentication where supported.</li>
+<li>Apply least-privilege storage permissions.</li>
+<li>Enable blob versioning and soft deletion.</li>
+<li>Consider network restrictions and private endpoints.</li>
+<li>Keep state-management infrastructure independent from the application state it supports.</li>
+</ul>
+<p>The bootstrap configuration should have its own controlled lifecycle and recovery procedure.</p>
+<h3 id="743-configuring-the-terraform-azurerm-backend">7.4.3 Configuring the Terraform AzureRM Backend</h3>
+<p>Terraform supports the <code>azurerm</code> backend for storing state in Azure Blob Storage.</p>
+<p>Create a <code>backend.tf</code> file:</p>
+<div class="language-hcl highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">terraform</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="kr">backend</span><span class="w"> </span><span class="nv">"azurerm"</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span><span class="na">resource_group_name</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s2">"rg-tfstate-prod"</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span><span class="na">storage_account_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"sttfstateprod001"</span>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">    </span><span class="na">container_name</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="s2">"tfstate"</span>
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">    </span><span class="na">key</span><span class="w">                  </span><span class="o">=</span><span class="w"> </span><span class="s2">"aks-platform-dev.tfstate"</span>
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="w">    </span><span class="na">use_azuread_auth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">true</span>
+</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>The <code>key</code> property identifies the state blob within the container.</p>
+<p>For example:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>tfstate/aks-platform-dev.tfstate
+</span></code></pre></div>
+<p>When Terraform initializes the configuration, it connects to the configured backend.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>terraform<span class="w"> </span>init
+</span></code></pre></div>
+<p>Terraform will initialize the Azure backend and use the remote state instead of local state for subsequent operations.</p>
+<p><strong>Authentication note:</strong> The Azure backend and AzureRM provider are separate configurations. Configure authentication for both independently. For Azure DevOps, prefer a workload identity federation-based service connection or another approved non-secret authentication mechanism.</p>
+<h2 id="75-terraform-state-locking-and-concurrent-execution">7.5 Terraform State Locking and Concurrent Execution</h2>
+<p>One of the most important capabilities of remote state is protection against concurrent state modifications.</p>
+<p>Imagine two engineers executing Terraform against the same infrastructure at approximately the same time.</p>
+<p>Without concurrency protection, both operations could attempt to modify the same state file.</p>
+<p>This could result in conflicting operations or state corruption.</p>
+<h3 id="751-understanding-state-locking">7.5.1 Understanding State Locking</h3>
+<p>The AzureRM backend uses Azure Blob Storage leases to coordinate access to the state file.</p>
+<p>A lease acts as a lock that prevents another Terraform operation from acquiring the same state lock while a state-changing operation is in progress.</p>
+<p>Example:</p>
+<pre class="mermaid"><code>sequenceDiagram
+    participant A as Engineer A
+    participant T as Terraform
+    participant S as Azure Blob State
+    participant B as Engineer B
+
+    A-&gt;&gt;T: terraform apply
+    T-&gt;&gt;S: Acquire blob lease
+    S--&gt;&gt;T: Lease granted
+    B-&gt;&gt;T: terraform apply
+    T-&gt;&gt;S: Attempt to acquire lease
+    S--&gt;&gt;T: Lease unavailable
+    T--&gt;&gt;B: Operation blocked
+    T-&gt;&gt;S: Update state
+    T-&gt;&gt;S: Release lease
+    S--&gt;&gt;T: Lease released</code></pre>
+<p>This ensures that two Terraform operations do not simultaneously modify the same state.</p>
+<h3 id="752-state-locking-best-practices">7.5.2 State Locking Best Practices</h3>
+<ul>
+<li>Use remote state for shared infrastructure.</li>
+<li>Avoid running multiple apply operations against the same state concurrently.</li>
+<li>Configure CI/CD pipelines to prevent overlapping deployments.</li>
+<li>Investigate failed operations before attempting to force-unlock state.</li>
+<li>Never remove a lock simply because another pipeline is waiting.</li>
+<li>Restrict permission to modify the state storage account.</li>
+</ul>
+<p>If a Terraform operation fails unexpectedly and leaves a lock behind, first determine whether another operation is still running.</p>
+<p>The following command can release a confirmed stale lock:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>terraform<span class="w"> </span>force-unlock<span class="w"> </span>LOCK_ID
+</span></code></pre></div>
+<p><strong>Use with caution</strong></p>
+<p>Force-unlock should only be used after verifying that the operation holding the lock is no longer active. Incorrectly releasing a lock can allow conflicting infrastructure operations.</p>
+<h2 id="76-terraform-environment-isolation">7.6 Terraform Environment Isolation</h2>
+<p>Enterprise Azure infrastructure typically has multiple deployment environments.</p>
+<p>Common environments include:</p>
+<ul>
+<li>Development.</li>
+<li>Test.</li>
+<li>UAT.</li>
+<li>Staging.</li>
+<li>Production.</li>
+</ul>
+<p>Each environment may have different infrastructure requirements, configurations, access permissions, and deployment schedules.</p>
+<p>Terraform state should be isolated to prevent one environment's deployment from unintentionally affecting another.</p>
+<h3 id="761-why-environment-isolation-matters">7.6.1 Why Environment Isolation Matters</h3>
+<p>Consider a Kubernetes platform deployed across development, UAT, and production.</p>
+<table>
+<thead>
+<tr>
+<th>Infrastructure</th>
+<th>Development</th>
+<th>UAT</th>
+<th>Production</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AKS Cluster</td>
+<td><code>aks-dev</code></td>
+<td><code>aks-uat</code></td>
+<td><code>aks-prod</code></td>
+</tr>
+<tr>
+<td>Node Pools</td>
+<td>Small</td>
+<td>Medium</td>
+<td>Large</td>
+</tr>
+<tr>
+<td>Networking</td>
+<td>Shared non-prod</td>
+<td>Shared non-prod</td>
+<td>Production network</td>
+</tr>
+<tr>
+<td>Availability</td>
+<td>Basic</td>
+<td>High</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Scaling</td>
+<td>Limited</td>
+<td>Moderate</td>
+<td>Higher capacity</td>
+</tr>
+<tr>
+<td>Approval</td>
+<td>Automated or limited</td>
+<td>Required</td>
+<td>Mandatory</td>
+</tr>
+</tbody>
+</table>
+<p>The infrastructure configurations may be similar, but the operational requirements are different.</p>
+<p>A production Terraform deployment must not accidentally modify development resources, and a development deployment must not access production state.</p>
+<h3 id="762-recommended-environment-separation">7.6.2 Recommended Environment Separation</h3>
+<p>For enterprise implementations, separate state files should be maintained for each environment and independently managed infrastructure stack.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Terraform State Storage
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>│
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>└── tfstate
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>    │
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>    ├── networking-dev.tfstate
+</span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>    ├── networking-uat.tfstate
+</span><span id="__span-10-7"><a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>    ├── networking-prod.tfstate
+</span><span id="__span-10-8"><a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>    │
+</span><span id="__span-10-9"><a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>    ├── aks-dev.tfstate
+</span><span id="__span-10-10"><a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>    ├── aks-uat.tfstate
+</span><span id="__span-10-11"><a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>    ├── aks-prod.tfstate
+</span><span id="__span-10-12"><a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>    │
+</span><span id="__span-10-13"><a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a>    ├── platform-dev.tfstate
+</span><span id="__span-10-14"><a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a>    ├── platform-uat.tfstate
+</span><span id="__span-10-15"><a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a>    └── platform-prod.tfstate
+</span></code></pre></div>
+<p>This approach provides clear state boundaries.</p>
+<p>For stronger isolation, production state can be stored in a separate storage account or subscription with dedicated access controls.</p>
+<h2 id="77-terraform-workspaces-versus-separate-environment-configurations">7.7 Terraform Workspaces Versus Separate Environment Configurations</h2>
+<p>Terraform provides workspaces as a mechanism for maintaining multiple state instances for the same configuration.</p>
+<p>However, workspaces are not always the best solution for enterprise environment separation.</p>
+<h3 id="771-understanding-terraform-workspaces">7.7.1 Understanding Terraform Workspaces</h3>
+<p>A workspace represents a separate Terraform state instance associated with the same working directory and configuration.</p>
+<p>For example:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>terraform<span class="w"> </span>workspace<span class="w"> </span>new<span class="w"> </span>dev
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>terraform<span class="w"> </span>workspace<span class="w"> </span>new<span class="w"> </span>uat
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>terraform<span class="w"> </span>workspace<span class="w"> </span>new<span class="w"> </span>prod
+</span></code></pre></div>
+<p>To select a workspace:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>terraform<span class="w"> </span>workspace<span class="w"> </span><span class="k">select</span><span class="w"> </span>dev
+</span></code></pre></div>
+<p>Terraform uses a different state instance for each workspace.</p>
+<p>A configuration can reference the current workspace:</p>
+<div class="language-hcl highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="nb">locals</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="w">  </span><span class="na">environment</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">terraform.workspace</span>
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
+</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="w">  </span><span class="na">resource_group_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"rg-app-${local.environment}"</span>
+</span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="p">}</span>
+</span></code></pre></div>
+<h3 id="772-advantages-of-workspaces">7.7.2 Advantages of Workspaces</h3>
+<ul>
+<li>Multiple state instances using the same configuration.</li>
+<li>Useful for similar deployments.</li>
+<li>Simple environment selection.</li>
+<li>Less duplication for small, consistent environments.</li>
+</ul>
+<h3 id="773-limitations-of-workspaces">7.7.3 Limitations of Workspaces</h3>
+<p>Workspaces do not provide complete security isolation.</p>
+<p>All workspaces still share the same configuration and backend. The workspace name alone does not guarantee separate access permissions, credentials, subscriptions, or deployment controls.</p>
+<p>For example, a user who can access the backend may potentially access multiple workspace states, depending on the permissions granted.</p>
+<p>This makes workspaces less suitable as the primary isolation mechanism for highly controlled production environments.</p>
+<h3 id="774-separate-environment-configuration">7.7.4 Separate Environment Configuration</h3>
+<p>An alternative is to maintain separate environment directories.</p>
+<p>Example:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>terraform/
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>│
+</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>├── modules/
+</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>│   ├── networking/
+</span><span id="__span-14-5"><a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>│   ├── aks/
+</span><span id="__span-14-6"><a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>│   └── key-vault/
+</span><span id="__span-14-7"><a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>│
+</span><span id="__span-14-8"><a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>├── environments/
+</span><span id="__span-14-9"><a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>│   │
+</span><span id="__span-14-10"><a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>│   ├── dev/
+</span><span id="__span-14-11"><a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>│   │   ├── main.tf
+</span><span id="__span-14-12"><a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>│   │   ├── variables.tf
+</span><span id="__span-14-13"><a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a>│   │   ├── terraform.tfvars
+</span><span id="__span-14-14"><a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>│   │   └── backend.tf
+</span><span id="__span-14-15"><a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>│   │
+</span><span id="__span-14-16"><a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a>│   ├── uat/
+</span><span id="__span-14-17"><a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a>│   │   ├── main.tf
+</span><span id="__span-14-18"><a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a>│   │   ├── variables.tf
+</span><span id="__span-14-19"><a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a>│   │   ├── terraform.tfvars
+</span><span id="__span-14-20"><a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a>│   │   └── backend.tf
+</span><span id="__span-14-21"><a id="__codelineno-14-21" name="__codelineno-14-21" href="#__codelineno-14-21"></a>│   │
+</span><span id="__span-14-22"><a id="__codelineno-14-22" name="__codelineno-14-22" href="#__codelineno-14-22"></a>│   └── prod/
+</span><span id="__span-14-23"><a id="__codelineno-14-23" name="__codelineno-14-23" href="#__codelineno-14-23"></a>│       ├── main.tf
+</span><span id="__span-14-24"><a id="__codelineno-14-24" name="__codelineno-14-24" href="#__codelineno-14-24"></a>│       ├── variables.tf
+</span><span id="__span-14-25"><a id="__codelineno-14-25" name="__codelineno-14-25" href="#__codelineno-14-25"></a>│       ├── terraform.tfvars
+</span><span id="__span-14-26"><a id="__codelineno-14-26" name="__codelineno-14-26" href="#__codelineno-14-26"></a>│       └── backend.tf
+</span></code></pre></div>
+<p>Each environment uses the same reusable modules but maintains its own backend configuration, variables, and deployment controls.</p>
+<h3 id="775-workspace-versus-environment-directory-comparison">7.7.5 Workspace Versus Environment Directory Comparison</h3>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Terraform Workspaces</th>
+<th>Separate Environment Configurations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>State separation</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Configuration separation</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Different provider settings</td>
+<td>More difficult</td>
+<td>Straightforward</td>
+</tr>
+<tr>
+<td>Different subscriptions</td>
+<td>Possible, but requires care</td>
+<td>Straightforward</td>
+</tr>
+<tr>
+<td>Environment-specific controls</td>
+<td>Limited</td>
+<td>Stronger</td>
+</tr>
+<tr>
+<td>Production isolation</td>
+<td>Limited by shared backend/configuration</td>
+<td>More flexible</td>
+</tr>
+<tr>
+<td>Enterprise suitability</td>
+<td>Smaller, similar deployments</td>
+<td>Recommended for controlled environments</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Recommendation:</strong> Use separate environment configurations for enterprise Azure deployments where environments have different subscriptions, identities, networking, governance requirements, or approval processes. Workspaces remain useful for simpler deployments that share the same operational model.</p>
+<h2 id="78-enterprise-terraform-repository-architecture">7.8 Enterprise Terraform Repository Architecture</h2>
+<p>A well-designed repository structure makes infrastructure easier to maintain, review, and deploy.</p>
+<p>For a Kubernetes platform, Terraform code should be organized around reusable modules and independently managed infrastructure stacks.</p>
+<h3 id="781-recommended-repository-structure">7.8.1 Recommended Repository Structure</h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>azure-infrastructure/
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>│
+</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>├── modules/
+</span><span id="__span-15-4"><a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>│   │
+</span><span id="__span-15-5"><a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>│   ├── resource-group/
+</span><span id="__span-15-6"><a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>│   ├── networking/
+</span><span id="__span-15-7"><a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>│   ├── aks/
+</span><span id="__span-15-8"><a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>│   ├── container-registry/
+</span><span id="__span-15-9"><a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>│   ├── key-vault/
+</span><span id="__span-15-10"><a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>│   ├── storage-account/
+</span><span id="__span-15-11"><a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>│   └── monitoring/
+</span><span id="__span-15-12"><a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>│
+</span><span id="__span-15-13"><a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>├── stacks/
+</span><span id="__span-15-14"><a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>│   │
+</span><span id="__span-15-15"><a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>│   ├── networking/
+</span><span id="__span-15-16"><a id="__codelineno-15-16" name="__codelineno-15-16" href="#__codelineno-15-16"></a>│   │   ├── dev/
+</span><span id="__span-15-17"><a id="__codelineno-15-17" name="__codelineno-15-17" href="#__codelineno-15-17"></a>│   │   ├── uat/
+</span><span id="__span-15-18"><a id="__codelineno-15-18" name="__codelineno-15-18" href="#__codelineno-15-18"></a>│   │   └── prod/
+</span><span id="__span-15-19"><a id="__codelineno-15-19" name="__codelineno-15-19" href="#__codelineno-15-19"></a>│   │
+</span><span id="__span-15-20"><a id="__codelineno-15-20" name="__codelineno-15-20" href="#__codelineno-15-20"></a>│   ├── aks-platform/
+</span><span id="__span-15-21"><a id="__codelineno-15-21" name="__codelineno-15-21" href="#__codelineno-15-21"></a>│   │   ├── dev/
+</span><span id="__span-15-22"><a id="__codelineno-15-22" name="__codelineno-15-22" href="#__codelineno-15-22"></a>│   │   ├── uat/
+</span><span id="__span-15-23"><a id="__codelineno-15-23" name="__codelineno-15-23" href="#__codelineno-15-23"></a>│   │   └── prod/
+</span><span id="__span-15-24"><a id="__codelineno-15-24" name="__codelineno-15-24" href="#__codelineno-15-24"></a>│   │
+</span><span id="__span-15-25"><a id="__codelineno-15-25" name="__codelineno-15-25" href="#__codelineno-15-25"></a>│   └── shared-services/
+</span><span id="__span-15-26"><a id="__codelineno-15-26" name="__codelineno-15-26" href="#__codelineno-15-26"></a>│       ├── dev/
+</span><span id="__span-15-27"><a id="__codelineno-15-27" name="__codelineno-15-27" href="#__codelineno-15-27"></a>│       ├── uat/
+</span><span id="__span-15-28"><a id="__codelineno-15-28" name="__codelineno-15-28" href="#__codelineno-15-28"></a>│       └── prod/
+</span><span id="__span-15-29"><a id="__codelineno-15-29" name="__codelineno-15-29" href="#__codelineno-15-29"></a>│
+</span><span id="__span-15-30"><a id="__codelineno-15-30" name="__codelineno-15-30" href="#__codelineno-15-30"></a>├── pipelines/
+</span><span id="__span-15-31"><a id="__codelineno-15-31" name="__codelineno-15-31" href="#__codelineno-15-31"></a>│   ├── terraform-plan.yml
+</span><span id="__span-15-32"><a id="__codelineno-15-32" name="__codelineno-15-32" href="#__codelineno-15-32"></a>│   ├── terraform-apply.yml
+</span><span id="__span-15-33"><a id="__codelineno-15-33" name="__codelineno-15-33" href="#__codelineno-15-33"></a>│   └── templates/
+</span><span id="__span-15-34"><a id="__codelineno-15-34" name="__codelineno-15-34" href="#__codelineno-15-34"></a>│
+</span><span id="__span-15-35"><a id="__codelineno-15-35" name="__codelineno-15-35" href="#__codelineno-15-35"></a>├── policies/
+</span><span id="__span-15-36"><a id="__codelineno-15-36" name="__codelineno-15-36" href="#__codelineno-15-36"></a>│   ├── naming-rules/
+</span><span id="__span-15-37"><a id="__codelineno-15-37" name="__codelineno-15-37" href="#__codelineno-15-37"></a>│   ├── security/
+</span><span id="__span-15-38"><a id="__codelineno-15-38" name="__codelineno-15-38" href="#__codelineno-15-38"></a>│   └── governance/
+</span><span id="__span-15-39"><a id="__codelineno-15-39" name="__codelineno-15-39" href="#__codelineno-15-39"></a>│
+</span><span id="__span-15-40"><a id="__codelineno-15-40" name="__codelineno-15-40" href="#__codelineno-15-40"></a>└── README.md
+</span></code></pre></div>
+<p>This structure provides a clear separation between reusable infrastructure modules and independently deployable stacks.</p>
+<h3 id="782-infrastructure-stack-separation">7.8.2 Infrastructure Stack Separation</h3>
+<p>For a microservices Kubernetes platform, the following separation is useful:</p>
+<table>
+<thead>
+<tr>
+<th>Stack</th>
+<th>Responsibility</th>
+<th>Dependencies</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Networking</td>
+<td>VNets, subnets, NSGs, routing</td>
+<td>None or shared networking foundations</td>
+</tr>
+<tr>
+<td>Shared Services</td>
+<td>Key Vault, monitoring, shared storage</td>
+<td>Networking where applicable</td>
+</tr>
+<tr>
+<td>AKS Platform</td>
+<td>AKS clusters, node pools, identities</td>
+<td>Networking, shared services</td>
+</tr>
+<tr>
+<td>Application Platform</td>
+<td>Supporting application infrastructure</td>
+<td>AKS platform and shared services</td>
+</tr>
+</tbody>
+</table>
+<p>This design reduces the blast radius of infrastructure changes.</p>
+<p>For example, updating an AKS node pool should not require Terraform to manage unrelated networking resources.</p>
+<h3 id="783-stack-dependency-architecture">7.8.3 Stack Dependency Architecture</h3>
+<pre class="mermaid"><code>flowchart TD
+    A["Networking Stack"] --&gt; B["Shared Services Stack"]
+    A --&gt; C["AKS Platform Stack"]
+    B --&gt; C
+    C --&gt; D["Application Platform"]
+
+    E["Terraform Remote State"] -.-&gt; A
+    E -.-&gt; B
+    E -.-&gt; C
+    E -.-&gt; D
+
+    classDef foundation fill:#2D69EC33,stroke:#2D69EC
+    classDef platform fill:#35E47533,stroke:#35E475
+    classDef application fill:#912FEA33,stroke:#912FEA
+    classDef state fill:#F9942033,stroke:#F99420
+
+    class A foundation
+    class B,C platform
+    class D application
+    class E state</code></pre>
+<p>Each stack maintains its own Terraform state.</p>
+<p>When one stack depends on another, Terraform can retrieve required outputs through controlled interfaces such as remote state data sources or explicitly managed configuration inputs.</p>
+<p>Avoid tightly coupling all infrastructure into a single state file.</p>
+<h2 id="79-sharing-information-between-terraform-states">7.9 Sharing Information Between Terraform States</h2>
+<p>In enterprise infrastructure, separate Terraform stacks often need information from one another.</p>
+<p>For example:</p>
+<ul>
+<li>AKS needs subnet IDs created by the networking stack.</li>
+<li>Applications need the AKS cluster endpoint.</li>
+<li>Shared services need resource identifiers from the foundational infrastructure.</li>
+</ul>
+<p>Terraform supports cross-state data access through the <code>terraform_remote_state</code> data source.</p>
+<h3 id="791-example-accessing-networking-state">7.9.1 Example: Accessing Networking State</h3>
+<p>Suppose the networking stack exports the following output:</p>
+<div class="language-hcl highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="kr">output</span><span class="w"> </span><span class="nv">"aks_subnet_id"</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="w">  </span><span class="na">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">azurerm_subnet.aks.id</span>
+</span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>The AKS stack can access this output:</p>
+<div class="language-hcl highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="kr">data</span><span class="w"> </span><span class="nc">"terraform_remote_state"</span><span class="w"> </span><span class="nv">"networking"</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="w">  </span><span class="na">backend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"azurerm"</span>
+</span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>
+</span><span id="__span-17-4"><a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="w">  </span><span class="nb">config</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-17-5"><a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="w">    </span><span class="na">resource_group_name</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s2">"rg-tfstate-prod"</span>
+</span><span id="__span-17-6"><a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="w">    </span><span class="na">storage_account_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"sttfstateprod001"</span>
+</span><span id="__span-17-7"><a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="w">    </span><span class="na">container_name</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="s2">"tfstate"</span>
+</span><span id="__span-17-8"><a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="w">    </span><span class="na">key</span><span class="w">                  </span><span class="o">=</span><span class="w"> </span><span class="s2">"networking-dev.tfstate"</span>
+</span><span id="__span-17-9"><a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a>
+</span><span id="__span-17-10"><a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a><span class="w">    </span><span class="na">use_azuread_auth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">true</span>
+</span><span id="__span-17-11"><a id="__codelineno-17-11" name="__codelineno-17-11" href="#__codelineno-17-11"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-17-12"><a id="__codelineno-17-12" name="__codelineno-17-12" href="#__codelineno-17-12"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>The AKS configuration can then reference:</p>
+<div class="language-hcl highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="kr">resource</span><span class="w"> </span><span class="nc">"azurerm_kubernetes_cluster"</span><span class="w"> </span><span class="nv">"aks"</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="w">  </span><span class="na">name</span><span class="w">                </span><span class="o">=</span><span class="w"> </span><span class="s2">"aks-dev"</span>
+</span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="w">  </span><span class="na">location</span><span class="w">            </span><span class="o">=</span><span class="w"> </span><span class="s2">"East US"</span>
+</span><span id="__span-18-4"><a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="w">  </span><span class="na">resource_group_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"rg-aks-dev"</span>
+</span><span id="__span-18-5"><a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>
+</span><span id="__span-18-6"><a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a><span class="c1">  # Other required AKS configuration omitted.</span>
+</span><span id="__span-18-7"><a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>
+</span><span id="__span-18-8"><a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a><span class="w">  </span><span class="nb">default_node_pool</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-18-9"><a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a><span class="w">    </span><span class="na">name</span><span class="w">           </span><span class="o">=</span><span class="w"> </span><span class="s2">"system"</span>
+</span><span id="__span-18-10"><a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a><span class="w">    </span><span class="na">node_count</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="m">2</span>
+</span><span id="__span-18-11"><a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a><span class="w">    </span><span class="na">vm_size</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="s2">"Standard_D4s_v5"</span>
+</span><span id="__span-18-12"><a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a><span class="w">    </span><span class="na">vnet_subnet_id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">data.terraform_remote_state.networking.outputs.aks_subnet_id</span>
+</span><span id="__span-18-13"><a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-18-14"><a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a>
+</span><span id="__span-18-15"><a id="__codelineno-18-15" name="__codelineno-18-15" href="#__codelineno-18-15"></a><span class="w">  </span><span class="nb">identity</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-18-16"><a id="__codelineno-18-16" name="__codelineno-18-16" href="#__codelineno-18-16"></a><span class="w">    </span><span class="na">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"SystemAssigned"</span>
+</span><span id="__span-18-17"><a id="__codelineno-18-17" name="__codelineno-18-17" href="#__codelineno-18-17"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-18-18"><a id="__codelineno-18-18" name="__codelineno-18-18" href="#__codelineno-18-18"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>This is an illustrative fragment rather than a complete AKS configuration.</p>
+<h3 id="792-security-considerations">7.9.2 Security Considerations</h3>
+<p>Remote state outputs should not be treated as a security boundary.</p>
+<p>A principal with permission to read a Terraform state file may be able to access more than just the published outputs. State files can contain sensitive resource attributes and values.</p>
+<p>For enterprise environments:</p>
+<ul>
+<li>Limit state read permissions.</li>
+<li>Avoid exposing sensitive values through outputs.</li>
+<li>Use Key Vault or another approved secret-management mechanism.</li>
+<li>Consider publishing non-secret infrastructure metadata through a controlled configuration store.</li>
+<li>Avoid granting broad access to all state files.</li>
+</ul>
+<p>For loosely coupled platforms, a controlled output contract can be preferable to granting one stack broad access to another stack's state.</p>
+<h2 id="710-protecting-terraform-state">7.10 Protecting Terraform State</h2>
+<p>Terraform state can contain sensitive information.</p>
+<p>Depending on the resources and providers involved, it may include:</p>
+<ul>
+<li>Connection strings.</li>
+<li>Passwords.</li>
+<li>Access tokens.</li>
+<li>Resource identifiers.</li>
+<li>Sensitive configuration attributes.</li>
+<li>Infrastructure metadata.</li>
+</ul>
+<p>Even when a Terraform variable is marked <code>sensitive = true</code>, its value may still be stored in state.</p>
+<p>Therefore, state must be treated as sensitive infrastructure data.</p>
+<h3 id="7101-state-security-controls">7.10.1 State Security Controls</h3>
+<table>
+<thead>
+<tr>
+<th>Security Area</th>
+<th>Recommended Control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Authentication</td>
+<td>Microsoft Entra ID</td>
+</tr>
+<tr>
+<td>Authorization</td>
+<td>Least-privilege Azure RBAC</td>
+</tr>
+<tr>
+<td>Storage access</td>
+<td>Private network access where practical</td>
+</tr>
+<tr>
+<td>Public exposure</td>
+<td>Disable public blob access</td>
+</tr>
+<tr>
+<td>Encryption</td>
+<td>Azure Storage encryption at rest</td>
+</tr>
+<tr>
+<td>Data recovery</td>
+<td>Blob versioning and soft deletion</td>
+</tr>
+<tr>
+<td>Monitoring</td>
+<td>Azure Storage diagnostic logging</td>
+</tr>
+<tr>
+<td>Secrets</td>
+<td>Avoid storing unnecessary secrets in state</td>
+</tr>
+<tr>
+<td>Access reviews</td>
+<td>Periodically review state access</td>
+</tr>
+</tbody>
+</table>
+<h3 id="7102-access-control-architecture">7.10.2 Access Control Architecture</h3>
+<p>A typical enterprise access model:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Terraform State Storage Account
+</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>│
+</span><span id="__span-19-3"><a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>├── Infrastructure Administrators
+</span><span id="__span-19-4"><a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>│   └── Administrative access
+</span><span id="__span-19-5"><a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>│
+</span><span id="__span-19-6"><a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>├── Development Pipeline Identity
+</span><span id="__span-19-7"><a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>│   └── Access to development state
+</span><span id="__span-19-8"><a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>│
+</span><span id="__span-19-9"><a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a>├── UAT Pipeline Identity
+</span><span id="__span-19-10"><a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a>│   └── Access to UAT state
+</span><span id="__span-19-11"><a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a>│
+</span><span id="__span-19-12"><a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a>└── Production Pipeline Identity
+</span><span id="__span-19-13"><a id="__codelineno-19-13" name="__codelineno-19-13" href="#__codelineno-19-13"></a>    └── Access to production state
+</span></code></pre></div>
+<p>Use Azure RBAC roles appropriate to the required data-plane operations. For example, the <code>Storage Blob Data Contributor</code> role is commonly used for Terraform backend operations, but its scope should be restricted as much as practical.</p>
+<p>A production pipeline should not automatically receive access to development and UAT state unless there is a documented operational requirement.</p>
+<h2 id="711-terraform-state-backup-and-recovery">7.11 Terraform State Backup and Recovery</h2>
+<p>State recovery is an important part of enterprise infrastructure operations.</p>
+<p>State files may become unavailable or incorrect because of:</p>
+<ul>
+<li>Accidental deletion.</li>
+<li>Incorrect state manipulation.</li>
+<li>Failed infrastructure operations.</li>
+<li>Storage account problems.</li>
+<li>Incorrect state migration.</li>
+<li>Human error.</li>
+</ul>
+<p>Azure Storage provides several capabilities that can support recovery.</p>
+<h3 id="7111-blob-versioning">7.11.1 Blob Versioning</h3>
+<p>Blob versioning preserves previous versions of a blob when it is modified.</p>
+<p>For Terraform state, this can provide a recovery path when an incorrect state update occurs.</p>
+<p>Example:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>Terraform State Blob
+</span><span id="__span-20-2"><a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>│
+</span><span id="__span-20-3"><a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>├── Version 1
+</span><span id="__span-20-4"><a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>├── Version 2
+</span><span id="__span-20-5"><a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>├── Version 3
+</span><span id="__span-20-6"><a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>└── Current Version
+</span></code></pre></div>
+<p>An authorized administrator can review previous versions and recover an appropriate version when necessary.</p>
+<h3 id="7112-soft-delete">7.11.2 Soft Delete</h3>
+<p>Azure Blob Storage soft delete allows deleted blobs to be recovered during the configured retention period.</p>
+<p>For Terraform state storage, enable:</p>
+<ul>
+<li>Blob soft delete.</li>
+<li>Container soft delete.</li>
+<li>Blob versioning.</li>
+</ul>
+<p>These controls provide multiple recovery options.</p>
+<h3 id="7113-state-recovery-procedure">7.11.3 State Recovery Procedure</h3>
+<p>A controlled recovery procedure should include:</p>
+<ol>
+<li>Stop Terraform pipelines that could modify the affected state.</li>
+<li>Identify the affected state blob and the incident timeline.</li>
+<li>Review available blob versions.</li>
+<li>Identify the last known-good state version.</li>
+<li>Preserve the current state for investigation.</li>
+<li>Restore the selected version through an approved recovery process.</li>
+<li>Run Terraform state inspection and validation.</li>
+<li>Execute a Terraform plan to identify discrepancies.</li>
+<li>Resume normal deployments after approval.</li>
+</ol>
+<p>Do not blindly restore an older state file without checking the current Azure infrastructure. An older state may no longer accurately represent resources that were created, updated, or deleted after that version.</p>
+<h2 id="712-migrating-from-local-state-to-azure-remote-state">7.12 Migrating from Local State to Azure Remote State</h2>
+<p>Organizations often begin Terraform development using local state and later move to a remote backend.</p>
+<p>Terraform provides a migration process.</p>
+<h3 id="7121-migration-configuration">7.12.1 Migration Configuration</h3>
+<p>First, add the Azure backend configuration:</p>
+<div class="language-hcl highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="nb">terraform</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-21-2"><a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="w">  </span><span class="kr">backend</span><span class="w"> </span><span class="nv">"azurerm"</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-21-3"><a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="w">    </span><span class="na">resource_group_name</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s2">"rg-tfstate-prod"</span>
+</span><span id="__span-21-4"><a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="w">    </span><span class="na">storage_account_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"sttfstateprod001"</span>
+</span><span id="__span-21-5"><a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a><span class="w">    </span><span class="na">container_name</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="s2">"tfstate"</span>
+</span><span id="__span-21-6"><a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a><span class="w">    </span><span class="na">key</span><span class="w">                  </span><span class="o">=</span><span class="w"> </span><span class="s2">"aks-platform-dev.tfstate"</span>
+</span><span id="__span-21-7"><a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a>
+</span><span id="__span-21-8"><a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a><span class="w">    </span><span class="na">use_azuread_auth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">true</span>
+</span><span id="__span-21-9"><a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-21-10"><a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>Next, initialize Terraform:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>terraform<span class="w"> </span>init<span class="w"> </span>-migrate-state
+</span></code></pre></div>
+<p>Terraform detects the existing local state and prompts for migration to the configured backend.</p>
+<p>Review the migration prompt and confirm the operation.</p>
+<h3 id="7122-migration-validation">7.12.2 Migration Validation</h3>
+<p>After migration, verify:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>terraform<span class="w"> </span>state<span class="w"> </span>list
+</span></code></pre></div>
+<p>Then execute:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a>terraform<span class="w"> </span>plan
+</span></code></pre></div>
+<p>The expected result is that Terraform recognizes the existing infrastructure and does not propose unnecessary recreation.</p>
+<p>A migration should be performed during a controlled maintenance window or deployment freeze.</p>
+<p>Always preserve a secure backup of the original state before migrating.</p>
+<h2 id="713-terraform-state-management-in-azure-devops-pipelines">7.13 Terraform State Management in Azure DevOps Pipelines</h2>
+<p>For enterprise infrastructure, Terraform state management should be integrated into CI/CD pipelines.</p>
+<p>The pipeline should initialize the backend, generate a plan, publish the plan for review, and apply only after the required approval.</p>
+<h3 id="7131-recommended-pipeline-workflow">7.13.1 Recommended Pipeline Workflow</h3>
+<pre class="mermaid"><code>flowchart TD
+    A["Developer Creates Pull Request"] --&gt; B["Terraform Format"]
+    B --&gt; C["Terraform Init"]
+    C --&gt; D["Terraform Validate"]
+    D --&gt; E["Security and Policy Checks"]
+    E --&gt; F["Terraform Plan"]
+    F --&gt; G["Publish Plan for Review"]
+    G --&gt; H{"Approval"}
+    H --&gt;|Rejected| I["Stop Deployment"]
+    H --&gt;|Approved| J["Terraform Apply"]
+    J --&gt; K["Update Remote State"]
+    K --&gt; L["Post-Deployment Validation"]
+
+    classDef source fill:#2D69EC33,stroke:#2D69EC
+    classDef checks fill:#35E47533,stroke:#35E475
+    classDef approval fill:#F9942033,stroke:#F99420
+    classDef deployment fill:#912FEA33,stroke:#912FEA
+
+    class A source
+    class B,C,D,E,F checks
+    class G,H,I approval
+    class J,K,L deployment</code></pre>
+<h3 id="7132-pipeline-backend-initialization">7.13.2 Pipeline Backend Initialization</h3>
+<p>A simplified Azure DevOps pipeline example:</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="nt">trigger</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">none</span>
+</span><span id="__span-25-2"><a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>
+</span><span id="__span-25-3"><a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a><span class="nt">pool</span><span class="p">:</span>
+</span><span id="__span-25-4"><a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a><span class="w">  </span><span class="nt">vmImage</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ubuntu-latest</span>
+</span><span id="__span-25-5"><a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>
+</span><span id="__span-25-6"><a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a><span class="nt">variables</span><span class="p">:</span>
+</span><span id="__span-25-7"><a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a><span class="w">  </span><span class="nt">terraformVersion</span><span class="p">:</span><span class="w"> </span><span class="s">"1.10.0"</span>
+</span><span id="__span-25-8"><a id="__codelineno-25-8" name="__codelineno-25-8" href="#__codelineno-25-8"></a>
+</span><span id="__span-25-9"><a id="__codelineno-25-9" name="__codelineno-25-9" href="#__codelineno-25-9"></a><span class="nt">steps</span><span class="p">:</span>
+</span><span id="__span-25-10"><a id="__codelineno-25-10" name="__codelineno-25-10" href="#__codelineno-25-10"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">task</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">TerraformInstaller@1</span>
+</span><span id="__span-25-11"><a id="__codelineno-25-11" name="__codelineno-25-11" href="#__codelineno-25-11"></a><span class="w">    </span><span class="nt">inputs</span><span class="p">:</span>
+</span><span id="__span-25-12"><a id="__codelineno-25-12" name="__codelineno-25-12" href="#__codelineno-25-12"></a><span class="w">      </span><span class="nt">terraformVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">$(terraformVersion)</span>
+</span><span id="__span-25-13"><a id="__codelineno-25-13" name="__codelineno-25-13" href="#__codelineno-25-13"></a>
+</span><span id="__span-25-14"><a id="__codelineno-25-14" name="__codelineno-25-14" href="#__codelineno-25-14"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">script</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">terraform init</span>
+</span><span id="__span-25-15"><a id="__codelineno-25-15" name="__codelineno-25-15" href="#__codelineno-25-15"></a><span class="w">    </span><span class="nt">displayName</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Terraform Init</span>
+</span><span id="__span-25-16"><a id="__codelineno-25-16" name="__codelineno-25-16" href="#__codelineno-25-16"></a><span class="w">    </span><span class="nt">workingDirectory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">stacks/aks-platform/dev</span>
+</span><span id="__span-25-17"><a id="__codelineno-25-17" name="__codelineno-25-17" href="#__codelineno-25-17"></a>
+</span><span id="__span-25-18"><a id="__codelineno-25-18" name="__codelineno-25-18" href="#__codelineno-25-18"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">script</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">terraform fmt -check -recursive</span>
+</span><span id="__span-25-19"><a id="__codelineno-25-19" name="__codelineno-25-19" href="#__codelineno-25-19"></a><span class="w">    </span><span class="nt">displayName</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Terraform Format Validation</span>
+</span><span id="__span-25-20"><a id="__codelineno-25-20" name="__codelineno-25-20" href="#__codelineno-25-20"></a><span class="w">    </span><span class="nt">workingDirectory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">stacks/aks-platform/dev</span>
+</span><span id="__span-25-21"><a id="__codelineno-25-21" name="__codelineno-25-21" href="#__codelineno-25-21"></a>
+</span><span id="__span-25-22"><a id="__codelineno-25-22" name="__codelineno-25-22" href="#__codelineno-25-22"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">script</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">terraform validate</span>
+</span><span id="__span-25-23"><a id="__codelineno-25-23" name="__codelineno-25-23" href="#__codelineno-25-23"></a><span class="w">    </span><span class="nt">displayName</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Terraform Validate</span>
+</span><span id="__span-25-24"><a id="__codelineno-25-24" name="__codelineno-25-24" href="#__codelineno-25-24"></a><span class="w">    </span><span class="nt">workingDirectory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">stacks/aks-platform/dev</span>
+</span><span id="__span-25-25"><a id="__codelineno-25-25" name="__codelineno-25-25" href="#__codelineno-25-25"></a>
+</span><span id="__span-25-26"><a id="__codelineno-25-26" name="__codelineno-25-26" href="#__codelineno-25-26"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">script</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">terraform plan -out=tfplan</span>
+</span><span id="__span-25-27"><a id="__codelineno-25-27" name="__codelineno-25-27" href="#__codelineno-25-27"></a><span class="w">    </span><span class="nt">displayName</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Terraform Plan</span>
+</span><span id="__span-25-28"><a id="__codelineno-25-28" name="__codelineno-25-28" href="#__codelineno-25-28"></a><span class="w">    </span><span class="nt">workingDirectory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">stacks/aks-platform/dev</span>
+</span></code></pre></div>
+<p>This is an illustrative pipeline fragment. A production implementation must also configure:</p>
+<ul>
+<li>Azure service connection and authentication.</li>
+<li>Backend initialization and authorization.</li>
+<li>Provider version constraints.</li>
+<li>Terraform version management.</li>
+<li>Secure plan-file handling.</li>
+<li>Approval and deployment controls.</li>
+</ul>
+<h3 id="7133-plan-and-apply-consistency">7.13.3 Plan and Apply Consistency</h3>
+<p>For reliable deployments, the pipeline should apply the reviewed plan rather than generating a completely new plan after approval.</p>
+<p>For example:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>terraform<span class="w"> </span>plan<span class="w"> </span>-out<span class="o">=</span>tfplan
+</span><span id="__span-26-2"><a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>terraform<span class="w"> </span>apply<span class="w"> </span>tfplan
+</span></code></pre></div>
+<p>The plan file should be protected because it can contain sensitive information.</p>
+<p>It should not be committed to Git or published as an unrestricted pipeline artifact.</p>
+<p>The pipeline should also verify that the plan is still valid before applying it. Terraform may reject a saved plan if the underlying state has changed since the plan was generated.</p>
+<p>A production pipeline should use protected artifacts, restricted access, short retention, and controlled approval gates.</p>
+<h2 id="714-common-terraform-state-management-problems">7.14 Common Terraform State Management Problems</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Possible Cause</th>
+<th>Recommended Resolution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>State lock error</td>
+<td>Another operation is running</td>
+<td>Check active pipelines and wait</td>
+</tr>
+<tr>
+<td>State file missing</td>
+<td>Blob deletion or incorrect backend key</td>
+<td>Check storage and recovery versions</td>
+</tr>
+<tr>
+<td>Resource already exists</td>
+<td>Resource not tracked in state</td>
+<td>Review and import existing resource</td>
+</tr>
+<tr>
+<td>Unexpected resource recreation</td>
+<td>State/configuration mismatch</td>
+<td>Inspect plan and resource identity</td>
+</tr>
+<tr>
+<td>Backend authentication failure</td>
+<td>Incorrect identity or RBAC</td>
+<td>Validate Entra ID authentication and data-plane access</td>
+</tr>
+<tr>
+<td>State migration failure</td>
+<td>Incorrect backend configuration</td>
+<td>Review configuration and migration logs</td>
+</tr>
+<tr>
+<td>Concurrent pipeline execution</td>
+<td>Missing pipeline concurrency control</td>
+<td>Configure deployment serialization</td>
+</tr>
+<tr>
+<td>State drift</td>
+<td>Manual changes outside Terraform</td>
+<td>Investigate drift and reconcile configuration</td>
+</tr>
+</tbody>
+</table>
+<h3 id="7141-importing-existing-azure-resources">7.14.1 Importing Existing Azure Resources</h3>
+<p>Sometimes an Azure resource already exists but is not managed by Terraform.</p>
+<p>Terraform supports importing an existing resource into state.</p>
+<p>For example:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-27-1"><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>terraform<span class="w"> </span>import<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-27-2"><a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a><span class="w">  </span>azurerm_resource_group.application<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-27-3"><a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a><span class="w">  </span>/subscriptions/SUBSCRIPTION_ID/resourceGroups/rg-app-dev
+</span></code></pre></div>
+<p>The Terraform resource configuration must exist and accurately describe the imported resource.</p>
+<p>After importing, run:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-28-1"><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>terraform<span class="w"> </span>plan
+</span></code></pre></div>
+<p>Review the plan carefully before applying any changes.</p>
+<p>Importing a resource does not automatically generate a complete Terraform configuration. Engineers must ensure the configuration matches the actual resource.</p>
+<h2 id="715-enterprise-best-practices">7.15 Enterprise Best Practices</h2>
+<p>The following practices should be adopted when implementing Terraform state management across enterprise Azure environments.</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Recommended Practice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Backend</td>
+<td>Use Azure Blob Storage remote state</td>
+</tr>
+<tr>
+<td>Environment isolation</td>
+<td>Maintain separate state per environment</td>
+</tr>
+<tr>
+<td>Stack isolation</td>
+<td>Separate networking, AKS, and shared services states</td>
+</tr>
+<tr>
+<td>Authentication</td>
+<td>Use Microsoft Entra ID-based authentication</td>
+</tr>
+<tr>
+<td>Pipeline identity</td>
+<td>Use workload identity federation where supported</td>
+</tr>
+<tr>
+<td>Permissions</td>
+<td>Apply least-privilege RBAC</td>
+</tr>
+<tr>
+<td>Concurrency</td>
+<td>Prevent overlapping apply operations</td>
+</tr>
+<tr>
+<td>Recovery</td>
+<td>Enable blob versioning and soft delete</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>Treat state and plan files as sensitive</td>
+</tr>
+<tr>
+<td>Secrets</td>
+<td>Avoid unnecessary secret values in state</td>
+</tr>
+<tr>
+<td>Governance</td>
+<td>Require approval for production changes</td>
+</tr>
+<tr>
+<td>Migration</td>
+<td>Use controlled state migration procedures</td>
+</tr>
+<tr>
+<td>Documentation</td>
+<td>Maintain backend and recovery documentation</td>
+</tr>
+<tr>
+<td>Monitoring</td>
+<td>Monitor storage access and pipeline failures</td>
+</tr>
+</tbody>
+</table>
+<h2 id="716-practical-implementation-enterprise-aks-state-architecture">7.16 Practical Implementation: Enterprise AKS State Architecture</h2>
+<p>Consider an enterprise organization deploying a shared Kubernetes platform across development, UAT, and production.</p>
+<p>The organization wants to manage the infrastructure using reusable Terraform modules and Azure DevOps pipelines.</p>
+<h3 id="7161-requirements">7.16.1 Requirements</h3>
+<p>The solution must support:</p>
+<ul>
+<li>Multiple Azure subscriptions.</li>
+<li>Independent development, UAT, and production environments.</li>
+<li>Shared Terraform modules.</li>
+<li>Separate Terraform state for each environment and infrastructure stack.</li>
+<li>Centralized Azure Blob Storage backend.</li>
+<li>Secure authentication through Microsoft Entra ID.</li>
+<li>Controlled production deployment approvals.</li>
+<li>State backup and recovery.</li>
+<li>Independent pipeline execution.</li>
+<li>Infrastructure change tracking.</li>
+</ul>
+<h3 id="7162-proposed-architecture">7.16.2 Proposed Architecture</h3>
+<pre class="mermaid"><code>flowchart LR
+    Repo["Azure Repos&lt;br/&gt;Terraform source code"]:::blue
+    Mod["Terraform modules&lt;br/&gt;reusable components"]:::gray
+    Pipe["Azure DevOps Pipelines&lt;br/&gt;validate, plan, apply"]:::blue
+    Entra["Microsoft Entra ID&lt;br/&gt;authentication"]:::purple
+    State[("Azure Storage Account&lt;br/&gt;remote Terraform state")]:::orange
+    Subs["Azure subscriptions&lt;br/&gt;environment-specific infrastructure"]:::green
+    Mon["Azure Monitor&lt;br/&gt;infrastructure and operational monitoring"]:::gray
+    Repo --&gt; Pipe
+    Mod --&gt; Pipe
+    Pipe -. signs in .-&gt; Entra
+    Pipe &lt;--&gt; State
+    Pipe --&gt; Subs
+    Subs --&gt; Mon
+    classDef blue fill:#2D69EC33,stroke:#2D69EC
+    classDef green fill:#3BDD7533,stroke:#3BDD75
+    classDef orange fill:#DD833B33,stroke:#DD833B
+    classDef purple fill:#7E3DDB33,stroke:#7E3DDB
+    classDef gray fill:#5382C633,stroke:#5382C6</code></pre>
+<p>The architecture uses the following components:</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Azure Repos</td>
+<td>Terraform source code</td>
+</tr>
+<tr>
+<td>Azure DevOps Pipelines</td>
+<td>Terraform validation, plan, and apply</td>
+</tr>
+<tr>
+<td>Microsoft Entra ID</td>
+<td>Authentication</td>
+</tr>
+<tr>
+<td>Azure Storage Account</td>
+<td>Remote Terraform state</td>
+</tr>
+<tr>
+<td>Terraform Modules</td>
+<td>Reusable infrastructure components</td>
+</tr>
+<tr>
+<td>Azure Subscriptions</td>
+<td>Environment-specific infrastructure</td>
+</tr>
+<tr>
+<td>Azure Monitor</td>
+<td>Infrastructure and operational monitoring</td>
+</tr>
+</tbody>
+</table>
+<h3 id="7163-deployment-flow">7.16.3 Deployment Flow</h3>
+<ol>
+<li>An engineer creates a pull request.</li>
+<li>Azure DevOps validates Terraform configuration.</li>
+<li>Terraform initializes the appropriate remote backend.</li>
+<li>The pipeline generates a Terraform plan.</li>
+<li>Security and governance checks are performed.</li>
+<li>The plan is reviewed.</li>
+<li>Required environment approval is obtained.</li>
+<li>Terraform applies the approved plan.</li>
+<li>Remote state is updated.</li>
+<li>Post-deployment validation is performed.</li>
+</ol>
+<h3 id="7164-expected-repository-and-state-organization">7.16.4 Expected Repository and State Organization</h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-29-1"><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>Azure Infrastructure Repository
+</span><span id="__span-29-2"><a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>│
+</span><span id="__span-29-3"><a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>├── modules/
+</span><span id="__span-29-4"><a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a>│   ├── networking/
+</span><span id="__span-29-5"><a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a>│   ├── aks/
+</span><span id="__span-29-6"><a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a>│   ├── key-vault/
+</span><span id="__span-29-7"><a id="__codelineno-29-7" name="__codelineno-29-7" href="#__codelineno-29-7"></a>│   └── monitoring/
+</span><span id="__span-29-8"><a id="__codelineno-29-8" name="__codelineno-29-8" href="#__codelineno-29-8"></a>│
+</span><span id="__span-29-9"><a id="__codelineno-29-9" name="__codelineno-29-9" href="#__codelineno-29-9"></a>└── stacks/
+</span><span id="__span-29-10"><a id="__codelineno-29-10" name="__codelineno-29-10" href="#__codelineno-29-10"></a>    ├── networking/
+</span><span id="__span-29-11"><a id="__codelineno-29-11" name="__codelineno-29-11" href="#__codelineno-29-11"></a>    │   ├── dev/
+</span><span id="__span-29-12"><a id="__codelineno-29-12" name="__codelineno-29-12" href="#__codelineno-29-12"></a>    │   ├── uat/
+</span><span id="__span-29-13"><a id="__codelineno-29-13" name="__codelineno-29-13" href="#__codelineno-29-13"></a>    │   └── prod/
+</span><span id="__span-29-14"><a id="__codelineno-29-14" name="__codelineno-29-14" href="#__codelineno-29-14"></a>    │
+</span><span id="__span-29-15"><a id="__codelineno-29-15" name="__codelineno-29-15" href="#__codelineno-29-15"></a>    ├── aks/
+</span><span id="__span-29-16"><a id="__codelineno-29-16" name="__codelineno-29-16" href="#__codelineno-29-16"></a>    │   ├── dev/
+</span><span id="__span-29-17"><a id="__codelineno-29-17" name="__codelineno-29-17" href="#__codelineno-29-17"></a>    │   ├── uat/
+</span><span id="__span-29-18"><a id="__codelineno-29-18" name="__codelineno-29-18" href="#__codelineno-29-18"></a>    │   └── prod/
+</span><span id="__span-29-19"><a id="__codelineno-29-19" name="__codelineno-29-19" href="#__codelineno-29-19"></a>    │
+</span><span id="__span-29-20"><a id="__codelineno-29-20" name="__codelineno-29-20" href="#__codelineno-29-20"></a>    └── shared-services/
+</span><span id="__span-29-21"><a id="__codelineno-29-21" name="__codelineno-29-21" href="#__codelineno-29-21"></a>        ├── dev/
+</span><span id="__span-29-22"><a id="__codelineno-29-22" name="__codelineno-29-22" href="#__codelineno-29-22"></a>        ├── uat/
+</span><span id="__span-29-23"><a id="__codelineno-29-23" name="__codelineno-29-23" href="#__codelineno-29-23"></a>        └── prod/
+</span></code></pre></div>
+<p>Remote state:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-30-1"><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>Azure Storage Account
+</span><span id="__span-30-2"><a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>│
+</span><span id="__span-30-3"><a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a>└── tfstate
+</span><span id="__span-30-4"><a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a>    │
+</span><span id="__span-30-5"><a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a>    ├── networking-dev.tfstate
+</span><span id="__span-30-6"><a id="__codelineno-30-6" name="__codelineno-30-6" href="#__codelineno-30-6"></a>    ├── networking-uat.tfstate
+</span><span id="__span-30-7"><a id="__codelineno-30-7" name="__codelineno-30-7" href="#__codelineno-30-7"></a>    ├── networking-prod.tfstate
+</span><span id="__span-30-8"><a id="__codelineno-30-8" name="__codelineno-30-8" href="#__codelineno-30-8"></a>    │
+</span><span id="__span-30-9"><a id="__codelineno-30-9" name="__codelineno-30-9" href="#__codelineno-30-9"></a>    ├── aks-dev.tfstate
+</span><span id="__span-30-10"><a id="__codelineno-30-10" name="__codelineno-30-10" href="#__codelineno-30-10"></a>    ├── aks-uat.tfstate
+</span><span id="__span-30-11"><a id="__codelineno-30-11" name="__codelineno-30-11" href="#__codelineno-30-11"></a>    ├── aks-prod.tfstate
+</span><span id="__span-30-12"><a id="__codelineno-30-12" name="__codelineno-30-12" href="#__codelineno-30-12"></a>    │
+</span><span id="__span-30-13"><a id="__codelineno-30-13" name="__codelineno-30-13" href="#__codelineno-30-13"></a>    ├── shared-services-dev.tfstate
+</span><span id="__span-30-14"><a id="__codelineno-30-14" name="__codelineno-30-14" href="#__codelineno-30-14"></a>    ├── shared-services-uat.tfstate
+</span><span id="__span-30-15"><a id="__codelineno-30-15" name="__codelineno-30-15" href="#__codelineno-30-15"></a>    └── shared-services-prod.tfstate
+</span></code></pre></div>
+<p>This architecture provides a foundation for scaling Terraform infrastructure automation across multiple teams and environments.</p>
+<h2 id="717-chapter-summary">7.17 Chapter Summary</h2>
+<p>Terraform state management is a foundational capability for reliable enterprise infrastructure automation.</p>
+<p>In this chapter, we covered:</p>
+<ul>
+<li>Terraform state fundamentals and its relationship with configuration.</li>
+<li>Limitations of local state.</li>
+<li>Azure Blob Storage remote backend architecture.</li>
+<li>Azure Storage backend configuration.</li>
+<li>State locking and concurrent execution.</li>
+<li>Environment isolation strategies.</li>
+<li>Terraform workspaces versus separate environment configurations.</li>
+<li>Enterprise Terraform repository architecture.</li>
+<li>Sharing information between Terraform states.</li>
+<li>State security and access controls.</li>
+<li>State backup, recovery, and migration.</li>
+<li>Azure DevOps integration.</li>
+<li>Common state-management problems and solutions.</li>
+</ul>
+<p>The key takeaway is that Terraform state should be treated as a critical infrastructure asset. It requires secure access, controlled modification, environment isolation, backup, and recovery procedures.</p>
+<p>A well-designed state-management architecture enables multiple engineering teams and CI/CD pipelines to manage Azure infrastructure safely and consistently.</p>
+<hr />
+<h2 id="references-and-further-reading">References and Further Reading</h2>
+<p>The following official documentation provides additional technical details.</p>
+<ol>
+<li><a href="https://developer.hashicorp.com/terraform/language/state">HashiCorp — Terraform State</a></li>
+<li><a href="https://developer.hashicorp.com/terraform/language/backend/azurerm">HashiCorp — AzureRM Backend</a></li>
+<li><a href="https://developer.hashicorp.com/terraform/language/state/workspaces">HashiCorp — Terraform Workspaces</a></li>
+<li><a href="https://developer.hashicorp.com/terraform/cli/commands/state">HashiCorp — Terraform State Commands</a></li>
+<li><a href="https://learn.microsoft.com/azure/developer/terraform/store-state-in-azure-storage">Microsoft — Store Terraform State in Azure Storage</a></li>
+<li><a href="https://learn.microsoft.com/azure/storage/blobs/versioning-overview">Microsoft — Blob Versioning</a></li>
+<li><a href="https://learn.microsoft.com/azure/storage/blobs/soft-delete-blob-overview">Microsoft — Blob Soft Delete</a></li>
+</ol>
+<h2 id="next-chapter">Next Chapter</h2>
+<p><strong>Chapter 8 — Terraform CI/CD and Infrastructure Governance</strong></p>
+<p>The next chapter will explain how to build enterprise Terraform automation using Azure DevOps, including:</p>
+<ul>
+<li>Terraform CI/CD pipeline architecture.</li>
+<li>Pull request validation and automated checks.</li>
+<li>Terraform plan and apply workflows.</li>
+<li>Azure DevOps service connections and workload identity federation.</li>
+<li>Security scanning and policy enforcement.</li>
+<li>Human approval gates for production.</li>
+<li>Deployment sequencing and pipeline dependencies.</li>
+<li>Infrastructure drift detection and governance.</li>
+</ul>
+<p>This will complete Part II of the book and establish the automation foundation before moving into Azure Kubernetes Service architecture and provisioning in Part III.</p>
+
+
+
+
+
+
+
+
+
+  
+
+
+
+
+                
+  
+
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../6-terraform-modules/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Enterprise Terraform Module Architecture">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Enterprise Terraform Module Architecture
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../8-terraform-cicd-governance/" class="md-footer__link md-footer__link--next" aria-label="Next: Terraform CI/CD and Infrastructure Governance">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Terraform CI/CD and Infrastructure Governance
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      &copy; Copyright 2018–2026 <a href="https://anjikeesari.com/"  target="_blank" rel="noopener">Anji Keesari</a> - All Rights Reserved
+
+    </div>
+  
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/akeesari" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M202.1 328.7c0 20.9-10.9 55.1-36.7 55.1s-36.7-34.2-36.7-55.1 10.9-55.1 36.7-55.1 36.7 34.2 36.7 55.1M496 278.2c0 31.9-3.2 65.7-17.5 95-37.9 76.6-142.1 74.8-216.7 74.8-75.8 0-186.2 2.7-225.6-74.8-14.6-29-20.2-63.1-20.2-95 0-41.9 13.9-81.5 41.5-113.6-5.2-15.8-7.7-32.4-7.7-48.8 0-21.5 4.9-32.3 14.6-51.8 45.3 0 74.3 9 108.8 36 29-6.9 58.8-10 88.7-10 27 0 54.2 2.9 80.4 9.2 34-26.7 63-35.2 107.8-35.2 9.8 19.5 14.6 30.3 14.6 51.8 0 16.4-2.6 32.7-7.7 48.2 27.5 32.4 39 72.3 39 114.2m-64.3 50.5c0-43.9-26.7-82.6-73.5-82.6-18.9 0-37 3.4-56 6-14.9 2.3-29.8 3.2-45.1 3.2-15.2 0-30.1-.9-45.1-3.2-18.7-2.6-37-6-56-6-46.8 0-73.5 38.7-73.5 82.6 0 87.8 80.4 101.3 150.4 101.3h48.2c70.3 0 150.6-13.4 150.6-101.3m-82.6-55.1c-25.8 0-36.7 34.2-36.7 55.1s10.9 55.1 36.7 55.1 36.7-34.2 36.7-55.1-10.9-55.1-36.7-55.1"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/in/anjikeesari" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://medium.com/@anjkeesari" target="_blank" rel="noopener" title="medium.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M369.4 32c43.4 0 78.6 35.2 78.6 78.6v83.8c-1.9-.1-3.8-.2-5.7-.2h-.4c-10 0-22.3 2.4-31.1 6.8-10 4.6-18.7 11.5-26 20.6-11.8 14.6-18.9 34.3-20.6 56.4-.1.7-.1 1.3-.2 2s-.1 1.2-.1 1.9c-.1 1.2-.1 2.4-.1 3.6 0 1.9-.1 3.8 0 5.8 1.2 50.1 28.2 90.2 76.3 90.2 2.7 0 5.3-.1 7.9-.4v20.4c0 43.4-35.2 78.6-78.6 78.6L78.6 480C35.2 480 0 444.8 0 401.4V110.6C0 67.2 35.2 32 78.6 32zM82.3 138.9l.3.1c13.2 3 19.8 7.4 19.8 23.4v187.2c0 16-6.7 20.4-19.9 23.4l-.3.1v2.8H135v-2.8l-.3-.1c-13.2-3-19.9-7.4-19.9-23.4V173.3l86.1 202.5h4.9l88.6-208.2v186.6c-1.1 12.6-7.8 16.5-19.7 19.2l-.3.1v2.7h91.9v-2.7l-.3-.1c-11.9-2.7-18.7-6.6-19.9-19.2l-.1-191.8h.1c0-16 6.7-20.4 19.9-23.4l.3-.1v-2.7h-72.2l-67 157.4-67-157.4H82.3zM448 340.3c-25.1-7.4-43-35.1-41.2-67.8h41.1v67.8zm-6.4-135.6c2.3 0 4.4.3 6.4.9V263h-40.2c1.5-33.6 13.6-57.9 33.8-58.3"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.youtube.com/@anji.keesari" target="_blank" rel="noopener" title="www.youtube.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M549.7 124.1c-6.2-23.7-24.8-42.3-48.3-48.6C458.9 64 288.1 64 288.1 64S117.3 64 74.7 75.5c-23.5 6.3-42 24.9-48.3 48.6C15 167 15 256.4 15 256.4s0 89.4 11.4 132.3c6.3 23.6 24.8 41.5 48.3 47.8C117.3 448 288.1 448 288.1 448s170.8 0 213.4-11.5c23.5-6.3 42-24.2 48.3-47.8 11.4-42.9 11.4-132.3 11.4-132.3s0-89.4-11.4-132.3zM232.2 337.6V175.2l142.7 81.2z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://twitter.com" target="_blank" rel="noopener" title="twitter.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M459.4 151.7c.3 4.5.3 9.1.3 13.6 0 138.7-105.6 298.6-298.6 298.6-59.5 0-114.7-17.2-161.1-47.1 8.4 1 16.6 1.3 25.3 1.3 49.1 0 94.2-16.6 130.3-44.8-46.1-1-84.8-31.2-98.1-72.8 6.5 1 13 1.6 19.8 1.6 9.4 0 18.8-1.3 27.6-3.6-48.1-9.7-84.1-52-84.1-103v-1.3c14 7.8 30.2 12.7 47.4 13.3-28.3-18.8-46.8-51-46.8-87.4 0-19.5 5.2-37.4 14.3-53C87.4 130.8 165 172.4 252.1 176.9c-1.6-7.8-2.6-15.9-2.6-24C249.5 95.1 296.3 48 354.4 48c30.2 0 57.5 12.7 76.7 33.1 23.7-4.5 46.5-13.3 66.6-25.3-7.8 24.4-24.4 44.8-46.1 57.8 21.1-2.3 41.6-8.1 60.4-16.2-14.3 20.8-32.2 39.3-52.6 54.3"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["content.code.copy", "content.code.annotate", "navigation.indexes", "navigation.footer", "content.tooltips", "navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "navigation.instant", "navigation.tracking", "header.autohide", "search.highlight", "search.share", "search.suggest", "toc.follow"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.c21346df.min.js"></script>
+      
+        <script src="../../../javascripts/extra.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

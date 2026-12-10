@@ -1,0 +1,53 @@
+<svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg">
+  <rect x="10" y="10" width="980" height="580" rx="18" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+  <text x="35" y="47" font-size="25" font-weight="bold" fill="#15385B">Azure Kubernetes Service — conceptual architecture</text>
+  <rect x="35" y="66" width="930" height="330" rx="16" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+  <rect x="55" y="84" width="890" height="43" rx="9" fill="#1D4ED8"/>
+  <text x="500" y="112" text-anchor="middle" font-size="20" font-weight="bold" fill="#FFFFFF">Azure Kubernetes Service (AKS) cluster</text>
+  <rect x="60" y="146" width="390" height="225" rx="12" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+  <text x="255" y="174" text-anchor="middle" font-size="19" font-weight="bold" fill="#1E40AF">Microsoft-managed control plane</text>
+  <rect x="85" y="190" width="340" height="45" rx="8" fill="#FFFFFF" stroke="#60A5FA"/>
+  <text x="255" y="218" text-anchor="middle" font-size="16" font-weight="bold" fill="#1E3A8A">Kubernetes API server</text>
+  <rect x="85" y="246" width="160" height="43" rx="8" fill="#FFFFFF" stroke="#60A5FA"/>
+  <rect x="265" y="246" width="160" height="43" rx="8" fill="#FFFFFF" stroke="#60A5FA"/>
+  <text x="165" y="273" text-anchor="middle" font-size="14" font-weight="bold" fill="#1E3A8A">Scheduler</text>
+  <text x="345" y="273" text-anchor="middle" font-size="14" font-weight="bold" fill="#1E3A8A">Controllers</text>
+  <rect x="85" y="300" width="340" height="43" rx="8" fill="#FFFFFF" stroke="#60A5FA"/>
+  <text x="255" y="327" text-anchor="middle" font-size="15" font-weight="bold" fill="#1E3A8A">etcd and cluster state</text>
+  <rect x="475" y="146" width="465" height="225" rx="12" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+  <text x="707" y="174" text-anchor="middle" font-size="19" font-weight="bold" fill="#166534">Customer-configured node pools</text>
+  <rect x="495" y="190" width="130" height="145" rx="9" fill="#FFFFFF" stroke="#16A34A" stroke-width="2"/>
+  <rect x="642" y="190" width="130" height="145" rx="9" fill="#FFFFFF" stroke="#16A34A" stroke-width="2"/>
+  <rect x="789" y="190" width="130" height="145" rx="9" fill="#FFFFFF" stroke="#16A34A" stroke-width="2"/>
+  <text x="560" y="218" text-anchor="middle" font-size="16" font-weight="bold" fill="#166534">System pool</text>
+  <text x="707" y="218" text-anchor="middle" font-size="16" font-weight="bold" fill="#166534">User pool A</text>
+  <text x="854" y="218" text-anchor="middle" font-size="16" font-weight="bold" fill="#166534">User pool B</text>
+  <line x1="510" y1="233" x2="610" y2="233" stroke="#BBF7D0" stroke-width="2"/>
+  <line x1="657" y1="233" x2="757" y2="233" stroke="#BBF7D0" stroke-width="2"/>
+  <line x1="804" y1="233" x2="904" y2="233" stroke="#BBF7D0" stroke-width="2"/>
+  <text x="560" y="257" text-anchor="middle" font-size="13" fill="#334155">Cluster services</text>
+  <text x="707" y="257" text-anchor="middle" font-size="13" fill="#334155">Application</text>
+  <text x="854" y="257" text-anchor="middle" font-size="13" fill="#334155">Application</text>
+  <text x="560" y="277" text-anchor="middle" font-size="13" fill="#334155">and add-ons</text>
+  <text x="707" y="277" text-anchor="middle" font-size="13" fill="#334155">workloads</text>
+  <text x="854" y="277" text-anchor="middle" font-size="13" fill="#334155">workloads</text>
+  <text x="560" y="310" text-anchor="middle" font-size="12" fill="#64748B">Compute nodes</text>
+  <text x="707" y="310" text-anchor="middle" font-size="12" fill="#64748B">Compute nodes</text>
+  <text x="854" y="310" text-anchor="middle" font-size="12" fill="#64748B">Compute nodes</text>
+  <path d="M450 255 H475" stroke="#475569" stroke-width="3"/>
+  <path d="M465 248 L475 255 L465 262" stroke="#475569" stroke-width="3" fill="none"/>
+  <rect x="35" y="414" width="930" height="116" rx="12" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2"/>
+  <text x="500" y="441" text-anchor="middle" font-size="18" font-weight="bold" fill="#334155">Azure services integrated with the AKS platform</text>
+  <rect x="55" y="457" width="165" height="52" rx="8" fill="#DBEAFE" stroke="#3B82F6"/>
+  <rect x="235" y="457" width="165" height="52" rx="8" fill="#DCFCE7" stroke="#16A34A"/>
+  <rect x="415" y="457" width="165" height="52" rx="8" fill="#F3E8FF" stroke="#9333EA"/>
+  <rect x="595" y="457" width="165" height="52" rx="8" fill="#FFEDD5" stroke="#EA580C"/>
+  <rect x="775" y="457" width="170" height="52" rx="8" fill="#CCFBF1" stroke="#0D9488"/>
+  <text x="137" y="489" text-anchor="middle" font-size="15" font-weight="bold" fill="#1E40AF">Virtual network</text>
+  <text x="317" y="489" text-anchor="middle" font-size="15" font-weight="bold" fill="#166534">Container registry</text>
+  <text x="497" y="489" text-anchor="middle" font-size="15" font-weight="bold" fill="#6B21A8">Identity and Key Vault</text>
+  <text x="677" y="489" text-anchor="middle" font-size="15" font-weight="bold" fill="#9A3412">Storage</text>
+  <text x="860" y="489" text-anchor="middle" font-size="15" font-weight="bold" fill="#0F766E">Monitor and policy</text>
+  <rect x="35" y="545" width="930" height="28" rx="7" fill="#E2E8F0"/>
+  <text x="500" y="564" text-anchor="middle" font-size="13" font-weight="bold" fill="#334155">Responsibility is shared: Azure manages the control plane; customers configure the cluster and workloads.</text>
+</svg>

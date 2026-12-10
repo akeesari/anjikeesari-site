@@ -1,0 +1,30 @@
+<svg viewBox="0 0 1000 535" xmlns="http://www.w3.org/2000/svg">
+  <rect x="10" y="10" width="980" height="515" rx="18" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+  <text x="35" y="48" font-size="25" font-weight="bold" fill="#15385B">Kubernetes provides a shared orchestration layer</text>
+  <rect x="45" y="72" width="910" height="58" rx="10" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+  <text x="500" y="107" text-anchor="middle" font-size="20" font-weight="bold" fill="#166534">Application workloads — microservices and supporting containers</text>
+  <path d="M500 130 V151" stroke="#475569" stroke-width="3"/>
+  <path d="M492 143 L500 153 L508 143" stroke="#475569" stroke-width="3" fill="none"/>
+  <rect x="45" y="157" width="910" height="67" rx="10" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+  <text x="500" y="185" text-anchor="middle" font-size="21" font-weight="bold" fill="#1E40AF">Kubernetes orchestration layer</text>
+  <text x="500" y="207" text-anchor="middle" font-size="14" fill="#334155">Scheduling • Desired-state management • Service discovery • Workload scaling</text>
+  <path d="M500 224 V244 M200 244 H800 M200 244 V263 M500 244 V263 M800 244 V263" stroke="#64748B" stroke-width="2" fill="none"/>
+  <rect x="65" y="267" width="270" height="93" rx="10" fill="#EDE9FE" stroke="#8B5CF6" stroke-width="2"/>
+  <rect x="365" y="267" width="270" height="93" rx="10" fill="#EDE9FE" stroke="#8B5CF6" stroke-width="2"/>
+  <rect x="665" y="267" width="270" height="93" rx="10" fill="#EDE9FE" stroke="#8B5CF6" stroke-width="2"/>
+  <text x="200" y="296" text-anchor="middle" font-size="19" font-weight="bold" fill="#5B21B6">Worker node 1</text>
+  <text x="200" y="320" text-anchor="middle" font-size="14" fill="#334155">Container workloads</text>
+  <text x="200" y="342" text-anchor="middle" font-size="13" fill="#64748B">CPU and memory resources</text>
+  <text x="500" y="296" text-anchor="middle" font-size="19" font-weight="bold" fill="#5B21B6">Worker node 2</text>
+  <text x="500" y="320" text-anchor="middle" font-size="14" fill="#334155">Container workloads</text>
+  <text x="500" y="342" text-anchor="middle" font-size="13" fill="#64748B">CPU and memory resources</text>
+  <text x="800" y="296" text-anchor="middle" font-size="19" font-weight="bold" fill="#5B21B6">Worker node 3</text>
+  <text x="800" y="320" text-anchor="middle" font-size="14" fill="#334155">Container workloads</text>
+  <text x="800" y="342" text-anchor="middle" font-size="13" fill="#64748B">CPU and memory resources</text>
+  <path d="M200 360 V381 M500 360 V381 M800 360 V381" stroke="#64748B" stroke-width="2"/>
+  <path d="M200 381 H800" stroke="#64748B" stroke-width="2"/>
+  <rect x="65" y="387" width="870" height="52" rx="10" fill="#FFEDD5" stroke="#EA580C" stroke-width="2"/>
+  <text x="500" y="419" text-anchor="middle" font-size="18" font-weight="bold" fill="#9A3412">Infrastructure foundation — compute, networking, storage, and security</text>
+  <rect x="65" y="453" width="870" height="45" rx="10" fill="#E2E8F0" stroke="#64748B" stroke-width="2"/>
+  <text x="500" y="481" text-anchor="middle" font-size="17" font-weight="bold" fill="#334155">Cloud infrastructure — Azure or another cloud platform</text>
+</svg>

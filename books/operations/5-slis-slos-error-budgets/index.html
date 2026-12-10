@@ -1,0 +1,6279 @@
+<!-- Elements added to main will be displayed on all pages -->
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Portfolio and technical blog of Anji Keesari, Cloud Architect: articles on Azure, Kubernetes, DevOps, Terraform and software architecture.">
+      
+      
+        <meta name="author" content="Anji Keesari">
+      
+      
+        <link rel="canonical" href="https://anjikeesari.com/books/operations/5-slis-slos-error-budgets/">
+      
+      
+        <link rel="prev" href="../4-observability-architecture/">
+      
+      
+        <link rel="next" href="../6-incident-management-production-troubleshooting/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/ak-logo.ico">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+    
+    
+      
+        <title>Service Level Indicators, Service Level Objectives, and Error Budgets - Anji Keesari</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+  
+
+
+  
+  
+
+<script id="__analytics">function __md_analytics(){function e(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],e("js",new Date),e("config","G-LJDPP0N88G"),document.addEventListener("DOMContentLoaded",(function(){document.forms.search&&document.forms.search.query.addEventListener("blur",(function(){this.value&&e("event","search",{search_term:this.value})}));document$.subscribe((function(){var t=document.forms.feedback;if(void 0!==t)for(var a of t.querySelectorAll("[type=submit]"))a.addEventListener("click",(function(a){a.preventDefault();var n=document.location.pathname,d=this.getAttribute("data-md-value");e("event","feedback",{page:n,data:d}),t.firstElementChild.disabled=!0;var r=t.querySelector(".md-feedback__note [data-md-value='"+d+"']");r&&(r.hidden=!1)})),t.hidden=!1})),location$.subscribe((function(t){e("config","G-LJDPP0N88G",{page_path:t.pathname})}))}));var t=document.createElement("script");t.async=!0,t.src="https://www.googletagmanager.com/gtag/js?id=G-LJDPP0N88G",document.getElementById("__analytics").insertAdjacentElement("afterEnd",t)}</script>
+  
+    <script>"undefined"!=typeof __md_analytics&&__md_analytics()</script>
+  
+
+    
+    
+  
+  
+  
+  <script>try{var s=JSON.parse(localStorage.getItem("ak-reader")||"{}"),d=document.documentElement;["font","tone","width","focus"].forEach(function(k){if(s[k])d.setAttribute("data-ak-"+k,s[k])});if(s.size)d.style.setProperty("--ak-read-size",s.size+"px")}catch(e){}</script>
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chapter-5-service-level-indicators-service-level-objectives-and-error-budgets" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="Anji Keesari" class="md-header__button md-logo" aria-label="Anji Keesari" data-md-component="logo">
+      
+  <img src="../../../assets/images/ak-logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Anji Keesari
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Service Level Indicators, Service Level Objectives, and Error Budgets
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="blue"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="blue"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6m0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4M7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../about/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  About
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../research/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Research
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Books
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../awards/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Awards
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../articles/1-article-collection/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Articles
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../developertools/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Tools
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../resources/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Resources
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../contact/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Contact
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Anji Keesari" class="md-nav__button md-logo" aria-label="Anji Keesari" data-md-component="logo">
+      
+  <img src="../../../assets/images/ak-logo.png" alt="logo">
+
+    </a>
+    Anji Keesari
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Home
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../about/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    About
+    
+  </span>
+  
+
+              
+            </a>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            About
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../research/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Research
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            Research
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../research/publications/algo-trading/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Published
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            Published
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../research/publications/messaging-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    High-Throughput Cloud-Native Messaging
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../research/publications/ai-agent-microservices-integration/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    In Progress
+    
+  </span>
+  
+
+              
+            </a>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            In Progress
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../" class="md-nav__link ">
+              
+                <span class="md-ellipsis">← All books</span>
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            Books
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+                  
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_6" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Operating and Scaling Microservices in Production
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_6" id="__nav_4_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_6">
+            <span class="md-nav__icon md-icon"></span>
+            Operating and Scaling Microservices in Production
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_6_2" id="__nav_4_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Getting started
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            Getting started
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../toc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Table of Contents
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_6_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4_6_3" id="__nav_4_6_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Chapters
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_6_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_6_3">
+            <span class="md-nav__icon md-icon"></span>
+            Chapters
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../1-introduction-production-operations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Introduction to Production Microservices Operations
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2-site-reliability-engineering-principles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Site Reliability Engineering Principles
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../3-production-architecture-reliability-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Production Architecture and Reliability Design
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../4-observability-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Observability Architecture for Microservices
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    Service Level Indicators, Service Level Objectives, and Error Budgets
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    Service Level Indicators, Service Level Objectives, and Error Budgets
+    
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#51-introduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 Introduction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#52-understanding-slis-slos-and-slas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 Understanding SLIs, SLOs, and SLAs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#53-service-level-indicators" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 Service Level Indicators
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#54-service-level-objectives" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.4 Service Level Objectives
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#55-service-level-agreements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.5 Service Level Agreements
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#56-availability-and-reliability-calculations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.6 Availability and Reliability Calculations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#57-error-budgets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.7 Error Budgets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#58-error-budget-policies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.8 Error Budget Policies
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#59-slo-monitoring-and-alerting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.9 SLO Monitoring and Alerting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#510-slo-implementation-for-microservices" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.10 SLO Implementation for Microservices
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#511-enterprise-slo-governance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.11 Enterprise SLO Governance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#512-practical-implementation-slo-framework-for-an-aks-application" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.12 Practical Implementation: SLO Framework for an AKS Application
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#513-common-slo-and-error-budget-mistakes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.13 Common SLO and Error Budget Mistakes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#514-chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.14 Chapter Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#515-review-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.15 Review Questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#516-practical-exercises" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.16 Practical Exercises
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#517-further-reading-and-references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.17 Further Reading and References
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-chapter-chapter-6-incident-management-and-production-troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Next Chapter — Chapter 6: Incident Management and Production Troubleshooting
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../6-incident-management-production-troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Incident Management and Production Troubleshooting
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../7-disaster-recovery-business-continuity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Disaster Recovery and Business Continuity
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../8-security-operations-production-governance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Security Operations and Production Governance
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9-performance-engineering-capacity-management/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Performance Engineering and Capacity Management
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-cloud-cost-optimization-finops/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Cloud Cost Optimization and FinOps for Microservices
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-operational-automation-aiops/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Operational Automation and AIOps for Microservices
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12-production-readiness-operational-excellence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Production Readiness, Operational Excellence, and Continuous Improvement
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../conclusion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Book Conclusion
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../awards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Awards
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Articles
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Articles
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/1-article-collection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Articles
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20261120.1-aks-github-actions-runners/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Self-Hosted GitHub Runners on AKS with ARC
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20251113.1-aks-workload-identity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Pod Connection to PostgreSQL
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240325.1-cronjob/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Kubernetes CronJob
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240323.1-redis-connection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Connecting to Azure Cache for Redis
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240302.1-alerts-cpu-memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Setup Azure Monitor Alerts for CPU & Memory Spikes
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240218.1-build-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Running Azure DevOps Private Agents in AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/mkdocs-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Create Website using Material for MkDocs
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/app-availability-alert/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Application Availability Alerts Setup
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/azure-log-alerts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Log Alerts Setup
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/keycloak/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Getting Started with Keycloak
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/drupal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Getting Started with Drupal
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/docker-fundamentals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Exploring Docker Fundamentals
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/dev-containers-introduction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    What are Development Containers?
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/dev-containers-local-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Developing Applications inside a Dev Containers
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/pv-pvc-stuck/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Delete PV and PVC stuck in terminating state
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/namespace-stuck/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Kubernetes Namespace Stuck
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/git-reset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Undoing changes with git reset
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/hide-full-path/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Hiding the Full path in VSCode Terminal
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/app-service-publishing-profile/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Interacting with Azure App Service
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/single-sign-on/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Single Sign-On - Introduction
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/oatuh2.0-flows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Single Sign-On - OAuth 2.0 flows
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/mac-terminal-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Setting up Mac Terminal with Oh-My-Zsh
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/windows-terminal-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Setting up Windows Terminal with Oh-My-Posh
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../developertools/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Tools
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Tools
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_2" id="__nav_7_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Setup Guides
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_2">
+            <span class="md-nav__icon md-icon"></span>
+            Setup Guides
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/software/workstation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Workstation
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/software/windows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Windows
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/software/mac/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    macOS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/tools/network-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Network Tools
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_4" id="__nav_7_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    AI Engineering
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_4">
+            <span class="md-nav__icon md-icon"></span>
+            AI Engineering
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/ai-engineering/ai-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Concepts
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/ai-engineering/ai-learning-roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Learning Roadmap
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/ai-engineering/ai-technology-stack/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Tech Stack
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_5" id="__nav_7_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Cheat Sheets
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_5">
+            <span class="md-nav__icon md-icon"></span>
+            Cheat Sheets
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/git-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Git
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/dotnet-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    .NET CLI
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/dockerfile-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Dockerfile
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/docker-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Docker
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/docker-compose-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Docker Compose
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/kubectl-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Kubectl
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/helm-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Helm
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/argocd-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    ArgoCD
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/terraform-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Terraform
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/az-cli-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure CLI
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/az-acr-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure ACR
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/postgresql-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    PostgreSQL
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/redis-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Redis
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/dig-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Dig
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/cloud-compare-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Cloud Compare
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../resources/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Resources
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Resources
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_8_2" id="__nav_8_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Video Tutorials
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_2">
+            <span class="md-nav__icon md-icon"></span>
+            Video Tutorials
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../resources/azure-cloud/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Reference Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../resources/webapi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    .NET Core Web API
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../contact/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Contact
+    
+  </span>
+  
+
+              
+            </a>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            Contact
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#51-introduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 Introduction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#52-understanding-slis-slos-and-slas" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 Understanding SLIs, SLOs, and SLAs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#53-service-level-indicators" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 Service Level Indicators
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#54-service-level-objectives" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.4 Service Level Objectives
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#55-service-level-agreements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.5 Service Level Agreements
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#56-availability-and-reliability-calculations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.6 Availability and Reliability Calculations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#57-error-budgets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.7 Error Budgets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#58-error-budget-policies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.8 Error Budget Policies
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#59-slo-monitoring-and-alerting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.9 SLO Monitoring and Alerting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#510-slo-implementation-for-microservices" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.10 SLO Implementation for Microservices
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#511-enterprise-slo-governance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.11 Enterprise SLO Governance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#512-practical-implementation-slo-framework-for-an-aks-application" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.12 Practical Implementation: SLO Framework for an AKS Application
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#513-common-slo-and-error-budget-mistakes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.13 Common SLO and Error Budget Mistakes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#514-chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.14 Chapter Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#515-review-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.15 Review Questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#516-practical-exercises" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.16 Practical Exercises
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#517-further-reading-and-references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.17 Further Reading and References
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-chapter-chapter-6-incident-management-and-production-troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Next Chapter — Chapter 6: Incident Management and Production Troubleshooting
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+  
+    
+    <span class="ak-reading" hidden
+      
+      ></span>
+    
+<div class="ak-progress" aria-hidden="true"><span></span></div>
+<div class="ak-reader" data-ak-reader>
+  <div class="ak-reader__panel" id="ak-reader-panel" role="dialog" aria-label="Reading settings" hidden>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Text size</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-act="smaller" aria-label="Smaller text">A&minus;</button>
+        <button type="button" data-act="larger" aria-label="Larger text" class="ak-reader__big">A+</button>
+      </div>
+    </div>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Font</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-set="font" data-val="" class="ak-reader__serif">Serif</button>
+        <button type="button" data-set="font" data-val="sans">Sans</button>
+      </div>
+    </div>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Page</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-set="tone" data-val="light">Light</button>
+        <button type="button" data-set="tone" data-val="sepia">Sepia</button>
+        <button type="button" data-set="tone" data-val="dark">Dark</button>
+      </div>
+    </div>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Width</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-set="width" data-val="narrow">Narrow</button>
+        <button type="button" data-set="width" data-val="medium">Medium</button>
+        <button type="button" data-set="width" data-val="">Wide</button>
+      </div>
+    </div>
+    <button type="button" data-act="reset" class="ak-reader__reset">Reset to default</button>
+  </div>
+  
+  <button type="button" class="ak-reader__btn" data-act="listen" aria-pressed="false" title="Listen to this chapter" aria-label="Listen to this chapter" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 1c-5 0-9 4-9 9v7a3 3 0 0 0 3 3h3v-8H5v-2a7 7 0 0 1 7-7 7 7 0 0 1 7 7v2h-4v8h3a3 3 0 0 0 3-3v-7c0-5-4.03-9-9-9"/></svg></button>
+  <button type="button" class="ak-reader__btn" data-act="panel" aria-expanded="false" aria-controls="ak-reader-panel" title="Reading settings">Aa</button>
+  <button type="button" class="ak-reader__btn" data-act="focus" aria-pressed="false" title="Focus mode (Esc to leave)">
+    <span class="ak-reader__on"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 5h5v2H7v3H5zm9 0h5v5h-2V7h-3zm3 9h2v5h-5v-2h3zm-7 3v2H5v-5h2v3z"/></svg></span>
+    <span class="ak-reader__off"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14 14h5v2h-3v3h-2zm-9 0h5v5H8v-3H5zm3-9h2v5H5V8h3zm11 3v2h-5V5h2v3z"/></svg></span>
+  </button>
+</div>
+  
+  
+  
+    
+                  
+
+
+
+<h1 id="chapter-5-service-level-indicators-service-level-objectives-and-error-budgets">Chapter 5 — Service Level Indicators, Service Level Objectives, and Error Budgets</h1>
+<p><em>Book 4: Operating and Scaling Microservices in Production</em></p>
+<p><strong>Measuring Reliability, Managing Availability, and Balancing Innovation with Operational Stability</strong></p>
+<hr />
+<h2 id="51-introduction">5.1 Introduction</h2>
+<p>In modern microservices environments, keeping applications running is not enough. Organizations must understand how reliable their applications are, define acceptable service performance, and measure whether they are meeting business expectations.</p>
+<p>Consider an enterprise application deployed on Azure Kubernetes Service (AKS).</p>
+<p>The application consists of several microservices:</p>
+<ul>
+<li>Customer Service.</li>
+<li>Order Service.</li>
+<li>Payment Service.</li>
+<li>Inventory Service.</li>
+<li>Notification Service.</li>
+</ul>
+<p>The engineering team reports that all Kubernetes pods are running and the cluster is healthy.</p>
+<p>However, customers are reporting intermittent failures when submitting orders.</p>
+<p>The infrastructure team considers the environment healthy because the cluster is operational. The application team sees a different picture because some customer transactions are failing.</p>
+<p>This illustrates an important distinction:</p>
+<p><strong>Infrastructure availability does not automatically mean application reliability.</strong></p>
+<p>Reliability must be measured from the perspective of the service consumer.</p>
+<p>Site Reliability Engineering (SRE) introduces a structured approach through:</p>
+<ul>
+<li>Service Level Indicators (SLIs).</li>
+<li>Service Level Objectives (SLOs).</li>
+<li>Service Level Agreements (SLAs).</li>
+<li>Error budgets.</li>
+</ul>
+<p>These concepts help organizations define measurable reliability expectations and make informed engineering decisions.</p>
+<h3 id="learning-objectives">Learning objectives</h3>
+<p>By the end of this chapter, readers should understand how to:</p>
+<ol>
+<li>Define SLIs, SLOs, and SLAs.</li>
+<li>Identify meaningful reliability indicators for microservices.</li>
+<li>Establish measurable service objectives.</li>
+<li>Calculate availability and latency objectives.</li>
+<li>Understand error budgets and their business significance.</li>
+<li>Implement error budget policies.</li>
+<li>Balance feature development with reliability improvements.</li>
+<li>Build SLO dashboards and alerts.</li>
+<li>Establish enterprise-wide SLO governance.</li>
+<li>Implement an SLO framework for an AKS-based application.</li>
+</ol>
+<h3 id="chapter-structure">Chapter structure</h3>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Topic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5.1</td>
+<td>Introduction</td>
+</tr>
+<tr>
+<td>5.2</td>
+<td>Understanding SLIs, SLOs, and SLAs</td>
+</tr>
+<tr>
+<td>5.3</td>
+<td>Service Level Indicators</td>
+</tr>
+<tr>
+<td>5.4</td>
+<td>Service Level Objectives</td>
+</tr>
+<tr>
+<td>5.5</td>
+<td>Service Level Agreements</td>
+</tr>
+<tr>
+<td>5.6</td>
+<td>Availability and reliability calculations</td>
+</tr>
+<tr>
+<td>5.7</td>
+<td>Error budgets</td>
+</tr>
+<tr>
+<td>5.8</td>
+<td>Error budget policies</td>
+</tr>
+<tr>
+<td>5.9</td>
+<td>SLO monitoring and alerting</td>
+</tr>
+<tr>
+<td>5.10</td>
+<td>SLO implementation for microservices</td>
+</tr>
+<tr>
+<td>5.11</td>
+<td>Enterprise SLO governance</td>
+</tr>
+<tr>
+<td>5.12</td>
+<td>Practical implementation</td>
+</tr>
+<tr>
+<td>5.13</td>
+<td>Common mistakes</td>
+</tr>
+<tr>
+<td>5.14</td>
+<td>Summary and exercises</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="52-understanding-slis-slos-and-slas">5.2 Understanding SLIs, SLOs, and SLAs</h2>
+<p>SLI, SLO, and SLA are closely related concepts, but they serve different purposes.</p>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g3">
+  <p class="ak-fig__title">Figure 5.1 — Relationship between SLI, SLO, and SLA</p>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--g1">
+    <p><strong>SLI — Service Level Indicator</strong></p>
+    <p class="ak-fig__title ak-fig--blue ak-fig__ink ak-fig__title--lg">99.85%</p>
+    <p class="ak-fig__caption">The measured reliability of the service</p>
+  </div>
+  <div class="ak-fig__box ak-fig--center">
+    <span class="ak-fig__arrow ak-fig__arrow--inline" aria-hidden="true">↓</span>
+    <p class="ak-fig__caption">Compared against</p>
+  </div>
+  <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--g1">
+    <p><strong>SLO — Service Level Objective</strong></p>
+    <p class="ak-fig__title ak-fig--green ak-fig__ink ak-fig__title--lg">99.90%</p>
+    <p class="ak-fig__caption">The internal reliability target</p>
+  </div>
+  <div class="ak-fig__box ak-fig--center">
+    <span class="ak-fig__arrow ak-fig__arrow--inline" aria-hidden="true">↓</span>
+    <p class="ak-fig__caption">May support a contractual commitment</p>
+  </div>
+  <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p3 ak-fig--g1">
+    <p><strong>SLA — Service Level Agreement</strong></p>
+    <p class="ak-fig__title ak-fig--amber ak-fig__ink ak-fig__title--lg">99.50%</p>
+    <p class="ak-fig__caption">The externally agreed service commitment</p>
+  </div>
+  <p class="ak-fig__caption">Illustrative values. An internal SLO is often more ambitious than the corresponding external SLA.</p>
+</div>
+
+<h3 id="521-service-level-indicator-sli">5.2.1 Service Level Indicator (SLI)</h3>
+<p>An SLI is a quantitative measurement of a service's performance or reliability.</p>
+<p>It answers:</p>
+<p><strong>How well is the service performing?</strong></p>
+<p>Examples:</p>
+<ul>
+<li>Percentage of successful HTTP requests.</li>
+<li>Percentage of successful payment transactions.</li>
+<li>Percentage of API requests completed within 500 milliseconds.</li>
+<li>Percentage of messages processed within five seconds.</li>
+<li>Percentage of scheduled jobs completed successfully.</li>
+</ul>
+<p>For example, suppose the Order Service receives 100,000 valid requests during a measurement period.</p>
+<p>If 99,850 requests succeed, the availability SLI is:</p>
+<div class="arithmatex">\[
+SLI = \frac{99,850}{100,000}\times100
+\]</div>
+<div class="arithmatex">\[
+SLI = 99.85\%
+\]</div>
+<p>The SLI represents measured performance, not a target.</p>
+<h3 id="522-service-level-objective-slo">5.2.2 Service Level Objective (SLO)</h3>
+<p>An SLO defines the target value for an SLI over a specified measurement period.</p>
+<p>It answers:</p>
+<p><strong>How reliable should the service be?</strong></p>
+<p>Example:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Service: Order Service
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>SLI:
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>Percentage of valid requests completed successfully.
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>SLO:
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>At least 99.90% successful requests over a rolling 30-day window.
+</span></code></pre></div>
+<p>An SLO provides an engineering target that can guide:</p>
+<ul>
+<li>Application design.</li>
+<li>Capacity planning.</li>
+<li>Deployment decisions.</li>
+<li>Incident response.</li>
+<li>Reliability investments.</li>
+<li>Operational reviews.</li>
+</ul>
+<p>An SLO should be measurable, realistic, and aligned with customer expectations.</p>
+<h3 id="523-service-level-agreement-sla">5.2.3 Service Level Agreement (SLA)</h3>
+<p>An SLA is a formal agreement between a service provider and a customer.</p>
+<p>It defines the service commitments and may specify consequences if those commitments are not met.</p>
+<p>An SLA commonly includes:</p>
+<ul>
+<li>Availability commitment.</li>
+<li>Support response times.</li>
+<li>Service exclusions.</li>
+<li>Measurement methodology.</li>
+<li>Maintenance windows.</li>
+<li>Service credits or other remedies.</li>
+<li>Reporting requirements.</li>
+</ul>
+<p>Example:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Service: Enterprise Order API
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>Availability commitment: 99.50% monthly
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Measurement:
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>Monthly successful request availability.
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Remedy:
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>Service credits may apply if contractual conditions are met.
+</span></code></pre></div>
+<p>An SLA is a business and contractual commitment, not simply an engineering metric.</p>
+<h3 id="524-comparison">5.2.4 Comparison</h3>
+<table>
+<thead>
+<tr>
+<th>Characteristic</th>
+<th>SLI</th>
+<th>SLO</th>
+<th>SLA</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Meaning</td>
+<td>Measurement</td>
+<td>Internal target</td>
+<td>External commitment</td>
+</tr>
+<tr>
+<td>Purpose</td>
+<td>Measure performance</td>
+<td>Manage reliability</td>
+<td>Define service obligations</td>
+</tr>
+<tr>
+<td>Audience</td>
+<td>Engineering and operations</td>
+<td>Engineering and business</td>
+<td>Customers and providers</td>
+</tr>
+<tr>
+<td>Example</td>
+<td>99.85% availability</td>
+<td>99.90% availability</td>
+<td>99.50% availability</td>
+</tr>
+<tr>
+<td>Contractual</td>
+<td>No</td>
+<td>Usually no</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Consequences</td>
+<td>Indicates actual performance</td>
+<td>May trigger internal policy</td>
+<td>May trigger contractual remedies</td>
+</tr>
+</tbody>
+</table>
+<h3 id="525-why-slos-should-be-stricter-than-slas">5.2.5 Why SLOs should be stricter than SLAs</h3>
+<p>An organization should generally establish internal SLOs that provide sufficient margin above external SLA commitments.</p>
+<p>For example:</p>
+<table>
+<thead>
+<tr>
+<th>Measure</th>
+<th style="text-align: right;">Target</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Internal SLO</td>
+<td style="text-align: right;">99.90%</td>
+</tr>
+<tr>
+<td>External SLA</td>
+<td style="text-align: right;">99.50%</td>
+</tr>
+</tbody>
+</table>
+<p>If the organization operates close to its SLA limit, even a small additional failure can create contractual exposure.</p>
+<p>The internal SLO provides an earlier warning.</p>
+<p>However, the correct relationship depends on the service's business criticality, measurement methodology, and contractual requirements.</p>
+<hr />
+<h2 id="53-service-level-indicators">5.3 Service Level Indicators</h2>
+<p>The first step in building an SLO framework is identifying meaningful indicators.</p>
+<p>Not every metric is a useful SLI.</p>
+<p>For example, CPU utilization is useful for understanding infrastructure health, but it does not directly measure whether customers can successfully complete transactions.</p>
+<p>An SLI should represent a meaningful aspect of the service experience.</p>
+<h3 id="531-common-sli-categories">5.3.1 Common SLI categories</h3>
+<table>
+<thead>
+<tr>
+<th>SLI category</th>
+<th>What it measures</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Availability</td>
+<td>Successful service operations</td>
+<td>Successful API requests</td>
+</tr>
+<tr>
+<td>Latency</td>
+<td>Response time</td>
+<td>Requests completed within 500 ms</td>
+</tr>
+<tr>
+<td>Throughput</td>
+<td>Work processed</td>
+<td>Orders processed per minute</td>
+</tr>
+<tr>
+<td>Correctness</td>
+<td>Accuracy of results</td>
+<td>Valid transaction calculations</td>
+</tr>
+<tr>
+<td>Freshness</td>
+<td>Data recency</td>
+<td>Data updated within 10 minutes</td>
+</tr>
+<tr>
+<td>Durability</td>
+<td>Data preservation</td>
+<td>Successfully persisted records</td>
+</tr>
+<tr>
+<td>Completeness</td>
+<td>Expected work completed</td>
+<td>All scheduled jobs completed</td>
+</tr>
+</tbody>
+</table>
+<p>The right SLIs depend on the type of service.</p>
+<p>A synchronous API, an asynchronous message processor, and a data synchronization service should not necessarily share identical SLOs.</p>
+<h3 id="532-availability-sli">5.3.2 Availability SLI</h3>
+<p>Availability is one of the most common SLIs.</p>
+<p>A basic request-based availability calculation is:</p>
+<div class="arithmatex">\[
+Availability =
+\frac{Successful\ Requests}{Eligible\ Requests}
+\times 100
+\]</div>
+<p>Example:</p>
+<table>
+<thead>
+<tr>
+<th>Measurement</th>
+<th style="text-align: right;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Total eligible requests</td>
+<td style="text-align: right;">500,000</td>
+</tr>
+<tr>
+<td>Successful requests</td>
+<td style="text-align: right;">499,500</td>
+</tr>
+<tr>
+<td>Failed requests</td>
+<td style="text-align: right;">500</td>
+</tr>
+<tr>
+<td>Availability</td>
+<td style="text-align: right;">99.90%</td>
+</tr>
+</tbody>
+</table>
+<p>Calculation:</p>
+<div class="arithmatex">\[
+\frac{499,500}{500,000}\times100=99.90\%
+\]</div>
+<p>This method requires a clear definition of eligible requests and successful outcomes.</p>
+<p>For example, expected client-side validation failures should not automatically be counted as service failures.</p>
+<h3 id="533-latency-sli">5.3.3 Latency SLI</h3>
+<p>Latency measures how quickly a service responds.</p>
+<p>An organization might define:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>SLI:
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Percentage of eligible API requests completed within 500 ms.
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>SLO:
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>At least 95% of eligible requests complete within 500 ms
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>over a rolling 30-day period.
+</span></code></pre></div>
+<p>Example:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Total requests</th>
+<th style="text-align: right;">Requests within 500 ms</th>
+<th style="text-align: right;">Latency SLI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">100,000</td>
+<td style="text-align: right;">96,000</td>
+<td style="text-align: right;">96%</td>
+</tr>
+<tr>
+<td style="text-align: right;">100,000</td>
+<td style="text-align: right;">92,000</td>
+<td style="text-align: right;">92%</td>
+</tr>
+<tr>
+<td style="text-align: right;">100,000</td>
+<td style="text-align: right;">98,000</td>
+<td style="text-align: right;">98%</td>
+</tr>
+</tbody>
+</table>
+<p>The percentage-based latency SLI provides more useful information than average latency alone.</p>
+<h3 id="534-throughput-sli">5.3.4 Throughput SLI</h3>
+<p>Throughput measures how much work a service can successfully process.</p>
+<p>For example:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Service: Payment Processing
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>SLI:
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>Number of successfully processed payment requests per minute.
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>SLO:
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>The service should process at least 500 eligible payments
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>per minute during the defined operating workload.
+</span></code></pre></div>
+<p>Throughput targets should be based on expected business demand and load testing.</p>
+<h3 id="535-correctness-sli">5.3.5 Correctness SLI</h3>
+<p>A service can return HTTP 200 while producing an incorrect business result.</p>
+<p>For example, a payment service might respond successfully but calculate the transaction amount incorrectly.</p>
+<p>Correctness SLIs measure whether the result meets the expected business rules.</p>
+<p>Examples:</p>
+<ul>
+<li>Percentage of transactions with valid calculated totals.</li>
+<li>Percentage of reconciled financial records.</li>
+<li>Percentage of API responses matching expected schemas.</li>
+<li>Percentage of successful data validations.</li>
+</ul>
+<p>Correctness is particularly important in financial, healthcare, and data-processing applications.</p>
+<h3 id="536-freshness-sli">5.3.6 Freshness SLI</h3>
+<p>Freshness measures how recently data has been updated.</p>
+<p>For example, a customer reporting application may require financial data to be refreshed within 15 minutes.</p>
+<p>An SLI could be:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>SLI:
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>Percentage of data synchronization cycles completed
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>within 15 minutes of the source update.
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>SLO:
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>At least 99% of synchronization cycles meet the target
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>during the monthly measurement window.
+</span></code></pre></div>
+<p>This is useful for:</p>
+<ul>
+<li>Data pipelines.</li>
+<li>Reporting applications.</li>
+<li>Event-driven systems.</li>
+<li>Replication services.</li>
+<li>Integration platforms.</li>
+</ul>
+<h3 id="537-selecting-the-right-slis">5.3.7 Selecting the right SLIs</h3>
+<p>A practical selection framework is:</p>
+<ol>
+<li>Identify the customer-facing service.</li>
+<li>Understand what customers consider successful.</li>
+<li>Identify the measurable outcome.</li>
+<li>Determine the eligible measurement population.</li>
+<li>Define the calculation.</li>
+<li>Establish a target.</li>
+<li>Validate that telemetry supports the calculation.</li>
+</ol>
+<p>For a customer-facing Order API, useful SLIs may include:</p>
+<table>
+<thead>
+<tr>
+<th>SLI</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Successful request percentage</td>
+<td>Measures availability</td>
+</tr>
+<tr>
+<td>p95 request latency</td>
+<td>Measures typical high-end response time</td>
+</tr>
+<tr>
+<td>Order completion rate</td>
+<td>Measures business success</td>
+</tr>
+<tr>
+<td>Payment processing success</td>
+<td>Measures critical dependency outcome</td>
+</tr>
+<tr>
+<td>Data persistence success</td>
+<td>Measures transaction durability</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="54-service-level-objectives">5.4 Service Level Objectives</h2>
+<p>An SLO defines the reliability target for a service.</p>
+<p>A well-designed SLO should be meaningful to customers and measurable by engineering teams.</p>
+<h3 id="541-slo-structure">5.4.1 SLO structure</h3>
+<p>A useful SLO definition contains:</p>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Service</td>
+<td>Service being measured</td>
+</tr>
+<tr>
+<td>SLI</td>
+<td>Measurement being used</td>
+</tr>
+<tr>
+<td>Target</td>
+<td>Required performance</td>
+</tr>
+<tr>
+<td>Measurement window</td>
+<td>Time period</td>
+</tr>
+<tr>
+<td>Eligible events</td>
+<td>Events included</td>
+</tr>
+<tr>
+<td>Exclusions</td>
+<td>Events excluded, if justified</td>
+</tr>
+<tr>
+<td>Data source</td>
+<td>Telemetry source</td>
+</tr>
+<tr>
+<td>Owner</td>
+<td>Responsible team</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p class="ak-fig__title">Example SLO definition — Order Service</p>
+  <div class="ak-fig__row ak-fig--between">
+    <span class="ak-fig__text ak-fig__t--sm ak-fig__t--muted">Service</span>
+    <span><strong>Order Service</strong></span>
+  </div>
+  <hr class="ak-fig__hr">
+  <div class="ak-fig__row ak-fig--between">
+    <span class="ak-fig__text ak-fig__t--sm ak-fig__t--muted">SLI</span>
+    <span><strong>Successful eligible requests</strong></span>
+  </div>
+  <hr class="ak-fig__hr">
+  <div class="ak-fig__row ak-fig--between">
+    <span class="ak-fig__text ak-fig__t--sm ak-fig__t--muted">Target</span>
+    <p class="ak-fig__title ak-fig--green ak-fig__ink ak-fig__title--lg">99.90%</p>
+  </div>
+  <hr class="ak-fig__hr">
+  <div class="ak-fig__row ak-fig--between">
+    <span class="ak-fig__text ak-fig__t--sm ak-fig__t--muted">Window</span>
+    <span><strong>Rolling 30 days</strong></span>
+  </div>
+  <hr class="ak-fig__hr">
+  <div class="ak-fig__row ak-fig--between">
+    <span class="ak-fig__text ak-fig__t--sm ak-fig__t--muted">Owner</span>
+    <span><strong>Commerce Engineering</strong></span>
+  </div>
+  <hr class="ak-fig__hr">
+  <p class="ak-fig__text ak-fig__t--xs ak-fig__t--muted">Illustrative SLO. The production definition must specify exact request eligibility and success criteria.</p>
+</div>
+
+<h3 id="542-slo-measurement-windows">5.4.2 SLO measurement windows</h3>
+<p>Two common measurement approaches are available.</p>
+<p><strong>Rolling window</strong></p>
+<p>The SLO is measured over a continuously moving period, such as the previous 30 days.</p>
+<p>Advantages:</p>
+<ul>
+<li>Reflects recent service behavior.</li>
+<li>Provides continuous visibility.</li>
+<li>Avoids arbitrary calendar boundaries.</li>
+</ul>
+<p><strong>Calendar window</strong></p>
+<p>The SLO is measured over a fixed period, such as a calendar month.</p>
+<p>Advantages:</p>
+<ul>
+<li>Supports monthly business reporting.</li>
+<li>Aligns with some contractual reporting periods.</li>
+<li>Simplifies periodic reviews.</li>
+</ul>
+<p>Rolling windows are particularly useful for operational error budget management.</p>
+<p>Calendar windows may be required for specific SLA reporting.</p>
+<h3 id="543-choosing-realistic-slo-targets">5.4.3 Choosing realistic SLO targets</h3>
+<p>Higher availability targets generally require greater engineering investment.</p>
+<p>The difference between 99.9% and 99.99% may appear small, but it represents a significant reduction in permitted downtime.</p>
+<table>
+<thead>
+<tr>
+<th>Availability</th>
+<th style="text-align: right;">Approximate downtime per 30-day month</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>99%</td>
+<td style="text-align: right;">7 hours 12 minutes</td>
+</tr>
+<tr>
+<td>99.5%</td>
+<td style="text-align: right;">3 hours 36 minutes</td>
+</tr>
+<tr>
+<td>99.9%</td>
+<td style="text-align: right;">43 minutes 12 seconds</td>
+</tr>
+<tr>
+<td>99.95%</td>
+<td style="text-align: right;">21 minutes 36 seconds</td>
+</tr>
+<tr>
+<td>99.99%</td>
+<td style="text-align: right;">4 minutes 19 seconds</td>
+</tr>
+<tr>
+<td>99.999%</td>
+<td style="text-align: right;">26 seconds</td>
+</tr>
+</tbody>
+</table>
+<p>These values assume continuous time-based availability over a 30-day period. Request-based SLOs may produce different results.</p>
+<h3 id="544-slos-should-reflect-business-criticality">5.4.4 SLOs should reflect business criticality</h3>
+<p>Not every service requires the same reliability target.</p>
+<p>For example:</p>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Business criticality</th>
+<th style="text-align: right;">Illustrative availability SLO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Payment API</td>
+<td>Critical</td>
+<td style="text-align: right;">99.99%</td>
+</tr>
+<tr>
+<td>Order API</td>
+<td>High</td>
+<td style="text-align: right;">99.95%</td>
+</tr>
+<tr>
+<td>Customer profile API</td>
+<td>High</td>
+<td style="text-align: right;">99.90%</td>
+</tr>
+<tr>
+<td>Internal reporting</td>
+<td>Medium</td>
+<td style="text-align: right;">99.50%</td>
+</tr>
+<tr>
+<td>Development portal</td>
+<td>Low</td>
+<td style="text-align: right;">99.00%</td>
+</tr>
+</tbody>
+</table>
+<p>These targets are examples, not universal recommendations.</p>
+<p>The appropriate target depends on business impact, user expectations, technical architecture, and the cost of achieving the required reliability.</p>
+<h3 id="545-avoiding-arbitrary-slos">5.4.5 Avoiding arbitrary SLOs</h3>
+<p>An SLO should not be selected simply because another organization uses the same number.</p>
+<p>For example, defining every application as 99.99% available can create unnecessary complexity and cost.</p>
+<p>Before setting an SLO, teams should understand:</p>
+<ul>
+<li>Business impact of an outage.</li>
+<li>Customer expectations.</li>
+<li>Existing performance.</li>
+<li>Architectural limitations.</li>
+<li>Operational maturity.</li>
+<li>Recovery capabilities.</li>
+<li>Financial cost of additional reliability.</li>
+</ul>
+<p>An SLO is an engineering decision informed by business requirements.</p>
+<hr />
+<h2 id="55-service-level-agreements">5.5 Service Level Agreements</h2>
+<p>An SLA translates service reliability expectations into a formal agreement.</p>
+<p>It is important to distinguish between an internal engineering target and a contractual service commitment.</p>
+<h3 id="551-typical-sla-components">5.5.1 Typical SLA components</h3>
+<p>A service-level agreement may contain:</p>
+<ol>
+<li>Service description.</li>
+<li>Availability commitment.</li>
+<li>Performance expectations.</li>
+<li>Support response times.</li>
+<li>Measurement period.</li>
+<li>Planned maintenance exclusions.</li>
+<li>Customer responsibilities.</li>
+<li>Service provider responsibilities.</li>
+<li>Service credit conditions.</li>
+<li>Dispute and reporting processes.</li>
+</ol>
+<h3 id="552-example-sla-structure">5.5.2 Example SLA structure</h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Service:
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>Enterprise Order API
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>Monthly availability commitment:
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>99.50%
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>Measurement:
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>Percentage of eligible requests completed successfully
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>during the monthly reporting period.
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>Service support:
+</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>Critical incident response within the agreed support window.
+</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>
+</span><span id="__span-5-14"><a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>Exclusions:
+</span><span id="__span-5-15"><a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>Conditions explicitly defined in the contract.
+</span><span id="__span-5-16"><a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>
+</span><span id="__span-5-17"><a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>Remedies:
+</span><span id="__span-5-18"><a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>Service credits may apply according to the contractual terms.
+</span></code></pre></div>
+<p>This is an illustrative structure, not a complete legal agreement.</p>
+<h3 id="553-slo-versus-sla-in-enterprise-operations">5.5.3 SLO versus SLA in enterprise operations</h3>
+<p>Consider an application with the following targets:</p>
+<table>
+<thead>
+<tr>
+<th>Measure</th>
+<th style="text-align: right;">Availability</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Actual SLI</td>
+<td style="text-align: right;">99.92%</td>
+</tr>
+<tr>
+<td>Internal SLO</td>
+<td style="text-align: right;">99.95%</td>
+</tr>
+<tr>
+<td>External SLA</td>
+<td style="text-align: right;">99.50%</td>
+</tr>
+</tbody>
+</table>
+<p>The application is currently meeting its SLA but failing to meet its internal SLO.</p>
+<p>This distinction matters.</p>
+<p>If teams only monitor the external SLA, they may not detect reliability degradation early enough to protect the business commitment.</p>
+<p>The internal SLO provides an earlier engineering control.</p>
+<hr />
+<h2 id="56-availability-and-reliability-calculations">5.6 Availability and Reliability Calculations</h2>
+<p>Reliability engineering requires consistent calculations.</p>
+<p>This section explains several useful measurements.</p>
+<h3 id="561-time-based-availability">5.6.1 Time-based availability</h3>
+<p>For a service measured by uptime and downtime:</p>
+<div class="arithmatex">\[
+Availability =
+\frac{Uptime}{Uptime+Downtime}\times100
+\]</div>
+<p>Example:</p>
+<p>A service operates for 30 days.</p>
+<p>Total time:</p>
+<div class="arithmatex">\[
+30 \times 24 \times 60 = 43,200\ minutes
+\]</div>
+<p>Suppose the service experiences 30 minutes of downtime.</p>
+<div class="arithmatex">\[
+Availability =
+\frac{43,200-30}{43,200}\times100
+\]</div>
+<div class="arithmatex">\[
+Availability \approx 99.93\%
+\]</div>
+<h3 id="562-request-based-availability">5.6.2 Request-based availability</h3>
+<p>For an API, request-based availability may be more meaningful.</p>
+<div class="arithmatex">\[
+Availability =
+\frac{Successful\ Requests}{Eligible\ Requests}\times100
+\]</div>
+<p>Example:</p>
+<table>
+<thead>
+<tr>
+<th>Measurement</th>
+<th style="text-align: right;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Eligible requests</td>
+<td style="text-align: right;">1,000,000</td>
+</tr>
+<tr>
+<td>Successful requests</td>
+<td style="text-align: right;">999,200</td>
+</tr>
+<tr>
+<td>Failed requests</td>
+<td style="text-align: right;">800</td>
+</tr>
+<tr>
+<td>Availability</td>
+<td style="text-align: right;">99.92%</td>
+</tr>
+</tbody>
+</table>
+<p>The measurement should exclude only explicitly justified request categories.</p>
+<h3 id="563-mean-time-between-failures">5.6.3 Mean Time Between Failures</h3>
+<p>Mean Time Between Failures (MTBF) estimates the average operating time between failures for a repairable system.</p>
+<div class="arithmatex">\[
+MTBF =
+\frac{Total\ Operating\ Time}{Number\ of\ Failures}
+\]</div>
+<p>Example:</p>
+<p>A service operates for 720 hours and experiences four failures.</p>
+<div class="arithmatex">\[
+MTBF = \frac{720}{4}=180\ hours
+\]</div>
+<p>MTBF is useful for understanding failure frequency, but it does not fully describe the customer experience.</p>
+<h3 id="564-mean-time-to-recovery">5.6.4 Mean Time To Recovery</h3>
+<p>Mean Time To Recovery (MTTR) measures the average time required to restore a service after a failure.</p>
+<div class="arithmatex">\[
+MTTR =
+\frac{Total\ Recovery\ Time}{Number\ of\ Incidents}
+\]</div>
+<p>Example:</p>
+<table>
+<thead>
+<tr>
+<th>Incident</th>
+<th style="text-align: right;">Recovery time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Incident 1</td>
+<td style="text-align: right;">20 minutes</td>
+</tr>
+<tr>
+<td>Incident 2</td>
+<td style="text-align: right;">40 minutes</td>
+</tr>
+<tr>
+<td>Incident 3</td>
+<td style="text-align: right;">30 minutes</td>
+</tr>
+</tbody>
+</table>
+<div class="arithmatex">\[
+MTTR = \frac{20+40+30}{3}=30\ minutes
+\]</div>
+<p>Reducing MTTR is an important operational reliability objective.</p>
+<p>However, organizations should define whether MTTR means time to repair, restore, recover, or resolve. These are not always identical.</p>
+<h3 id="565-availability-in-distributed-systems">5.6.5 Availability in distributed systems</h3>
+<p>A microservices application may depend on several services.</p>
+<p>For a strictly serial request path where every dependency must succeed, the overall availability can be approximated by multiplying the availability of independent components.</p>
+<p>For example:</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th style="text-align: right;">Availability</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>API Gateway</td>
+<td style="text-align: right;">99.99%</td>
+</tr>
+<tr>
+<td>Order Service</td>
+<td style="text-align: right;">99.95%</td>
+</tr>
+<tr>
+<td>Payment Service</td>
+<td style="text-align: right;">99.90%</td>
+</tr>
+<tr>
+<td>Database</td>
+<td style="text-align: right;">99.99%</td>
+</tr>
+</tbody>
+</table>
+<p>Assuming independent failures and a fully serial dependency path:</p>
+<div class="arithmatex">\[
+A_{overall}=A_1\times A_2\times A_3\times A_4
+\]</div>
+<p>Using decimal values:</p>
+<div class="arithmatex">\[
+0.9999 \times 0.9995 \times 0.9990 \times 0.9999
+\]</div>
+<div class="arithmatex">\[
+A_{overall}\approx99.83\%
+\]</div>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p class="ak-fig__title">Figure 5.2 — Availability across dependent services</p>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p2 ak-fig--center">
+    <p><strong>API Gateway — 99.99%</strong></p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p2 ak-fig--center">
+    <p><strong>Order Service — 99.95%</strong></p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p2 ak-fig--center">
+    <p><strong>Payment Service — 99.90%</strong></p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--purple ak-fig--tint ak-fig--p2 ak-fig--center">
+    <p><strong>Database — 99.99%</strong></p>
+  </div>
+  <div class="ak-fig__box ak-fig--gray ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Illustrative end-to-end availability: approximately 99.83%</strong></p>
+  </div>
+  <p class="ak-fig__caption">This multiplication is a simplified model. Real architectures may include redundancy, retries, parallel execution, caching, and correlated failures.</p>
+</div>
+
+<p>This demonstrates why adding dependencies can affect overall reliability.</p>
+<p>It also reinforces the importance of designing failure isolation, redundancy, and graceful degradation.</p>
+<hr />
+<h2 id="57-error-budgets">5.7 Error Budgets</h2>
+<p>An error budget represents the amount of unreliability permitted by an SLO during its measurement window.</p>
+<p>It is one of the most important concepts in SRE.</p>
+<p>Instead of expecting a service to be perfect, an organization defines an acceptable reliability target and calculates how much failure it can tolerate.</p>
+<h3 id="571-understanding-the-error-budget">5.7.1 Understanding the error budget</h3>
+<p>Suppose a service has a 99.90% availability SLO.</p>
+<p>The permitted error budget is:</p>
+<div class="arithmatex">\[
+Error\ Budget = 1 - SLO
+\]</div>
+<div class="arithmatex">\[
+=1-0.999
+\]</div>
+<div class="arithmatex">\[
+=0.001
+\]</div>
+<p>The service can therefore experience an error rate of 0.1% within the defined measurement window.</p>
+<h3 id="572-error-budget-calculation-by-requests">5.7.2 Error budget calculation by requests</h3>
+<p>Assume:</p>
+<ul>
+<li>Total eligible requests: 1,000,000.</li>
+<li>SLO: 99.90%.</li>
+</ul>
+<p>Permitted failures:</p>
+<div class="arithmatex">\[
+1,000,000 \times 0.001=1,000
+\]</div>
+<p>If the application experiences 600 failed requests:</p>
+<table>
+<thead>
+<tr>
+<th>Measurement</th>
+<th style="text-align: right;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Eligible requests</td>
+<td style="text-align: right;">1,000,000</td>
+</tr>
+<tr>
+<td>Allowed failures</td>
+<td style="text-align: right;">1,000</td>
+</tr>
+<tr>
+<td>Actual failures</td>
+<td style="text-align: right;">600</td>
+</tr>
+<tr>
+<td>Remaining budget</td>
+<td style="text-align: right;">400</td>
+</tr>
+<tr>
+<td>Budget consumed</td>
+<td style="text-align: right;">60%</td>
+</tr>
+</tbody>
+</table>
+<p>The application has consumed 60% of its error budget.</p>
+<h3 id="573-error-budget-by-time">5.7.3 Error budget by time</h3>
+<p>For a time-based availability SLO of 99.90% over 30 days:</p>
+<div class="arithmatex">\[
+Total\ Minutes = 30 \times 24 \times 60
+\]</div>
+<div class="arithmatex">\[
+=43,200\ minutes
+\]</div>
+<p>Allowed downtime:</p>
+<div class="arithmatex">\[
+43,200 \times 0.001 = 43.2\ minutes
+\]</div>
+<p>The service has approximately 43 minutes of allowable downtime during the measurement window.</p>
+<h3 id="574-interactive-error-budget-calculator">5.7.4 Interactive error budget calculator</h3>
+<p>Use the calculator below to understand how an SLO affects the permitted failure budget.</p>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g3">
+  <p class="ak-fig__title">Error budget calculator</p>
+  <div class="ak-fig__row ak-fig--between">
+    <span><strong>Availability SLO</strong></span>
+    <span class="ak-fig__title ak-fig--green ak-fig__ink">99.90%</span>
+  </div>
+  <hr class="ak-fig__hr">
+  <div class="ak-fig__row ak-fig--between">
+    <span><strong>Eligible requests</strong></span>
+    <span class="ak-fig__title">1,000,000</span>
+  </div>
+  <div class="ak-fig__row ak-fig--between">
+    <span><strong>Actual failed requests</strong></span>
+    <span class="ak-fig__title">600</span>
+  </div>
+  <hr class="ak-fig__hr">
+  <div class="ak-fig__grid ak-fig__grid--2 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--gray ak-fig--tint ak-fig--p2">
+        <p class="ak-fig__caption">Allowed failures</p>
+        <p class="ak-fig__title ak-fig__title--lg">1,000</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--gray ak-fig--tint ak-fig--p2">
+        <p class="ak-fig__caption">Actual availability</p>
+        <p class="ak-fig__title ak-fig__title--lg">99.9400%</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--gray ak-fig--tint ak-fig--p2">
+        <p class="ak-fig__caption">Budget consumed</p>
+        <p class="ak-fig__title ak-fig__title--lg">60.0%</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--gray ak-fig--tint ak-fig--p2">
+        <p class="ak-fig__caption">Remaining failures</p>
+        <p class="ak-fig__title ak-fig__title--lg">400</p>
+      </div>
+    </div>
+  </div>
+  <span class="ak-fig__badge ak-fig--green">Within error budget</span>
+  <p class="ak-fig__text ak-fig__t--sm">The service is currently within its permitted failure budget.</p>
+  <p class="ak-fig__caption">Illustrative request-based calculation. A production SLO engine must account for its exact eligibility rules, measurement window, and data completeness.</p>
+</div>
+
+<h3 id="575-error-budget-consumption">5.7.5 Error budget consumption</h3>
+<p>The percentage of the error budget consumed is:</p>
+<div class="arithmatex">\[
+Budget\ Consumption =
+\frac{Actual\ Errors}{Allowed\ Errors}\times100
+\]</div>
+<p>For example:</p>
+<ul>
+<li>Allowed failures: 1,000.</li>
+<li>Actual failures: 800.</li>
+</ul>
+<div class="arithmatex">\[
+\frac{800}{1000}\times100=80\%
+\]</div>
+<p>The service has consumed 80% of its error budget.</p>
+<p>This is a useful operational indicator because it shows how much room remains before the service misses its SLO.</p>
+<h3 id="576-error-budget-and-engineering-velocity">5.7.6 Error budget and engineering velocity</h3>
+<p>Error budgets create a balance between reliability and innovation.</p>
+<p>If a service has sufficient error budget, the team has more room to deploy new features and perform controlled engineering changes.</p>
+<p>If the budget is nearly exhausted, the team may need to prioritize reliability improvements.</p>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p class="ak-fig__title">Figure 5.3 — Error budget and engineering decisions</p>
+  <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3">
+    <p><strong>Healthy error budget</strong></p>
+    <p class="ak-fig__caption">Continue planned releases, experiments, and controlled changes.</p>
+  </div>
+  <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p3">
+    <p><strong>Low error budget</strong></p>
+    <p class="ak-fig__caption">Review release risk and prioritize reliability work.</p>
+  </div>
+  <div class="ak-fig__box ak-fig--red ak-fig--tint ak-fig--p3">
+    <p><strong>Exhausted error budget</strong></p>
+    <p class="ak-fig__caption">Apply the agreed reliability policy and reduce avoidable operational risk.</p>
+  </div>
+</div>
+
+<p>The error budget should guide engineering decisions rather than become a mechanism for blaming teams.</p>
+<hr />
+<h2 id="58-error-budget-policies">5.8 Error Budget Policies</h2>
+<p>An error budget policy defines what happens when a service approaches or exceeds its reliability limits.</p>
+<p>Without a policy, error budget calculations may become reporting exercises with no operational impact.</p>
+<h3 id="581-example-policy">5.8.1 Example policy</h3>
+<table>
+<thead>
+<tr>
+<th>Budget consumption</th>
+<th>Operational response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0–50%</td>
+<td>Normal release process</td>
+</tr>
+<tr>
+<td>50–75%</td>
+<td>Review reliability trends</td>
+</tr>
+<tr>
+<td>75–90%</td>
+<td>Increase release scrutiny</td>
+</tr>
+<tr>
+<td>90–100%</td>
+<td>Prioritize reliability improvements</td>
+</tr>
+<tr>
+<td>Over 100%</td>
+<td>Trigger agreed reliability response</td>
+</tr>
+</tbody>
+</table>
+<p>These thresholds are illustrative. Each organization should establish policies based on its business risks and release model.</p>
+<h3 id="582-what-happens-when-the-budget-is-exhausted">5.8.2 What happens when the budget is exhausted?</h3>
+<p>A reasonable response may include:</p>
+<ol>
+<li>Review recent incidents and deployments.</li>
+<li>Identify the major contributors to error budget consumption.</li>
+<li>Prioritize corrective engineering work.</li>
+<li>Pause nonessential high-risk releases where justified.</li>
+<li>Continue critical security and compliance changes.</li>
+<li>Review the mitigation plan with service owners.</li>
+<li>Resume normal release activity when agreed criteria are met.</li>
+</ol>
+<p>An error budget policy should not prevent essential security fixes or emergency changes.</p>
+<h3 id="583-reliability-work-should-be-measurable">5.8.3 Reliability work should be measurable</h3>
+<p>Reliability improvements should be tracked as engineering work.</p>
+<p>Examples:</p>
+<table>
+<thead>
+<tr>
+<th>Reliability improvement</th>
+<th>Expected outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Add circuit breaker</td>
+<td>Reduce cascading dependency failures</td>
+</tr>
+<tr>
+<td>Improve database connection pooling</td>
+<td>Reduce connection exhaustion</td>
+</tr>
+<tr>
+<td>Add readiness checks</td>
+<td>Prevent traffic to unready pods</td>
+</tr>
+<tr>
+<td>Introduce automated rollback</td>
+<td>Reduce impact of bad deployments</td>
+</tr>
+<tr>
+<td>Improve deployment health checks</td>
+<td>Detect release-related failures</td>
+</tr>
+<tr>
+<td>Add multi-zone redundancy</td>
+<td>Reduce zone-level failure impact</td>
+</tr>
+<tr>
+<td>Improve incident automation</td>
+<td>Reduce recovery time</td>
+</tr>
+</tbody>
+</table>
+<p>The team should measure whether these changes actually improve its SLIs.</p>
+<h3 id="584-error-budgets-across-multiple-services">5.8.4 Error budgets across multiple services</h3>
+<p>A large application may have several independently owned services.</p>
+<p>Each service can have its own SLO and error budget.</p>
+<p>For example:</p>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th style="text-align: right;">SLO</th>
+<th style="text-align: right;">Error budget</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>API Gateway</td>
+<td style="text-align: right;">99.99%</td>
+<td style="text-align: right;">0.01%</td>
+</tr>
+<tr>
+<td>Order Service</td>
+<td style="text-align: right;">99.95%</td>
+<td style="text-align: right;">0.05%</td>
+</tr>
+<tr>
+<td>Payment Service</td>
+<td style="text-align: right;">99.90%</td>
+<td style="text-align: right;">0.10%</td>
+</tr>
+<tr>
+<td>Notification Service</td>
+<td style="text-align: right;">99.50%</td>
+<td style="text-align: right;">0.50%</td>
+</tr>
+</tbody>
+</table>
+<p>The customer-facing application may also need an end-to-end SLO.</p>
+<p>Individual service budgets do not automatically guarantee that the overall application meets its target.</p>
+<p>This is especially important when services are dependent on one another.</p>
+<hr />
+<h2 id="59-slo-monitoring-and-alerting">5.9 SLO Monitoring and Alerting</h2>
+<p>SLOs should be continuously measured and made visible to engineering and operational teams.</p>
+<p>The observability architecture introduced in Chapter 4 provides the telemetry foundation.</p>
+<p>This chapter adds the reliability objectives and calculations that turn telemetry into operational decisions.</p>
+<h3 id="591-slo-dashboard">5.9.1 SLO dashboard</h3>
+<p>A useful SLO dashboard should show:</p>
+<ul>
+<li>Current SLI.</li>
+<li>Target SLO.</li>
+<li>Error budget remaining.</li>
+<li>Error budget consumption rate.</li>
+<li>Historical performance.</li>
+<li>Incident correlation.</li>
+<li>Deployment correlation.</li>
+<li>Service ownership.</li>
+</ul>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g3">
+  <p class="ak-fig__title">Figure 5.4 — Example service reliability dashboard</p>
+  <div class="ak-fig__row ak-fig--between ak-fig--vcenter">
+    <span><strong>Order Service</strong></span>
+    <span class="ak-fig__badge ak-fig--green">Operational</span>
+  </div>
+  <div class="ak-fig__grid ak-fig__grid--2 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--gray ak-fig--tint ak-fig--p3">
+        <p class="ak-fig__caption">Current availability</p>
+        <p class="ak-fig__title ak-fig--green ak-fig__ink ak-fig__title--lg">99.94%</p>
+        <p class="ak-fig__caption">Rolling 30 days</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--gray ak-fig--tint ak-fig--p3">
+        <p class="ak-fig__caption">Availability target</p>
+        <p class="ak-fig__title ak-fig__title--lg">99.95%</p>
+        <p class="ak-fig__caption">Rolling 30 days</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--gray ak-fig--tint ak-fig--p3">
+        <p class="ak-fig__caption">Error budget consumed</p>
+        <p class="ak-fig__title ak-fig--amber ak-fig__ink ak-fig__title--lg">65%</p>
+        <p class="ak-fig__caption">Illustrative value</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--gray ak-fig--tint ak-fig--p3">
+        <p class="ak-fig__caption">p95 latency</p>
+        <p class="ak-fig__title ak-fig__title--lg">420 ms</p>
+        <p class="ak-fig__caption">Target: 500 ms</p>
+      </div>
+    </div>
+  </div>
+  <p><strong>Error budget consumption</strong></p>
+  <div class="ak-fig__box ak-fig--gray ak-fig--tint ak-fig--pill ak-fig--bar">
+    <div class="ak-fig__box ak-fig--amber ak-fig--solid ak-fig--pill ak-fig--bar ak-fig--w66">
+    </div>
+  </div>
+  <div class="ak-fig__row ak-fig--between">
+    <p class="ak-fig__caption">65% consumed</p>
+    <p class="ak-fig__caption">35% remaining</p>
+  </div>
+  <hr class="ak-fig__hr">
+  <p><strong>Operational interpretation</strong></p>
+  <p>The service is close to its availability objective and has consumed most of its illustrative error budget. The team should review recent failures and deployment changes.</p>
+</div>
+
+<h3 id="592-burn-rate">5.9.2 Burn rate</h3>
+<p>Error budget consumption tells us how much budget has been used.</p>
+<p>Burn rate tells us how quickly it is being consumed.</p>
+<p>A burn rate of 1 means the service is consuming its error budget at the rate expected to exhaust the budget exactly at the end of the measurement window.</p>
+<p>For example:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Burn rate</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0.5</td>
+<td>Consuming budget at half the sustainable rate</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td>Consuming budget at the sustainable rate</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>Consuming budget twice as fast</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td>Consuming budget five times as fast</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td>Consuming budget ten times as fast</td>
+</tr>
+</tbody>
+</table>
+<p>A high burn rate may indicate an incident that needs immediate investigation.</p>
+<h3 id="593-burn-rate-calculation">5.9.3 Burn rate calculation</h3>
+<p>For an availability SLO:</p>
+<div class="arithmatex">\[
+Burn\ Rate =
+\frac{Observed\ Error\ Rate}{Allowed\ Error\ Rate}
+\]</div>
+<p>Suppose:</p>
+<ul>
+<li>SLO: 99.90%.</li>
+<li>Allowed error rate: 0.10%.</li>
+<li>Observed error rate: 1%.</li>
+</ul>
+<p>Then:</p>
+<div class="arithmatex">\[
+Burn\ Rate = \frac{1\%}{0.1\%}=10
+\]</div>
+<p>The service is consuming its error budget ten times faster than its sustainable rate.</p>
+<h3 id="594-multi-window-alerting">5.9.4 Multi-window alerting</h3>
+<p>A single short-term alert can create noise during temporary traffic spikes.</p>
+<p>A multi-window alerting strategy evaluates both short-term and longer-term behavior.</p>
+<p>For example:</p>
+<table>
+<thead>
+<tr>
+<th>Evaluation window</th>
+<th>Example purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5 minutes</td>
+<td>Detect rapid deterioration</td>
+</tr>
+<tr>
+<td>30 minutes</td>
+<td>Confirm sustained impact</td>
+</tr>
+<tr>
+<td>1 hour</td>
+<td>Evaluate ongoing degradation</td>
+</tr>
+<tr>
+<td>6 hours</td>
+<td>Identify longer-term budget consumption</td>
+</tr>
+</tbody>
+</table>
+<p>A production policy should choose thresholds and windows based on service criticality, traffic volume, and incident response expectations.</p>
+<h3 id="595-example-alert-policy">5.9.5 Example alert policy</h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Alert: Order Service High SLO Burn Rate
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>Service:
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>order-service
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>Environment:
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>production
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
+</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>Condition:
+</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>Burn rate exceeds 10 over the short evaluation window
+</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>and exceeds 5 over the longer evaluation window.
+</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>
+</span><span id="__span-6-13"><a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>Severity:
+</span><span id="__span-6-14"><a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>Critical
+</span><span id="__span-6-15"><a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>
+</span><span id="__span-6-16"><a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>Action:
+</span><span id="__span-6-17"><a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>Notify on-call team.
+</span><span id="__span-6-18"><a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>Open incident.
+</span><span id="__span-6-19"><a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>Review recent deployments.
+</span><span id="__span-6-20"><a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>Investigate failed requests and distributed traces.
+</span></code></pre></div>
+<p>The exact thresholds should be tuned to the SLO window and alerting strategy.</p>
+<hr />
+<h2 id="510-slo-implementation-for-microservices">5.10 SLO Implementation for Microservices</h2>
+<p>An enterprise microservices platform should define reliability objectives at more than one level.</p>
+<p>A useful model includes:</p>
+<ol>
+<li>Business transaction SLOs.</li>
+<li>Application-level SLOs.</li>
+<li>Service-level SLOs.</li>
+<li>Infrastructure-level indicators.</li>
+</ol>
+<h3 id="5101-business-transaction-slos">5.10.1 Business transaction SLOs</h3>
+<p>Business transaction SLOs measure customer outcomes.</p>
+<p>Examples:</p>
+<ul>
+<li>Successful order completion.</li>
+<li>Successful payment processing.</li>
+<li>Customer login success.</li>
+<li>Successful account creation.</li>
+<li>Data synchronization completion.</li>
+</ul>
+<p>These are often more meaningful than infrastructure metrics.</p>
+<h3 id="5102-application-level-slos">5.10.2 Application-level SLOs</h3>
+<p>Application-level SLOs measure the overall user-facing application.</p>
+<p>Example:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Application: Customer Platform
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>SLO 1:
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>99.95% of eligible customer requests succeed.
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>SLO 2:
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>95% of customer requests complete within 500 ms.
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>
+</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>SLO 3:
+</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>99% of order submissions complete within 3 seconds.
+</span></code></pre></div>
+<h3 id="5103-service-level-slos">5.10.3 Service-level SLOs</h3>
+<p>Individual microservices can define their own SLOs.</p>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th style="text-align: right;">Availability SLO</th>
+<th>Latency SLO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Customer Service</td>
+<td style="text-align: right;">99.90%</td>
+<td>95% under 300 ms</td>
+</tr>
+<tr>
+<td>Order Service</td>
+<td style="text-align: right;">99.95%</td>
+<td>95% under 500 ms</td>
+</tr>
+<tr>
+<td>Payment Service</td>
+<td style="text-align: right;">99.99%</td>
+<td>95% under 400 ms</td>
+</tr>
+<tr>
+<td>Inventory Service</td>
+<td style="text-align: right;">99.90%</td>
+<td>95% under 300 ms</td>
+</tr>
+<tr>
+<td>Notification Service</td>
+<td style="text-align: right;">99.50%</td>
+<td>95% processed within 30 sec</td>
+</tr>
+</tbody>
+</table>
+<p>These examples demonstrate different service requirements. They are not automatically compatible with one another or with the overall application SLO.</p>
+<h3 id="5104-infrastructure-level-indicators">5.10.4 Infrastructure-level indicators</h3>
+<p>Infrastructure metrics provide supporting evidence.</p>
+<p>Examples:</p>
+<ul>
+<li>Kubernetes node availability.</li>
+<li>Pod readiness.</li>
+<li>Container restart rate.</li>
+<li>CPU saturation.</li>
+<li>Memory pressure.</li>
+<li>Network error rate.</li>
+<li>Persistent volume availability.</li>
+<li>Database connection saturation.</li>
+</ul>
+<p>Infrastructure indicators help explain application SLI degradation.</p>
+<p>They should not replace customer-oriented SLIs.</p>
+<h3 id="5105-slo-ownership">5.10.5 SLO ownership</h3>
+<p>Each SLO should have a clearly identified owner.</p>
+<table>
+<thead>
+<tr>
+<th>Responsibility</th>
+<th>Owner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Define customer expectations</td>
+<td>Product owner</td>
+</tr>
+<tr>
+<td>Define SLIs and SLOs</td>
+<td>Application engineering</td>
+</tr>
+<tr>
+<td>Implement telemetry</td>
+<td>Application and platform teams</td>
+</tr>
+<tr>
+<td>Operate monitoring</td>
+<td>SRE / Operations</td>
+</tr>
+<tr>
+<td>Review error budgets</td>
+<td>Engineering leadership</td>
+</tr>
+<tr>
+<td>Approve contractual SLA</td>
+<td>Business and legal stakeholders</td>
+</tr>
+</tbody>
+</table>
+<p>Ownership should be agreed explicitly rather than assumed.</p>
+<hr />
+<h2 id="511-enterprise-slo-governance">5.11 Enterprise SLO Governance</h2>
+<p>When an organization operates dozens or hundreds of microservices, managing SLOs individually becomes difficult.</p>
+<p>An enterprise SLO framework provides consistency without forcing every service to use identical targets.</p>
+<h3 id="5111-enterprise-slo-registry">5.11.1 Enterprise SLO registry</h3>
+<p>An organization can maintain a centralized SLO registry.</p>
+<p>Example:</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nt">application</span><span class="p">:</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">customer-platform</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span><span class="nt">business_criticality</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">high</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">  </span><span class="nt">environment</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">production</span>
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="nt">service</span><span class="p">:</span>
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">order-service</span>
+</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="w">  </span><span class="nt">owner</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">commerce-engineering</span>
+</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="w">  </span><span class="nt">tier</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tier-1</span>
+</span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>
+</span><span id="__span-8-11"><a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="nt">slos</span><span class="p">:</span>
+</span><span id="__span-8-12"><a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">request-availability</span>
+</span><span id="__span-8-13"><a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">availability</span>
+</span><span id="__span-8-14"><a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="w">    </span><span class="nt">target</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">99.95</span>
+</span><span id="__span-8-15"><a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="w">    </span><span class="nt">window</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30d</span>
+</span><span id="__span-8-16"><a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="w">    </span><span class="nt">sli</span><span class="p">:</span>
+</span><span id="__span-8-17"><a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="w">      </span><span class="nt">numerator</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">successful_eligible_requests</span>
+</span><span id="__span-8-18"><a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a><span class="w">      </span><span class="nt">denominator</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">total_eligible_requests</span>
+</span><span id="__span-8-19"><a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>
+</span><span id="__span-8-20"><a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">request-latency</span>
+</span><span id="__span-8-21"><a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a><span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">latency</span>
+</span><span id="__span-8-22"><a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a><span class="w">    </span><span class="nt">target</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">95</span>
+</span><span id="__span-8-23"><a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a><span class="w">    </span><span class="nt">threshold_ms</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">500</span>
+</span><span id="__span-8-24"><a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a><span class="w">    </span><span class="nt">window</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30d</span>
+</span></code></pre></div>
+<p>This example is a conceptual registry structure. Production implementations should validate schemas, define precise event eligibility, and connect each SLO to its actual telemetry query.</p>
+<h3 id="5112-service-criticality-tiers">5.11.2 Service criticality tiers</h3>
+<p>Organizations can classify services according to business importance.</p>
+<table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Description</th>
+<th>Typical examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tier 0</td>
+<td>Mission critical</td>
+<td>Payment processing, authentication</td>
+</tr>
+<tr>
+<td>Tier 1</td>
+<td>Business critical</td>
+<td>Order processing, customer account</td>
+</tr>
+<tr>
+<td>Tier 2</td>
+<td>Important</td>
+<td>Internal business APIs</td>
+</tr>
+<tr>
+<td>Tier 3</td>
+<td>Supporting</td>
+<td>Reporting and noncritical tools</td>
+</tr>
+</tbody>
+</table>
+<p>Each tier may have different:</p>
+<ul>
+<li>Availability targets.</li>
+<li>Incident response requirements.</li>
+<li>Recovery objectives.</li>
+<li>Monitoring expectations.</li>
+<li>Change management controls.</li>
+</ul>
+<p>Criticality should be determined by business impact, not simply technical complexity.</p>
+<h3 id="5113-slo-review-meetings">5.11.3 SLO review meetings</h3>
+<p>SLOs should be reviewed regularly.</p>
+<p>A monthly reliability review may include:</p>
+<table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Questions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Availability</td>
+<td>Did the service meet its SLO?</td>
+</tr>
+<tr>
+<td>Latency</td>
+<td>Did response times degrade?</td>
+</tr>
+<tr>
+<td>Error budget</td>
+<td>How much budget was consumed?</td>
+</tr>
+<tr>
+<td>Incidents</td>
+<td>What caused the major failures?</td>
+</tr>
+<tr>
+<td>Releases</td>
+<td>Did recent changes affect reliability?</td>
+</tr>
+<tr>
+<td>Capacity</td>
+<td>Are resources approaching limits?</td>
+</tr>
+<tr>
+<td>Improvements</td>
+<td>Which reliability investments are needed?</td>
+</tr>
+</tbody>
+</table>
+<p>These reviews connect engineering operations with business priorities.</p>
+<h3 id="5114-slo-adoption-roadmap">5.11.4 SLO adoption roadmap</h3>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p class="ak-fig__title">Figure 5.5 — Enterprise SLO adoption roadmap</p>
+  <ol class="ak-fig__steps ak-fig__steps--line">
+    <li>
+      <p><strong>Phase 1 — Identify critical services</strong></p>
+      <p class="ak-fig__caption">Build the service inventory, owners, dependencies, and business criticality classifications.</p>
+    </li>
+    <li>
+      <p><strong>Phase 2 — Define SLIs</strong></p>
+      <p class="ak-fig__caption">Identify customer-oriented measurements and validate telemetry coverage.</p>
+    </li>
+    <li>
+      <p><strong>Phase 3 — Establish SLOs</strong></p>
+      <p class="ak-fig__caption">Set measurable targets and measurement windows based on business expectations.</p>
+    </li>
+    <li>
+      <p><strong>Phase 4 — Implement error budgets</strong></p>
+      <p class="ak-fig__caption">Calculate permitted failures and establish operational policies.</p>
+    </li>
+    <li>
+      <p><strong>Phase 5 — Integrate CI/CD and operations</strong></p>
+      <p class="ak-fig__caption">Make reliability trends visible during releases, incident response, and change reviews.</p>
+    </li>
+    <li>
+      <p><strong>Phase 6 — Continuous improvement</strong></p>
+      <p class="ak-fig__caption">Review reliability performance and adjust architecture and operating practices.</p>
+    </li>
+  </ol>
+</div>
+
+<hr />
+<h2 id="512-practical-implementation-slo-framework-for-an-aks-application">5.12 Practical Implementation: SLO Framework for an AKS Application</h2>
+<p>This section demonstrates how to apply the chapter's concepts to an enterprise microservices application.</p>
+<h3 id="5121-application-architecture">5.12.1 Application architecture</h3>
+<p>Assume the application contains:</p>
+<ul>
+<li>React frontend.</li>
+<li>API Gateway.</li>
+<li>Order Service.</li>
+<li>Payment Service.</li>
+<li>Customer Service.</li>
+<li>Inventory Service.</li>
+<li>Azure SQL Database.</li>
+<li>Azure Service Bus.</li>
+<li>Notification Worker.</li>
+</ul>
+<p>The application is deployed on AKS using Helm charts and Azure DevOps pipelines.</p>
+<h3 id="5122-define-application-objectives">5.12.2 Define application objectives</h3>
+<p>Start with customer-facing outcomes.</p>
+<table>
+<thead>
+<tr>
+<th>SLO</th>
+<th style="text-align: right;">Target</th>
+<th>Measurement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Customer API availability</td>
+<td style="text-align: right;">99.95%</td>
+<td>Successful eligible requests</td>
+</tr>
+<tr>
+<td>Customer API latency</td>
+<td style="text-align: right;">95% under 500 ms</td>
+<td>Request duration</td>
+</tr>
+<tr>
+<td>Order completion</td>
+<td style="text-align: right;">99.90%</td>
+<td>Successfully completed eligible orders</td>
+</tr>
+<tr>
+<td>Payment processing</td>
+<td style="text-align: right;">99.95%</td>
+<td>Successful eligible payment operations</td>
+</tr>
+<tr>
+<td>Notification processing</td>
+<td style="text-align: right;">99% within 60 seconds</td>
+<td>Message processing delay</td>
+</tr>
+</tbody>
+</table>
+<p>These objectives should be validated against actual business requirements and system capabilities.</p>
+<h3 id="5123-establish-telemetry-requirements">5.12.3 Establish telemetry requirements</h3>
+<p>Each service should emit:</p>
+<ul>
+<li>Request count.</li>
+<li>Request duration.</li>
+<li>Error count.</li>
+<li>Dependency duration.</li>
+<li>Business operation results.</li>
+<li>Trace identifiers.</li>
+<li>Service version.</li>
+<li>Environment metadata.</li>
+</ul>
+<p>Kubernetes should provide:</p>
+<ul>
+<li>Pod readiness.</li>
+<li>Pod restart count.</li>
+<li>Node health.</li>
+<li>CPU and memory utilization.</li>
+<li>Container resource pressure.</li>
+</ul>
+<h3 id="5124-calculate-an-example-availability-sli">5.12.4 Calculate an example availability SLI</h3>
+<p>Assume the Order Service receives 2 million eligible requests during the reporting window.</p>
+<table>
+<thead>
+<tr>
+<th>Measurement</th>
+<th style="text-align: right;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Eligible requests</td>
+<td style="text-align: right;">2,000,000</td>
+</tr>
+<tr>
+<td>Successful requests</td>
+<td style="text-align: right;">1,998,600</td>
+</tr>
+<tr>
+<td>Failed requests</td>
+<td style="text-align: right;">1,400</td>
+</tr>
+</tbody>
+</table>
+<div class="arithmatex">\[
+SLI =
+\frac{1,998,600}{2,000,000}\times100
+\]</div>
+<div class="arithmatex">\[
+SLI=99.93\%
+\]</div>
+<p>If the SLO is 99.95%, the service is below its target.</p>
+<h3 id="5125-calculate-the-error-budget">5.12.5 Calculate the error budget</h3>
+<p>For an SLO of 99.95%:</p>
+<div class="arithmatex">\[
+Error\ Rate=1-0.9995
+\]</div>
+<div class="arithmatex">\[
+=0.0005
+\]</div>
+<p>Allowed failures:</p>
+<div class="arithmatex">\[
+2,000,000\times0.0005=1,000
+\]</div>
+<p>Actual failures: 1,400.</p>
+<p>Therefore:</p>
+<div class="arithmatex">\[
+Budget\ Consumption =
+\frac{1,400}{1,000}\times100
+\]</div>
+<div class="arithmatex">\[
+=140\%
+\]</div>
+<p>The service has exceeded its error budget.</p>
+<p>The engineering team should investigate the failures and follow the agreed error budget policy.</p>
+<h3 id="5126-integrate-reliability-into-cicd">5.12.6 Integrate reliability into CI/CD</h3>
+<p>Reliability should be considered during deployment, not only after production incidents.</p>
+<p>An Azure DevOps release pipeline can incorporate:</p>
+<ol>
+<li>Build and test.</li>
+<li>Security and quality validation.</li>
+<li>Deployment to a lower environment.</li>
+<li>Functional and performance tests.</li>
+<li>Production approval.</li>
+<li>Deployment.</li>
+<li>Post-deployment health verification.</li>
+<li>Automated rollback or mitigation where appropriate.</li>
+</ol>
+<p>SLO data can support deployment decisions, but a release should not be blocked solely because of a historical SLO breach without an agreed policy and context.</p>
+<h3 id="5127-deployment-and-reliability-feedback">5.12.7 Deployment and reliability feedback</h3>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p class="ak-fig__title">Figure 5.6 — SLO-driven CI/CD feedback loop</p>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Azure DevOps pipeline</strong></p>
+    <p class="ak-fig__caption">Build · Test · Validate</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Production deployment</strong></p>
+    <p class="ak-fig__caption">Helm · Kubernetes · Argo CD</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--purple ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Observability platform</strong></p>
+    <p class="ak-fig__caption">Metrics · Logs · Traces</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>SLO and error budget evaluation</strong></p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__grid ak-fig__grid--2 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--center">
+        <p><strong>Healthy</strong></p>
+        <p class="ak-fig__caption">Continue normal operations</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--red ak-fig--tint ak-fig--p3 ak-fig--center">
+        <p><strong>Degraded</strong></p>
+        <p class="ak-fig__caption">Investigate and prioritize reliability</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p>This architecture creates a feedback loop between software delivery and production reliability.</p>
+<p>The objective is not to slow down deployments unnecessarily. It is to make release decisions informed by actual production performance.</p>
+<hr />
+<h2 id="513-common-slo-and-error-budget-mistakes">5.13 Common SLO and Error Budget Mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>Why it is problematic</th>
+<th>Recommended approach</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Defining SLOs without business input</td>
+<td>Targets may not reflect customer needs</td>
+<td>Involve product and business owners</td>
+</tr>
+<tr>
+<td>Using CPU as the only SLI</td>
+<td>Infrastructure health does not equal customer experience</td>
+<td>Use request and transaction outcomes</td>
+</tr>
+<tr>
+<td>Setting every service to 99.99%</td>
+<td>Creates unnecessary cost and complexity</td>
+<td>Match objectives to criticality</td>
+</tr>
+<tr>
+<td>No measurement window</td>
+<td>Reliability cannot be evaluated consistently</td>
+<td>Define rolling or calendar windows</td>
+</tr>
+<tr>
+<td>Unclear request eligibility</td>
+<td>SLI calculations become misleading</td>
+<td>Document eligible events</td>
+</tr>
+<tr>
+<td>Ignoring latency</td>
+<td>Services may be available but unusable</td>
+<td>Define latency objectives</td>
+</tr>
+<tr>
+<td>No error budget policy</td>
+<td>Reliability measurements do not influence decisions</td>
+<td>Establish operational responses</td>
+</tr>
+<tr>
+<td>Blocking all releases after a breach</td>
+<td>May delay important security or compliance work</td>
+<td>Apply risk-based exceptions</td>
+</tr>
+<tr>
+<td>Ignoring dependencies</td>
+<td>Individual service health may hide application failures</td>
+<td>Define end-to-end objectives</td>
+</tr>
+<tr>
+<td>No SLO ownership</td>
+<td>No team is accountable for reliability</td>
+<td>Assign explicit owners</td>
+</tr>
+<tr>
+<td>Treating SLOs as contractual SLAs</td>
+<td>Creates confusion about obligations</td>
+<td>Separate internal and external commitments</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="514-chapter-summary">5.14 Chapter Summary</h2>
+<p>SLIs, SLOs, SLAs, and error budgets provide the measurement framework for managing service reliability.</p>
+<p>The most important concepts covered in this chapter are:</p>
+<ol>
+<li><strong>SLI:</strong> Measures an actual service outcome.</li>
+<li><strong>SLO:</strong> Defines the target for that measurement.</li>
+<li><strong>SLA:</strong> Establishes a formal external service commitment.</li>
+<li><strong>Availability:</strong> Measures whether a service is successfully delivering its expected functionality.</li>
+<li><strong>Latency:</strong> Measures how long service operations take.</li>
+<li><strong>Error budget:</strong> Defines the permitted unreliability under an SLO.</li>
+<li><strong>Burn rate:</strong> Measures how quickly the error budget is being consumed.</li>
+<li><strong>Error budget policy:</strong> Defines operational responses when reliability degrades.</li>
+<li><strong>SLO dashboards:</strong> Make reliability measurable and visible.</li>
+<li><strong>Enterprise governance:</strong> Establishes consistent ownership and reliability practices.</li>
+</ol>
+<p>The key principle is that reliability should be measured from the perspective of the customer, not only from the perspective of infrastructure.</p>
+<p>An organization that measures reliability consistently can make better decisions about engineering investment, release risk, operational priorities, and customer experience.</p>
+<hr />
+<h2 id="515-review-questions">5.15 Review Questions</h2>
+<ol>
+<li>What is the difference between an SLI, SLO, and SLA?</li>
+<li>Why should an internal SLO generally be stricter than an external SLA?</li>
+<li>What makes a good availability SLI?</li>
+<li>How is a latency SLI different from average response time?</li>
+<li>What is the difference between request-based and time-based availability?</li>
+<li>Explain MTBF and MTTR.</li>
+<li>How can dependencies affect end-to-end application availability?</li>
+<li>What is an error budget?</li>
+<li>How is an error budget calculated?</li>
+<li>What is the difference between error budget consumption and burn rate?</li>
+<li>Why is multi-window alerting useful?</li>
+<li>What should happen when an error budget is exhausted?</li>
+<li>Why should critical business transactions have their own SLOs?</li>
+<li>How can SLOs influence CI/CD decisions?</li>
+<li>What responsibilities should application engineering and SRE teams share?</li>
+</ol>
+<h2 id="516-practical-exercises">5.16 Practical Exercises</h2>
+<p><strong>Exercise 1 — Define service indicators</strong></p>
+<p>Choose an Order Service and define five SLIs covering:</p>
+<ul>
+<li>Availability.</li>
+<li>Latency.</li>
+<li>Throughput.</li>
+<li>Correctness.</li>
+<li>Business transaction success.</li>
+</ul>
+<p>Explain how each SLI will be measured.</p>
+<p><strong>Exercise 2 — Calculate an error budget</strong></p>
+<p>An application has:</p>
+<ul>
+<li>An SLO of 99.95%.</li>
+<li>500,000 eligible requests.</li>
+<li>400 failed requests.</li>
+</ul>
+<p>Calculate:</p>
+<ol>
+<li>Allowed failures.</li>
+<li>Actual availability.</li>
+<li>Error budget consumed.</li>
+<li>Remaining budget.</li>
+</ol>
+<p><strong>Exercise 3 — Design an SLO policy</strong></p>
+<p>Create an error budget policy with operational responses at 50%, 75%, 90%, and 100% consumption.</p>
+<p>Include exceptions for security patches and critical production fixes.</p>
+<p><strong>Exercise 4 — Build an SLO dashboard</strong></p>
+<p>Design a dashboard that includes:</p>
+<ul>
+<li>Current SLI.</li>
+<li>SLO target.</li>
+<li>Error budget remaining.</li>
+<li>Burn rate.</li>
+<li>p95 latency.</li>
+<li>Recent incidents.</li>
+<li>Recent deployments.</li>
+</ul>
+<p><strong>Exercise 5 — Enterprise SLO governance</strong></p>
+<p>Design an SLO registry for five microservices.</p>
+<p>Include service ownership, business criticality, availability target, latency target, measurement window, and telemetry source.</p>
+<hr />
+<h2 id="517-further-reading-and-references">5.17 Further Reading and References</h2>
+<ul>
+<li><a href="https://sre.google/sre-book/service-level-objectives/">Google SRE — Service Level Objectives</a></li>
+<li><a href="https://sre.google/workbook/implementing-slos/">Google SRE Workbook — Implementing SLOs</a></li>
+<li><a href="https://sre.google/workbook/alerting-on-slos/">Google SRE Workbook — Alerting on SLOs</a></li>
+<li><a href="https://sre.google/workbook/error-budget-policy/">Google SRE Workbook — Error Budget Policy</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/well-architected/reliability/">Azure Well-Architected Framework — Reliability</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-overview">Azure Monitor Alerts Overview</a></li>
+<li><a href="https://opentelemetry.io/docs/">OpenTelemetry Documentation</a></li>
+</ul>
+<hr />
+<h2 id="next-chapter-chapter-6-incident-management-and-production-troubleshooting">Next Chapter — Chapter 6: Incident Management and Production Troubleshooting</h2>
+<p>The next chapter focuses on responding to production failures and restoring services efficiently.</p>
+<p>Topics will include:</p>
+<ul>
+<li>Enterprise incident management lifecycle.</li>
+<li>Incident severity classification.</li>
+<li>Incident command and communication.</li>
+<li>On-call engineering models.</li>
+<li>Production troubleshooting methodology.</li>
+<li>Root cause analysis.</li>
+<li>Blameless postmortems.</li>
+<li>Kubernetes and microservices incident scenarios.</li>
+<li>Automated remediation.</li>
+<li>Incident metrics and continuous improvement.</li>
+</ul>
+<p>The objective is to establish a repeatable operational model for detecting, responding to, recovering from, and learning from production incidents.</p>
+
+
+
+
+
+
+
+
+
+  
+
+
+
+
+                
+  
+
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../4-observability-architecture/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Observability Architecture for Microservices">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Observability Architecture for Microservices
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../6-incident-management-production-troubleshooting/" class="md-footer__link md-footer__link--next" aria-label="Next: Incident Management and Production Troubleshooting">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Incident Management and Production Troubleshooting
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      &copy; Copyright 2018–2026 <a href="https://anjikeesari.com/"  target="_blank" rel="noopener">Anji Keesari</a> - All Rights Reserved
+
+    </div>
+  
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/akeesari" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M202.1 328.7c0 20.9-10.9 55.1-36.7 55.1s-36.7-34.2-36.7-55.1 10.9-55.1 36.7-55.1 36.7 34.2 36.7 55.1M496 278.2c0 31.9-3.2 65.7-17.5 95-37.9 76.6-142.1 74.8-216.7 74.8-75.8 0-186.2 2.7-225.6-74.8-14.6-29-20.2-63.1-20.2-95 0-41.9 13.9-81.5 41.5-113.6-5.2-15.8-7.7-32.4-7.7-48.8 0-21.5 4.9-32.3 14.6-51.8 45.3 0 74.3 9 108.8 36 29-6.9 58.8-10 88.7-10 27 0 54.2 2.9 80.4 9.2 34-26.7 63-35.2 107.8-35.2 9.8 19.5 14.6 30.3 14.6 51.8 0 16.4-2.6 32.7-7.7 48.2 27.5 32.4 39 72.3 39 114.2m-64.3 50.5c0-43.9-26.7-82.6-73.5-82.6-18.9 0-37 3.4-56 6-14.9 2.3-29.8 3.2-45.1 3.2-15.2 0-30.1-.9-45.1-3.2-18.7-2.6-37-6-56-6-46.8 0-73.5 38.7-73.5 82.6 0 87.8 80.4 101.3 150.4 101.3h48.2c70.3 0 150.6-13.4 150.6-101.3m-82.6-55.1c-25.8 0-36.7 34.2-36.7 55.1s10.9 55.1 36.7 55.1 36.7-34.2 36.7-55.1-10.9-55.1-36.7-55.1"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/in/anjikeesari" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://medium.com/@anjkeesari" target="_blank" rel="noopener" title="medium.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M369.4 32c43.4 0 78.6 35.2 78.6 78.6v83.8c-1.9-.1-3.8-.2-5.7-.2h-.4c-10 0-22.3 2.4-31.1 6.8-10 4.6-18.7 11.5-26 20.6-11.8 14.6-18.9 34.3-20.6 56.4-.1.7-.1 1.3-.2 2s-.1 1.2-.1 1.9c-.1 1.2-.1 2.4-.1 3.6 0 1.9-.1 3.8 0 5.8 1.2 50.1 28.2 90.2 76.3 90.2 2.7 0 5.3-.1 7.9-.4v20.4c0 43.4-35.2 78.6-78.6 78.6L78.6 480C35.2 480 0 444.8 0 401.4V110.6C0 67.2 35.2 32 78.6 32zM82.3 138.9l.3.1c13.2 3 19.8 7.4 19.8 23.4v187.2c0 16-6.7 20.4-19.9 23.4l-.3.1v2.8H135v-2.8l-.3-.1c-13.2-3-19.9-7.4-19.9-23.4V173.3l86.1 202.5h4.9l88.6-208.2v186.6c-1.1 12.6-7.8 16.5-19.7 19.2l-.3.1v2.7h91.9v-2.7l-.3-.1c-11.9-2.7-18.7-6.6-19.9-19.2l-.1-191.8h.1c0-16 6.7-20.4 19.9-23.4l.3-.1v-2.7h-72.2l-67 157.4-67-157.4H82.3zM448 340.3c-25.1-7.4-43-35.1-41.2-67.8h41.1v67.8zm-6.4-135.6c2.3 0 4.4.3 6.4.9V263h-40.2c1.5-33.6 13.6-57.9 33.8-58.3"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.youtube.com/@anji.keesari" target="_blank" rel="noopener" title="www.youtube.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M549.7 124.1c-6.2-23.7-24.8-42.3-48.3-48.6C458.9 64 288.1 64 288.1 64S117.3 64 74.7 75.5c-23.5 6.3-42 24.9-48.3 48.6C15 167 15 256.4 15 256.4s0 89.4 11.4 132.3c6.3 23.6 24.8 41.5 48.3 47.8C117.3 448 288.1 448 288.1 448s170.8 0 213.4-11.5c23.5-6.3 42-24.2 48.3-47.8 11.4-42.9 11.4-132.3 11.4-132.3s0-89.4-11.4-132.3zM232.2 337.6V175.2l142.7 81.2z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://twitter.com" target="_blank" rel="noopener" title="twitter.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M459.4 151.7c.3 4.5.3 9.1.3 13.6 0 138.7-105.6 298.6-298.6 298.6-59.5 0-114.7-17.2-161.1-47.1 8.4 1 16.6 1.3 25.3 1.3 49.1 0 94.2-16.6 130.3-44.8-46.1-1-84.8-31.2-98.1-72.8 6.5 1 13 1.6 19.8 1.6 9.4 0 18.8-1.3 27.6-3.6-48.1-9.7-84.1-52-84.1-103v-1.3c14 7.8 30.2 12.7 47.4 13.3-28.3-18.8-46.8-51-46.8-87.4 0-19.5 5.2-37.4 14.3-53C87.4 130.8 165 172.4 252.1 176.9c-1.6-7.8-2.6-15.9-2.6-24C249.5 95.1 296.3 48 354.4 48c30.2 0 57.5 12.7 76.7 33.1 23.7-4.5 46.5-13.3 66.6-25.3-7.8 24.4-24.4 44.8-46.1 57.8 21.1-2.3 41.6-8.1 60.4-16.2-14.3 20.8-32.2 39.3-52.6 54.3"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["content.code.copy", "content.code.annotate", "navigation.indexes", "navigation.footer", "content.tooltips", "navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "navigation.instant", "navigation.tracking", "header.autohide", "search.highlight", "search.share", "search.suggest", "toc.follow"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.c21346df.min.js"></script>
+      
+        <script src="../../../javascripts/extra.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

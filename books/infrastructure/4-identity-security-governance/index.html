@@ -1,0 +1,6661 @@
+<!-- Elements added to main will be displayed on all pages -->
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Portfolio and technical blog of Anji Keesari, Cloud Architect: articles on Azure, Kubernetes, DevOps, Terraform and software architecture.">
+      
+      
+        <meta name="author" content="Anji Keesari">
+      
+      
+        <link rel="canonical" href="https://anjikeesari.com/books/infrastructure/4-identity-security-governance/">
+      
+      
+        <link rel="prev" href="../3-azure-networking/">
+      
+      
+        <link rel="next" href="../5-terraform-fundamentals/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/ak-logo.ico">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+    
+    
+      
+        <title>Enterprise Identity, Security, and Governance Foundations - Anji Keesari</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+  
+
+
+  
+  
+
+<script id="__analytics">function __md_analytics(){function e(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],e("js",new Date),e("config","G-LJDPP0N88G"),document.addEventListener("DOMContentLoaded",(function(){document.forms.search&&document.forms.search.query.addEventListener("blur",(function(){this.value&&e("event","search",{search_term:this.value})}));document$.subscribe((function(){var t=document.forms.feedback;if(void 0!==t)for(var a of t.querySelectorAll("[type=submit]"))a.addEventListener("click",(function(a){a.preventDefault();var n=document.location.pathname,d=this.getAttribute("data-md-value");e("event","feedback",{page:n,data:d}),t.firstElementChild.disabled=!0;var r=t.querySelector(".md-feedback__note [data-md-value='"+d+"']");r&&(r.hidden=!1)})),t.hidden=!1})),location$.subscribe((function(t){e("config","G-LJDPP0N88G",{page_path:t.pathname})}))}));var t=document.createElement("script");t.async=!0,t.src="https://www.googletagmanager.com/gtag/js?id=G-LJDPP0N88G",document.getElementById("__analytics").insertAdjacentElement("afterEnd",t)}</script>
+  
+    <script>"undefined"!=typeof __md_analytics&&__md_analytics()</script>
+  
+
+    
+    
+  
+  
+  
+  <script>try{var s=JSON.parse(localStorage.getItem("ak-reader")||"{}"),d=document.documentElement;["font","tone","width","focus"].forEach(function(k){if(s[k])d.setAttribute("data-ak-"+k,s[k])});if(s.size)d.style.setProperty("--ak-read-size",s.size+"px")}catch(e){}</script>
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chapter-4-enterprise-identity-security-and-governance-foundations" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="Anji Keesari" class="md-header__button md-logo" aria-label="Anji Keesari" data-md-component="logo">
+      
+  <img src="../../../assets/images/ak-logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Anji Keesari
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Enterprise Identity, Security, and Governance Foundations
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="blue"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="blue"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6m0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4M7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../about/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  About
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../research/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Research
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Books
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../awards/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Awards
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../articles/1-article-collection/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Articles
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../developertools/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Tools
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../resources/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Resources
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../contact/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Contact
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Anji Keesari" class="md-nav__button md-logo" aria-label="Anji Keesari" data-md-component="logo">
+      
+  <img src="../../../assets/images/ak-logo.png" alt="logo">
+
+    </a>
+    Anji Keesari
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Home
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../about/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    About
+    
+  </span>
+  
+
+              
+            </a>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            About
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../research/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Research
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            Research
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../research/publications/algo-trading/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Published
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            Published
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../research/publications/messaging-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    High-Throughput Cloud-Native Messaging
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../research/publications/ai-agent-microservices-integration/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    In Progress
+    
+  </span>
+  
+
+              
+            </a>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            In Progress
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../" class="md-nav__link ">
+              
+                <span class="md-ellipsis">← All books</span>
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            Books
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+                  
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Building Scalable Kubernetes Infrastructure
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_4" id="__nav_4_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            Building Scalable Kubernetes Infrastructure
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_4_2" id="__nav_4_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Getting started
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            Getting started
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../toc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Table of Contents
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4_4_3" id="__nav_4_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Chapters
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_4_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            Chapters
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../1-enterprise-microservices-infrastructure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Introduction to Enterprise Microservices Infrastructure
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2-azure-landing-zones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Architecture and Enterprise Landing Zones
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../3-azure-networking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Networking Architecture for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    Enterprise Identity, Security, and Governance Foundations
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    Enterprise Identity, Security, and Governance Foundations
+    
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#chapter-overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chapter overview
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#41-microsoft-entra-id-and-azure-rbac" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Microsoft Entra ID and Azure RBAC
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#42-managed-identities-and-workload-identity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Managed Identities and Workload Identity
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#43-kubernetes-rbac-and-access-management" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 Kubernetes RBAC and Access Management
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#44-zero-trust-and-least-privilege" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 Zero Trust and Least Privilege
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#45-azure-policy-and-infrastructure-governance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 Azure Policy and Infrastructure Governance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#46-encryption-secrets-protection-and-security-baselines" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.6 Encryption, Secrets Protection, and Security Baselines
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#47-enterprise-security-and-compliance-requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.7 Enterprise Security and Compliance Requirements
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chapter summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#review-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Review questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#practical-exercise-implement-the-enterprise-aks-security-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Practical exercise — Implement the enterprise AKS security model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#project-checkpoint-enterprise-aks-security-baseline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Project checkpoint — Enterprise AKS security baseline
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references-and-further-reading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References and further reading
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../5-terraform-fundamentals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Terraform Fundamentals for Azure Infrastructure
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../6-terraform-modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Enterprise Terraform Module Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../7-terraform-state/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Terraform State Management and Environment Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../8-terraform-cicd-governance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Terraform CI/CD and Infrastructure Governance
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9-kubernetes-aks-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Kubernetes and Azure Kubernetes Service Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-enterprise-aks-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Designing Enterprise AKS Infrastructure
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-provisioning-aks-terraform/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Provisioning AKS with Terraform
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12-aks-networking-traffic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Networking and Traffic Management
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13-aks-traffic-ingress/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Application Traffic and Ingress Infrastructure
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../14-aks-security-identity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Security and Identity Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../15-aks-platform-extensions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Platform Extensions and Cluster Configuration
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../16-container-registry-images/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Container Registry and Image Management for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../17-storage-databases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Storage, Databases, and Persistent Data for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../18-observability-monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Observability and Monitoring for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../19-secrets-configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Secrets Management and Configuration for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../20-autoscaling-performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Autoscaling and Performance Optimization for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../21-high-availability-disaster-recovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    High Availability and Disaster Recovery for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../22-backup-recovery-continuity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Backup, Recovery, and Business Continuity for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../23-upgrades-maintenance-lifecycle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Upgrades, Maintenance, and Lifecycle Management
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../24-troubleshooting-production-support/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Troubleshooting and Production Support
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../25-cost-optimization-finops/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Cost Optimization and FinOps
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../26-platform-engineering-reference-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Enterprise AKS Platform Engineering and Reference Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../awards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Awards
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Articles
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Articles
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/1-article-collection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Articles
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20261120.1-aks-github-actions-runners/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Self-Hosted GitHub Runners on AKS with ARC
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20251113.1-aks-workload-identity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Pod Connection to PostgreSQL
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240325.1-cronjob/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Kubernetes CronJob
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240323.1-redis-connection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Connecting to Azure Cache for Redis
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240302.1-alerts-cpu-memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Setup Azure Monitor Alerts for CPU & Memory Spikes
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240218.1-build-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Running Azure DevOps Private Agents in AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/mkdocs-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Create Website using Material for MkDocs
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/app-availability-alert/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Application Availability Alerts Setup
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/azure-log-alerts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Log Alerts Setup
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/keycloak/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Getting Started with Keycloak
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/drupal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Getting Started with Drupal
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/docker-fundamentals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Exploring Docker Fundamentals
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/dev-containers-introduction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    What are Development Containers?
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/dev-containers-local-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Developing Applications inside a Dev Containers
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/pv-pvc-stuck/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Delete PV and PVC stuck in terminating state
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/namespace-stuck/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Kubernetes Namespace Stuck
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/git-reset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Undoing changes with git reset
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/hide-full-path/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Hiding the Full path in VSCode Terminal
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/app-service-publishing-profile/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Interacting with Azure App Service
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/single-sign-on/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Single Sign-On - Introduction
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/oatuh2.0-flows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Single Sign-On - OAuth 2.0 flows
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/mac-terminal-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Setting up Mac Terminal with Oh-My-Zsh
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/windows-terminal-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Setting up Windows Terminal with Oh-My-Posh
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../developertools/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Tools
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Tools
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_2" id="__nav_7_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Setup Guides
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_2">
+            <span class="md-nav__icon md-icon"></span>
+            Setup Guides
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/software/workstation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Workstation
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/software/windows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Windows
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/software/mac/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    macOS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/tools/network-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Network Tools
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_4" id="__nav_7_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    AI Engineering
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_4">
+            <span class="md-nav__icon md-icon"></span>
+            AI Engineering
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/ai-engineering/ai-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Concepts
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/ai-engineering/ai-learning-roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Learning Roadmap
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/ai-engineering/ai-technology-stack/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Tech Stack
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_5" id="__nav_7_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Cheat Sheets
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_5">
+            <span class="md-nav__icon md-icon"></span>
+            Cheat Sheets
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/git-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Git
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/dotnet-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    .NET CLI
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/dockerfile-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Dockerfile
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/docker-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Docker
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/docker-compose-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Docker Compose
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/kubectl-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Kubectl
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/helm-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Helm
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/argocd-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    ArgoCD
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/terraform-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Terraform
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/az-cli-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure CLI
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/az-acr-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure ACR
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/postgresql-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    PostgreSQL
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/redis-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Redis
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/dig-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Dig
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/cloud-compare-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Cloud Compare
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../resources/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Resources
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Resources
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_8_2" id="__nav_8_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Video Tutorials
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_2">
+            <span class="md-nav__icon md-icon"></span>
+            Video Tutorials
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../resources/azure-cloud/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Reference Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../resources/webapi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    .NET Core Web API
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../contact/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Contact
+    
+  </span>
+  
+
+              
+            </a>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            Contact
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#chapter-overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chapter overview
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#41-microsoft-entra-id-and-azure-rbac" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Microsoft Entra ID and Azure RBAC
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#42-managed-identities-and-workload-identity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 Managed Identities and Workload Identity
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#43-kubernetes-rbac-and-access-management" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 Kubernetes RBAC and Access Management
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#44-zero-trust-and-least-privilege" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 Zero Trust and Least Privilege
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#45-azure-policy-and-infrastructure-governance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 Azure Policy and Infrastructure Governance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#46-encryption-secrets-protection-and-security-baselines" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.6 Encryption, Secrets Protection, and Security Baselines
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#47-enterprise-security-and-compliance-requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.7 Enterprise Security and Compliance Requirements
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Chapter summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#review-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Review questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#practical-exercise-implement-the-enterprise-aks-security-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Practical exercise — Implement the enterprise AKS security model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#project-checkpoint-enterprise-aks-security-baseline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Project checkpoint — Enterprise AKS security baseline
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references-and-further-reading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References and further reading
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+  
+    
+    <span class="ak-reading" hidden
+      
+      ></span>
+    
+<div class="ak-progress" aria-hidden="true"><span></span></div>
+<div class="ak-reader" data-ak-reader>
+  <div class="ak-reader__panel" id="ak-reader-panel" role="dialog" aria-label="Reading settings" hidden>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Text size</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-act="smaller" aria-label="Smaller text">A&minus;</button>
+        <button type="button" data-act="larger" aria-label="Larger text" class="ak-reader__big">A+</button>
+      </div>
+    </div>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Font</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-set="font" data-val="" class="ak-reader__serif">Serif</button>
+        <button type="button" data-set="font" data-val="sans">Sans</button>
+      </div>
+    </div>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Page</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-set="tone" data-val="light">Light</button>
+        <button type="button" data-set="tone" data-val="sepia">Sepia</button>
+        <button type="button" data-set="tone" data-val="dark">Dark</button>
+      </div>
+    </div>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Width</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-set="width" data-val="narrow">Narrow</button>
+        <button type="button" data-set="width" data-val="medium">Medium</button>
+        <button type="button" data-set="width" data-val="">Wide</button>
+      </div>
+    </div>
+    <button type="button" data-act="reset" class="ak-reader__reset">Reset to default</button>
+  </div>
+  
+  <button type="button" class="ak-reader__btn" data-act="listen" aria-pressed="false" title="Listen to this chapter" aria-label="Listen to this chapter" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 1c-5 0-9 4-9 9v7a3 3 0 0 0 3 3h3v-8H5v-2a7 7 0 0 1 7-7 7 7 0 0 1 7 7v2h-4v8h3a3 3 0 0 0 3-3v-7c0-5-4.03-9-9-9"/></svg></button>
+  <button type="button" class="ak-reader__btn" data-act="panel" aria-expanded="false" aria-controls="ak-reader-panel" title="Reading settings">Aa</button>
+  <button type="button" class="ak-reader__btn" data-act="focus" aria-pressed="false" title="Focus mode (Esc to leave)">
+    <span class="ak-reader__on"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 5h5v2H7v3H5zm9 0h5v5h-2V7h-3zm3 9h2v5h-5v-2h3zm-7 3v2H5v-5h2v3z"/></svg></span>
+    <span class="ak-reader__off"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14 14h5v2h-3v3h-2zm-9 0h5v5H8v-3H5zm3-9h2v5H5V8h3zm11 3v2h-5V5h2v3z"/></svg></span>
+  </button>
+</div>
+  
+  
+  
+    
+                  
+
+
+
+<h1 id="chapter-4-enterprise-identity-security-and-governance-foundations">Chapter-4: Enterprise Identity, Security, and Governance Foundations</h1>
+<p><em>Designing secure access, workload identity, and governance controls for enterprise Azure Kubernetes platforms</em></p>
+<h2 id="chapter-overview">Chapter overview</h2>
+<p>Security is not a feature that should be added after an AKS platform has been deployed. It must be incorporated into the architecture from the beginning.</p>
+<p>An enterprise Kubernetes platform has multiple identities, access paths, and security boundaries. Infrastructure administrators need access to Azure resources. Developers need controlled access to Kubernetes clusters. Applications need identities to communicate with Azure services. Automation pipelines need permission to provision infrastructure and deploy workloads.</p>
+<p>If these access requirements are not designed carefully, organizations can end up with excessive permissions, shared credentials, unmanaged secrets, and inconsistent security policies.</p>
+<p>This chapter establishes an enterprise security architecture for Azure and AKS. It explains how Microsoft Entra ID, Azure RBAC, managed identities, Workload Identity, Kubernetes RBAC, Azure Policy, and encryption controls work together.</p>
+<p>The chapter builds on the landing zone architecture from Chapter 2 and the network architecture from Chapter 3.</p>
+<h3 id="learning-objectives">Learning objectives</h3>
+<p>By the end of this chapter, readers will be able to:</p>
+<ul>
+<li>Design identity and access management using Microsoft Entra ID.</li>
+<li>Apply Azure RBAC using least-privilege principles.</li>
+<li>Use managed identities instead of application-managed credentials.</li>
+<li>Configure workload identity for Kubernetes applications accessing Azure services.</li>
+<li>Understand the relationship between Azure RBAC and Kubernetes RBAC.</li>
+<li>Apply Zero Trust principles to infrastructure and workloads.</li>
+<li>Use Azure Policy and governance controls to enforce platform standards.</li>
+<li>Protect secrets, certificates, and encryption keys.</li>
+<li>Define an enterprise security baseline for AKS infrastructure.</li>
+</ul>
+<h3 id="chapter-structure">Chapter structure</h3>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Subject</th>
+<th>Primary design outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4.1</td>
+<td>Microsoft Entra ID and Azure RBAC</td>
+<td>Controlled Azure resource access</td>
+</tr>
+<tr>
+<td>4.2</td>
+<td>Managed Identities and Workload Identity</td>
+<td>Secure service-to-service authentication</td>
+</tr>
+<tr>
+<td>4.3</td>
+<td>Kubernetes RBAC and Access Management</td>
+<td>Controlled cluster access</td>
+</tr>
+<tr>
+<td>4.4</td>
+<td>Zero Trust and Least Privilege</td>
+<td>Layered identity and security boundaries</td>
+</tr>
+<tr>
+<td>4.5</td>
+<td>Azure Policy and Infrastructure Governance</td>
+<td>Consistent security enforcement</td>
+</tr>
+<tr>
+<td>4.6</td>
+<td>Encryption, Secrets Protection, and Security Baselines</td>
+<td>Protection of sensitive information</td>
+</tr>
+<tr>
+<td>4.7</td>
+<td>Enterprise Security and Compliance Requirements</td>
+<td>Repeatable security architecture</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="41-microsoft-entra-id-and-azure-rbac">4.1 Microsoft Entra ID and Azure RBAC</h2>
+<p>Identity is the foundation of access control in Azure.</p>
+<p>Microsoft Entra ID provides identity and authentication services for users, groups, applications, and service principals. Azure Role-Based Access Control (Azure RBAC) determines what an authenticated identity is authorized to do with Azure resources.</p>
+<p>For an enterprise AKS platform, identity architecture must support several types of access:</p>
+<ul>
+<li>Infrastructure administrators managing Azure resources.</li>
+<li>Platform engineers managing AKS clusters.</li>
+<li>Application developers accessing approved resources.</li>
+<li>CI/CD pipelines provisioning and updating infrastructure.</li>
+<li>Applications accessing Azure services.</li>
+<li>Security and audit teams reviewing access and configuration.</li>
+</ul>
+<p>The objective is to give each identity the permissions required to perform its responsibilities, without granting unnecessary access.</p>
+<h3 id="411-understanding-microsoft-entra-id">4.1.1 Understanding Microsoft Entra ID</h3>
+<p>Microsoft Entra ID is Microsoft's cloud identity and access management service.</p>
+<p>It provides authentication and identity management for:</p>
+<ul>
+<li>Human users.</li>
+<li>Security groups.</li>
+<li>Enterprise applications.</li>
+<li>App registrations.</li>
+<li>Service principals.</li>
+<li>Managed identities.</li>
+</ul>
+<p>In an enterprise environment, user identities are typically managed centrally through the organization's identity provider.</p>
+<p>Instead of creating separate local accounts for each Azure subscription or AKS cluster, organizations can use Microsoft Entra ID as the common identity foundation.</p>
+<pre class="mermaid"><code>flowchart TB
+    U["Enterprise Users"]:::user
+    G["Microsoft Entra ID Groups"]:::identity
+    E["Microsoft Entra ID"]:::identity
+    A["Enterprise Applications&lt;br/&gt;Service Principals"]:::app
+
+    AZ["Azure Subscriptions&lt;br/&gt;and Resources"]:::azure
+    AKS["AKS Clusters"]:::aks
+    P["Applications and Automation"]:::workload
+
+    U --&gt; G
+    G --&gt; E
+    A --&gt; E
+    E --&gt; AZ
+    E --&gt; AKS
+    E --&gt; P
+
+    classDef user fill:#517BC833,stroke:#517BC8
+    classDef identity fill:#4B89CD73,stroke:#4B89CD,stroke-width:2px
+    classDef app fill:#8753C633,stroke:#8753C6
+    classDef azure fill:#FFC71A33,stroke:#FFC71A
+    classDef aks fill:#76C65333,stroke:#76C653
+    classDef workload fill:#ED7A2C33,stroke:#ED7A2C</code></pre>
+<p><strong>Figure 4.1 — Microsoft Entra ID as the enterprise identity foundation</strong></p>
+<p>Microsoft Entra ID authenticates the identity. Authorization is then evaluated by the target service, using Azure RBAC, Kubernetes RBAC, application permissions, or another applicable authorization mechanism.</p>
+<p>Authentication and authorization are different:</p>
+<table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Question answered</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Authentication</td>
+<td>Who are you?</td>
+<td>User signs in using Microsoft Entra ID</td>
+</tr>
+<tr>
+<td>Authorization</td>
+<td>What can you do?</td>
+<td>User can read an AKS resource but cannot delete it</td>
+</tr>
+<tr>
+<td>Identity governance</td>
+<td>Should you have this access?</td>
+<td>Access is approved, reviewed, and periodically removed</td>
+</tr>
+</tbody>
+</table>
+<h3 id="412-understanding-azure-rbac">4.1.2 Understanding Azure RBAC</h3>
+<p>Azure RBAC controls access to Azure resources.</p>
+<p>An Azure role assignment consists of three primary elements:</p>
+<ol>
+<li><strong>Security principal:</strong> The user, group, service principal, or managed identity receiving access.</li>
+<li><strong>Role definition:</strong> The permissions being granted.</li>
+<li><strong>Scope:</strong> The Azure resource hierarchy level at which the permissions apply.</li>
+</ol>
+<pre class="mermaid"><code>flowchart TB
+    P["Security Principal&lt;br/&gt;User / Group / Identity"]:::principal
+    R["Azure Role Definition&lt;br/&gt;Reader / Contributor / Custom Role"]:::role
+    S["Scope&lt;br/&gt;Management Group / Subscription / Resource Group / Resource"]:::scope
+
+    P --&gt; A["Azure Role Assignment"]:::assignment
+    R --&gt; A
+    S --&gt; A
+
+    A --&gt; O["Effective Azure Resource Access"]:::result
+
+    classDef principal fill:#517BC833,stroke:#517BC8
+    classDef role fill:#81C65333,stroke:#81C653
+    classDef scope fill:#FFC71A33,stroke:#FFC71A
+    classDef assignment fill:#4B89CD73,stroke:#4B89CD,stroke-width:2px
+    classDef result fill:#71D24733,stroke:#71D247</code></pre>
+<p><strong>Figure 4.2 — The three elements of an Azure RBAC role assignment</strong></p>
+<p>For example, an infrastructure engineer might receive the Contributor role at a development resource group.</p>
+<p>This permits the engineer to manage resources within that scope, subject to the permissions included in the role. It does not automatically grant equivalent permissions across the entire subscription.</p>
+<h3 id="413-azure-rbac-built-in-roles">4.1.3 Azure RBAC built-in roles</h3>
+<p>Azure provides built-in roles for common administration and operational responsibilities.</p>
+<p>Some commonly used roles include:</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Primary responsibility</th>
+<th>Typical use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Owner</td>
+<td>Full resource management and access delegation</td>
+<td>Highly restricted subscription administration</td>
+</tr>
+<tr>
+<td>Contributor</td>
+<td>Manage resources but cannot grant Azure RBAC access</td>
+<td>Infrastructure deployment</td>
+</tr>
+<tr>
+<td>Reader</td>
+<td>View resources without modifying them</td>
+<td>Auditing and support</td>
+</tr>
+<tr>
+<td>User Access Administrator</td>
+<td>Manage access to Azure resources</td>
+<td>Delegated access administration</td>
+</tr>
+<tr>
+<td>Network Contributor</td>
+<td>Manage network resources</td>
+<td>Network engineering</td>
+</tr>
+<tr>
+<td>Key Vault Administrator</td>
+<td>Manage Key Vault data-plane objects and settings within its role scope</td>
+<td>Key Vault administration</td>
+</tr>
+<tr>
+<td>AcrPull</td>
+<td>Pull images from Azure Container Registry</td>
+<td>Approved image-pull identities</td>
+</tr>
+</tbody>
+</table>
+<p>Role names alone are not sufficient to determine access. Always review the role definition, including its actions, data actions, and assignable scopes.</p>
+<p>For example, the Contributor role is powerful. It can create and modify resources and may be inappropriate for identities that only need to deploy a limited set of resource types.</p>
+<h3 id="414-understanding-rbac-scope-inheritance">4.1.4 Understanding RBAC scope inheritance</h3>
+<p>Azure RBAC assignments can be created at different levels of the Azure resource hierarchy.</p>
+<p>Common scopes include:</p>
+<ul>
+<li>Management group.</li>
+<li>Subscription.</li>
+<li>Resource group.</li>
+<li>Individual resource.</li>
+</ul>
+<p>Permissions assigned at a parent scope can be inherited by child resources.</p>
+<pre class="mermaid"><code>flowchart TB
+    MG["Management Group&lt;br/&gt;Platform Administration"]:::mg
+    SUB["Subscription&lt;br/&gt;Production"]:::sub
+    RG["Resource Group&lt;br/&gt;rg-aks-prod"]:::rg
+    AKS["AKS Cluster"]:::aks
+    KV["Key Vault"]:::kv
+    ACR["Container Registry"]:::acr
+
+    MG --&gt; SUB
+    SUB --&gt; RG
+    RG --&gt; AKS
+    RG --&gt; KV
+    RG --&gt; ACR
+
+    classDef mg fill:#4B89CD73,stroke:#4B89CD
+    classDef sub fill:#517BC833,stroke:#517BC8
+    classDef rg fill:#FFC71A33,stroke:#FFC71A
+    classDef aks fill:#76C65333,stroke:#76C653
+    classDef kv fill:#ED7A2C33,stroke:#ED7A2C
+    classDef acr fill:#8753C633,stroke:#8753C6</code></pre>
+<p><strong>Figure 4.3 — Azure RBAC scope inheritance</strong></p>
+<p>A subscription-level assignment can affect many resources. Resource-group and resource-level assignments allow more targeted access.</p>
+<p>However, creating too many individual assignments can make access management difficult.</p>
+<p>A scalable enterprise pattern is to assign roles to Microsoft Entra ID groups and manage membership through identity governance processes.</p>
+<h3 id="415-group-based-access-management">4.1.5 Group-based access management</h3>
+<p>Rather than assigning permissions to individual users, organizations should generally use role-based security groups.</p>
+<p>For example:</p>
+<table>
+<thead>
+<tr>
+<th>Entra ID group</th>
+<th>Responsibility</th>
+<th>Example Azure access</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>grp-azure-platform-admins</code></td>
+<td>Platform administration</td>
+<td>Approved platform resource management</td>
+</tr>
+<tr>
+<td><code>grp-azure-network-ops</code></td>
+<td>Network operations</td>
+<td>Network Contributor at approved network scopes</td>
+</tr>
+<tr>
+<td><code>grp-aks-platform-engineers</code></td>
+<td>AKS platform engineering</td>
+<td>Cluster and supporting resource administration</td>
+</tr>
+<tr>
+<td><code>grp-application-developers</code></td>
+<td>Application development</td>
+<td>Limited access to development resources</td>
+</tr>
+<tr>
+<td><code>grp-security-auditors</code></td>
+<td>Security review</td>
+<td>Reader and appropriate audit access</td>
+</tr>
+<tr>
+<td><code>grp-cloud-operations</code></td>
+<td>Operational support</td>
+<td>Read and approved operational actions</td>
+</tr>
+</tbody>
+</table>
+<pre class="mermaid"><code>flowchart LR
+    U1["Engineer A"]:::user
+    U2["Engineer B"]:::user
+    U3["Engineer C"]:::user
+
+    G["Entra ID Security Group&lt;br/&gt;grp-aks-platform-engineers"]:::group
+    R["Azure RBAC Assignment&lt;br/&gt;Approved AKS permissions"]:::role
+    S["Production AKS Resource Scope"]:::scope
+
+    U1 --&gt; G
+    U2 --&gt; G
+    U3 --&gt; G
+    G --&gt; R
+    R --&gt; S
+
+    classDef user fill:#517BC833,stroke:#517BC8
+    classDef group fill:#4B89CD73,stroke:#4B89CD,stroke-width:2px
+    classDef role fill:#FFC71A33,stroke:#FFC71A
+    classDef scope fill:#76C65333,stroke:#76C653</code></pre>
+<p><strong>Figure 4.4 — Group-based Azure access management</strong></p>
+<p>This design improves consistency and simplifies access reviews.</p>
+<p>When an employee changes roles, access can be updated through group membership rather than modifying multiple Azure role assignments.</p>
+<h3 id="416-azure-rbac-for-aks-resources">4.1.6 Azure RBAC for AKS resources</h3>
+<p>AKS introduces an important distinction between managing the Azure resource and accessing the Kubernetes API.</p>
+<p>For example, a user might have permission to view the AKS resource in Azure but not have permission to list pods or create deployments inside the cluster.</p>
+<p>These are separate authorization contexts.</p>
+<table>
+<thead>
+<tr>
+<th>Access requirement</th>
+<th>Relevant authorization mechanism</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>View the AKS resource in Azure</td>
+<td>Azure RBAC</td>
+</tr>
+<tr>
+<td>Create or modify Azure infrastructure</td>
+<td>Azure RBAC</td>
+</tr>
+<tr>
+<td>Retrieve cluster credentials</td>
+<td>AKS-specific Azure permissions and cluster configuration</td>
+</tr>
+<tr>
+<td>List Kubernetes pods</td>
+<td>Kubernetes RBAC or supported Azure RBAC integration</td>
+</tr>
+<tr>
+<td>Create Kubernetes deployments</td>
+<td>Kubernetes RBAC or supported Azure RBAC integration</td>
+</tr>
+<tr>
+<td>Manage Azure resources from an application</td>
+<td>Azure resource-specific data-plane or management-plane permissions</td>
+</tr>
+</tbody>
+</table>
+<p>AKS supports Microsoft Entra integration and Azure RBAC for Kubernetes authorization.</p>
+<p>Organizations should select a consistent model rather than creating overlapping, poorly documented access paths.</p>
+<p>The details of Kubernetes authorization are covered in Section 4.3.</p>
+<h3 id="417-enterprise-access-design-recommendations">4.1.7 Enterprise access design recommendations</h3>
+<p>A production enterprise platform should establish the following controls:</p>
+<ul>
+<li>Use Microsoft Entra ID as the central identity provider.</li>
+<li>Prefer group-based access over individual user assignments.</li>
+<li>Apply least privilege at the narrowest practical scope.</li>
+<li>Restrict Owner and User Access Administrator permissions.</li>
+<li>Use privileged access workflows for elevated administration.</li>
+<li>Review access assignments periodically.</li>
+<li>Separate development and production administrative responsibilities.</li>
+<li>Avoid shared administrator accounts.</li>
+<li>Record access changes for audit and investigation.</li>
+</ul>
+<p><strong>Design recommendation:</strong> Define identity groups and role assignments as part of the landing zone architecture. Do not wait until after AKS provisioning to decide who should administer the platform.</p>
+<hr />
+<h2 id="42-managed-identities-and-workload-identity">4.2 Managed Identities and Workload Identity</h2>
+<p>Applications and infrastructure components frequently need to access Azure services. Examples include AKS retrieving container images, applications reading secrets from Key Vault, and automation processes managing Azure resources.</p>
+<p>Traditionally, applications used credentials such as client secrets, certificates, or connection strings to authenticate.</p>
+<p>This creates security and operational challenges:</p>
+<ul>
+<li>Credentials must be generated and stored.</li>
+<li>Secrets must be distributed to applications.</li>
+<li>Expiration and rotation must be managed.</li>
+<li>Compromised credentials may allow unauthorized access.</li>
+<li>Developers may accidentally expose secrets in source code or configuration files.</li>
+</ul>
+<p>Azure Managed Identities and Microsoft Entra Workload ID provide alternatives that reduce the need for application-managed credentials.</p>
+<h3 id="421-understanding-managed-identities">4.2.1 Understanding managed identities</h3>
+<p>A managed identity is an identity managed by Microsoft Entra ID and the Azure platform.</p>
+<p>Azure manages its credentials, allowing supported services to authenticate without storing a client secret in application configuration.</p>
+<p>Managed identities are available in two primary forms.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Description</th>
+<th>Typical use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>System-assigned</td>
+<td>Created as part of an Azure resource and tied to that resource's lifecycle</td>
+<td>Identity for an individual Azure resource</td>
+</tr>
+<tr>
+<td>User-assigned</td>
+<td>Created as a separate Azure resource and attached to one or more supported resources</td>
+<td>Shared or independently managed identity</td>
+</tr>
+</tbody>
+</table>
+<p><strong>System-assigned managed identity</strong></p>
+<p>A system-assigned identity is created with its parent Azure resource.</p>
+<p>For example, an AKS cluster can have a system-assigned identity that allows its control-plane components to access required Azure resources.</p>
+<p>When the parent resource is deleted, its system-assigned identity is also removed.</p>
+<p><strong>User-assigned managed identity</strong></p>
+<p>A user-assigned identity is an independent Azure resource.</p>
+<p>It can be created before the workload that uses it and can be assigned permissions separately.</p>
+<p>It can also be reused by multiple supported resources. However, sharing an identity increases the impact of a compromise because all associated workloads may inherit the same permissions.</p>
+<pre class="mermaid"><code>flowchart TB
+    subgraph S["System-assigned identity"]
+        AKS["AKS Resource"]:::aks
+        SI["System-assigned Identity"]:::identity
+        AKS --&gt; SI
+    end
+
+    subgraph U["User-assigned identity"]
+        MI["User-assigned Identity"]:::identity
+        A["Resource A"]:::resource
+        B["Resource B"]:::resource
+        C["Resource C"]:::resource
+        MI --&gt; A
+        MI --&gt; B
+        MI --&gt; C
+    end
+
+    classDef aks fill:#517BC833,stroke:#517BC8
+    classDef identity fill:#4B89CD73,stroke:#4B89CD,stroke-width:2px
+    classDef resource fill:#81C65333,stroke:#81C653</code></pre>
+<p><strong>Figure 4.5 — System-assigned and user-assigned managed identities</strong></p>
+<p>For AKS, identity responsibilities should be separated according to the component that needs access.</p>
+<p>For example:</p>
+<ul>
+<li>The AKS control plane uses a managed identity for Azure resource operations.</li>
+<li>The kubelet identity is used by cluster nodes for operations such as pulling images from Azure Container Registry.</li>
+<li>An application running in a pod can use Microsoft Entra Workload ID to access Azure services.</li>
+</ul>
+<p>These identities serve different purposes and should not be treated as interchangeable. (<a href="https://learn.microsoft.com/en-us/azure/aks/managed-identity-overview">Managed Identities in Azure Kubernetes Service (AKS) Overview - Azure Kubernetes Service</a>)</p>
+<h3 id="422-aks-control-plane-and-kubelet-identities">4.2.2 AKS control-plane and kubelet identities</h3>
+<p>An AKS cluster interacts with Azure resources during provisioning and normal operation.</p>
+<p>The control-plane identity supports Azure management operations required by the cluster.</p>
+<p>The kubelet identity is associated with the node-level operations performed by the kubelet, including supported image-pull authentication scenarios.</p>
+<p>A simplified architecture is shown below.</p>
+<pre class="mermaid"><code>flowchart TB
+    AKS["AKS Cluster"]:::aks
+    CP["Control Plane Identity"]:::identity
+    KL["Kubelet Identity"]:::identity
+
+    VNET["Azure Network Resources"]:::azure
+    ACR["Azure Container Registry"]:::registry
+
+    AKS --&gt; CP
+    AKS --&gt; KL
+    CP --&gt;|"Authorized Azure operations"| VNET
+    KL --&gt;|"Authorized image pull"| ACR
+
+    classDef aks fill:#4B89CD73,stroke:#4B89CD,stroke-width:2px
+    classDef identity fill:#8753C633,stroke:#8753C6
+    classDef azure fill:#517BC833,stroke:#517BC8
+    classDef registry fill:#81C65333,stroke:#81C653</code></pre>
+<p><strong>Figure 4.6 — AKS infrastructure identities</strong></p>
+<p>The required permissions depend on the cluster configuration and Azure resource relationships.</p>
+<p>For example, the identity responsible for pulling images from ACR needs an appropriate image-pull permission on the registry. It should not receive broad subscription-level Contributor permissions simply to pull images.</p>
+<h3 id="423-understanding-microsoft-entra-workload-id">4.2.3 Understanding Microsoft Entra Workload ID</h3>
+<p>Managed identities solve many Azure resource authentication requirements, but applications running inside Kubernetes need an identity mechanism that connects Kubernetes service accounts to Microsoft Entra ID.</p>
+<p>Microsoft Entra Workload ID provides this integration.</p>
+<p>It uses Kubernetes service account tokens and OpenID Connect (OIDC) federation to allow an application running in a pod to obtain a Microsoft Entra access token.</p>
+<p>The application can then access Azure resources according to the permissions assigned to its identity.</p>
+<p>The important benefit is that the application does not need a stored client secret.</p>
+<h3 id="424-workload-identity-authentication-flow">4.2.4 Workload Identity authentication flow</h3>
+<p>The authentication process involves several components:</p>
+<ol>
+<li>AKS exposes an OIDC issuer.</li>
+<li>A Kubernetes service account represents the workload.</li>
+<li>A federated identity credential establishes trust between the Kubernetes identity and a Microsoft Entra identity.</li>
+<li>The pod receives a projected service account token.</li>
+<li>The application exchanges that token with Microsoft Entra ID.</li>
+<li>Microsoft Entra ID validates the token and issues an access token.</li>
+<li>The application accesses the authorized Azure service.</li>
+</ol>
+<pre class="mermaid"><code>sequenceDiagram
+    participant Pod as Application Pod
+    participant SA as Kubernetes Service Account
+    participant OIDC as AKS OIDC Issuer
+    participant Entra as Microsoft Entra ID
+    participant MI as Managed Identity
+    participant KV as Azure Key Vault
+
+    Pod-&gt;&gt;SA: Request projected service account token
+    SA--&gt;&gt;Pod: Return OIDC token
+    Pod-&gt;&gt;Entra: Request token using federated assertion
+    Entra-&gt;&gt;OIDC: Validate issuer and signing keys
+    Entra-&gt;&gt;MI: Validate federated identity relationship
+    Entra--&gt;&gt;Pod: Return Azure access token
+    Pod-&gt;&gt;KV: Request authorized secret
+    KV--&gt;&gt;Pod: Return permitted secret</code></pre>
+<p><strong>Figure 4.7 — Microsoft Entra Workload ID authentication flow</strong></p>
+<p>The federated identity credential establishes a trust relationship using attributes such as:</p>
+<ul>
+<li>OIDC issuer URL.</li>
+<li>Kubernetes service account subject.</li>
+<li>Expected token audience.</li>
+</ul>
+<p>The subject identifies the Kubernetes service account, commonly in this format:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>system:serviceaccount:production:orders-api
+</span></code></pre></div>
+<p>This allows identity federation to be scoped to a specific Kubernetes namespace and service account.</p>
+<p>Microsoft Entra Workload ID requires the AKS OIDC issuer and workload identity configuration. For AKS Standard clusters, these capabilities must be enabled and configured. AKS Automatic has different defaults, so its current configuration should be verified separately. (<a href="https://learn.microsoft.com/en-us/azure/aks/workload-identity-overview?tabs=go">Use a Microsoft Entra Workload ID on Azure Kubernetes Service (AKS) - Azure Kubernetes Service</a>; <a href="https://learn.microsoft.com/azure/aks/workload-identity-overview?tabs=dotnet">Use a Microsoft Entra Workload ID on Azure Kubernetes Service (AKS) - Azure Kubernetes Service</a>)</p>
+<h3 id="425-example-application-accessing-azure-key-vault">4.2.5 Example: Application accessing Azure Key Vault</h3>
+<p>Consider an application called <code>orders-api</code>.</p>
+<p>It needs to retrieve a database credential from Azure Key Vault.</p>
+<p>The recommended architecture is:</p>
+<pre class="mermaid"><code>flowchart LR
+    subgraph K["AKS Production Cluster"]
+        P["orders-api Pod"]:::pod
+        SA["Service Account&lt;br/&gt;orders-api"]:::identity
+    end
+
+    F["Federated Identity Credential"]:::federation
+    MI["User-assigned Managed Identity"]:::identity
+    KV["Azure Key Vault"]:::vault
+
+    P --&gt; SA
+    SA --&gt; F
+    F --&gt; MI
+    MI --&gt;|"Key Vault permissions"| KV
+
+    classDef pod fill:#517BC833,stroke:#517BC8
+    classDef identity fill:#4B89CD73,stroke:#4B89CD
+    classDef federation fill:#FFC71A33,stroke:#FFC71A
+    classDef vault fill:#81C65333,stroke:#81C653</code></pre>
+<p><strong>Figure 4.8 — AKS application identity for Key Vault access</strong></p>
+<p>The application uses its service account identity to obtain an access token. The federated identity credential connects that service account to the user-assigned managed identity.</p>
+<p>The managed identity receives only the Key Vault permissions required by the application.</p>
+<p>For example, if the application only needs to read secrets, it should not receive permission to delete vaults or manage access assignments.</p>
+<h3 id="426-example-kubernetes-service-account">4.2.6 Example Kubernetes service account</h3>
+<p>The following example illustrates the service account annotation used to associate a workload with a user-assigned managed identity.</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ServiceAccount</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nt">metadata</span><span class="p">:</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">orders-api</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">production</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span><span class="nt">annotations</span><span class="p">:</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="nt">azure.workload.identity/client-id</span><span class="p">:</span><span class="w"> </span><span class="s">"&lt;managed-identity-client-id&gt;"</span>
+</span></code></pre></div>
+<p>A deployment can reference that service account:</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">apps/v1</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Deployment</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nt">metadata</span><span class="p">:</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">orders-api</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">production</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nt">spec</span><span class="p">:</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span><span class="nt">replicas</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span><span class="nt">selector</span><span class="p">:</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">    </span><span class="nt">matchLabels</span><span class="p">:</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">      </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">orders-api</span>
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span><span class="nt">template</span><span class="p">:</span>
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">    </span><span class="nt">metadata</span><span class="p">:</span>
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">      </span><span class="nt">labels</span><span class="p">:</span>
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">        </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">orders-api</span>
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">        </span><span class="nt">azure.workload.identity/use</span><span class="p">:</span><span class="w"> </span><span class="s">"true"</span>
+</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">    </span><span class="nt">spec</span><span class="p">:</span>
+</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">      </span><span class="nt">serviceAccountName</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">orders-api</span>
+</span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">      </span><span class="nt">containers</span><span class="p">:</span>
+</span><span id="__span-2-19"><a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">orders-api</span>
+</span><span id="__span-2-20"><a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="w">          </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">example.azurecr.io/orders-api:1.0.0</span>
+</span></code></pre></div>
+<p>The workload identity label enables the AKS workload identity webhook to inject the required environment and projected token configuration into supported pods.</p>
+<p>The federated identity credential must also be configured to trust the correct issuer, service account subject, and audience.</p>
+<p>The YAML alone does not complete the identity configuration.</p>
+<h3 id="427-managed-identity-versus-workload-identity">4.2.7 Managed Identity versus Workload Identity</h3>
+<p>These mechanisms are related but serve different purposes.</p>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Managed Identity</th>
+<th>Microsoft Entra Workload ID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Primary purpose</td>
+<td>Identity for Azure resources</td>
+<td>Identity for Kubernetes workloads</td>
+</tr>
+<tr>
+<td>Credential management</td>
+<td>Managed by Azure</td>
+<td>Federated token exchange</td>
+</tr>
+<tr>
+<td>Application secret required</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Kubernetes service account integration</td>
+<td>Not inherently</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Typical use</td>
+<td>AKS control plane and kubelet</td>
+<td>Application pods</td>
+</tr>
+<tr>
+<td>Permission assignment</td>
+<td>Azure RBAC or applicable resource permissions</td>
+<td>Azure permissions assigned to the federated identity</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Design recommendation:</strong> Use distinct workload identities for applications with different access requirements. Avoid sharing one high-privilege identity across unrelated services.</p>
+<p>For example, the <code>orders-api</code> application and <code>billing-api</code> application should generally have separate identities, even if both access Key Vault. Each identity should receive access only to the secrets and services it needs.</p>
+<hr />
+<h2 id="43-kubernetes-rbac-and-access-management">4.3 Kubernetes RBAC and Access Management</h2>
+<p>Azure RBAC controls access to Azure resources. Kubernetes RBAC controls access to resources inside a Kubernetes cluster.</p>
+<p>An enterprise AKS platform must manage both.</p>
+<p>A user may be authorized to manage the AKS resource in Azure but still be prohibited from creating deployments inside the cluster.</p>
+<p>Similarly, a developer may have permission to deploy an application into a development namespace without having permission to change cluster-wide configuration.</p>
+<p>This separation is essential for multi-team Kubernetes platforms.</p>
+<h3 id="431-understanding-kubernetes-rbac">4.3.1 Understanding Kubernetes RBAC</h3>
+<p>Kubernetes RBAC defines which identities can perform which actions on Kubernetes resources.</p>
+<p>The primary RBAC objects are:</p>
+<table>
+<thead>
+<tr>
+<th>Object</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Role</td>
+<td>Defines permissions within a namespace</td>
+</tr>
+<tr>
+<td>RoleBinding</td>
+<td>Assigns a Role or ClusterRole to subjects within a namespace</td>
+</tr>
+<tr>
+<td>ClusterRole</td>
+<td>Defines cluster-scoped or reusable permissions</td>
+</tr>
+<tr>
+<td>ClusterRoleBinding</td>
+<td>Assigns a ClusterRole across the cluster</td>
+</tr>
+</tbody>
+</table>
+<p>A Kubernetes RBAC permission typically defines:</p>
+<ul>
+<li>API groups.</li>
+<li>Resource types.</li>
+<li>Allowed verbs.</li>
+<li>Namespace or cluster scope.</li>
+<li>Subject identities.</li>
+</ul>
+<p>Common Kubernetes verbs include:</p>
+<table>
+<thead>
+<tr>
+<th>Verb</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>get</code></td>
+<td>Retrieve an individual resource</td>
+</tr>
+<tr>
+<td><code>list</code></td>
+<td>List resources</td>
+</tr>
+<tr>
+<td><code>watch</code></td>
+<td>Watch resource changes</td>
+</tr>
+<tr>
+<td><code>create</code></td>
+<td>Create resources</td>
+</tr>
+<tr>
+<td><code>update</code></td>
+<td>Update resources</td>
+</tr>
+<tr>
+<td><code>patch</code></td>
+<td>Apply partial updates</td>
+</tr>
+<tr>
+<td><code>delete</code></td>
+<td>Delete resources</td>
+</tr>
+</tbody>
+</table>
+<h3 id="432-namespace-level-access">4.3.2 Namespace-level access</h3>
+<p>Namespaces provide logical boundaries for organizing workloads inside a Kubernetes cluster.</p>
+<p>For example:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>AKS Production Cluster
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>|
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>+-- namespace: orders
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>|
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>+-- namespace: billing
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>|
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>+-- namespace: payments
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>|
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>+-- namespace: platform-system
+</span></code></pre></div>
+<p>A development team may need access to the <code>orders</code> namespace but should not automatically receive access to <code>billing</code>, <code>payments</code>, or cluster-wide resources.</p>
+<p>A Role and RoleBinding can provide that access.</p>
+<pre class="mermaid"><code>flowchart TB
+    C["AKS Production Cluster"]:::cluster
+
+    N1["Namespace: orders"]:::namespace
+    N2["Namespace: billing"]:::namespace
+    N3["Namespace: payments"]:::namespace
+
+    G1["Orders Developers"]:::group
+    G2["Billing Developers"]:::group
+    G3["Payments Developers"]:::group
+
+    C --&gt; N1
+    C --&gt; N2
+    C --&gt; N3
+
+    G1 --&gt;|"RoleBinding"| N1
+    G2 --&gt;|"RoleBinding"| N2
+    G3 --&gt;|"RoleBinding"| N3
+
+    classDef cluster fill:#4B89CD73,stroke:#4B89CD,stroke-width:2px
+    classDef namespace fill:#517BC833,stroke:#517BC8
+    classDef group fill:#81C65333,stroke:#81C653</code></pre>
+<p><strong>Figure 4.9 — Namespace-based Kubernetes access isolation</strong></p>
+<p>Namespace separation is a useful organizational and authorization boundary, but it is not a complete security boundary by itself. Network policies, workload security, secrets access, resource quotas, and admission controls must also be considered.</p>
+<h3 id="433-example-namespace-level-role">4.3.3 Example: Namespace-level Role</h3>
+<p>The following example grants read-only access to pods and services in the <code>orders</code> namespace.</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rbac.authorization.k8s.io/v1</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Role</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nt">metadata</span><span class="p">:</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">orders-readonly</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">orders</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nt">rules</span><span class="p">:</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">apiGroups</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">""</span><span class="p p-Indicator">]</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">    </span><span class="nt">resources</span><span class="p">:</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pods</span>
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">services</span>
+</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">    </span><span class="nt">verbs</span><span class="p">:</span>
+</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">get</span>
+</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">list</span>
+</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">watch</span>
+</span></code></pre></div>
+<p>A RoleBinding assigns that permission to a Kubernetes group.</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rbac.authorization.k8s.io/v1</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">RoleBinding</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="nt">metadata</span><span class="p">:</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">orders-readonly-binding</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">orders</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="nt">subjects</span><span class="p">:</span>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Group</span>
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">orders-developers</span>
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">    </span><span class="nt">apiGroup</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rbac.authorization.k8s.io</span>
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="nt">roleRef</span><span class="p">:</span>
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">  </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Role</span>
+</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">orders-readonly</span>
+</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="w">  </span><span class="nt">apiGroup</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rbac.authorization.k8s.io</span>
+</span></code></pre></div>
+<p>In an AKS cluster integrated with Microsoft Entra ID, the group identity must correspond to the identity presented to Kubernetes by the configured authentication and authorization integration.</p>
+<p>The example illustrates Kubernetes RBAC structure; it does not create the Microsoft Entra group or establish cluster authentication.</p>
+<h3 id="434-azure-rbac-versus-kubernetes-rbac">4.3.4 Azure RBAC versus Kubernetes RBAC</h3>
+<p>AKS supports Microsoft Entra authentication with Kubernetes RBAC and also supports Azure RBAC for Kubernetes authorization.</p>
+<p>The distinction matters when defining enterprise access standards.</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Azure RBAC</th>
+<th>Kubernetes RBAC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Authorization scope</td>
+<td>Azure resources and supported AKS authorization</td>
+<td>Kubernetes API resources</td>
+</tr>
+<tr>
+<td>Role assignment</td>
+<td>Azure role assignment</td>
+<td>RoleBinding or ClusterRoleBinding</td>
+</tr>
+<tr>
+<td>Scope</td>
+<td>Management group, subscription, resource group, resource, or supported AKS scope</td>
+<td>Namespace or cluster</td>
+</tr>
+<tr>
+<td>Permission definition</td>
+<td>Azure role definition</td>
+<td>Kubernetes role rules</td>
+</tr>
+<tr>
+<td>Management</td>
+<td>Azure governance and access management</td>
+<td>Kubernetes manifests and API</td>
+</tr>
+<tr>
+<td>Typical use</td>
+<td>Centralized Azure resource and AKS access governance</td>
+<td>Kubernetes-native and namespace-specific access</td>
+</tr>
+</tbody>
+</table>
+<p>For enterprise environments, Azure RBAC can provide centralized authorization across multiple AKS clusters. Kubernetes RBAC remains valuable for fine-grained cluster and namespace access.</p>
+<p>The choice should be documented and applied consistently. Avoid assigning broad permissions in both systems without understanding how the authorization configuration combines them. (<a href="https://learn.microsoft.com/azure/aks/azure-ad-rbac">Use Microsoft Entra ID and Kubernetes RBAC for clusters - Azure Kubernetes Service</a>; <a href="https://learn.microsoft.com/azure/architecture/aws-professional/eks-to-aks/workload-identity">Workload Identity and Access in EKS and AKS - Azure Architecture Center</a>)</p>
+<h3 id="435-recommended-enterprise-access-model">4.3.5 Recommended enterprise access model</h3>
+<p>An enterprise platform can separate access into several operational roles.</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Access responsibility</th>
+<th>Example permissions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform administrator</td>
+<td>Cluster-level platform management</td>
+<td>Approved cluster administration</td>
+</tr>
+<tr>
+<td>Namespace administrator</td>
+<td>Manage a designated application namespace</td>
+<td>Manage deployments, services, and configuration</td>
+</tr>
+<tr>
+<td>Application developer</td>
+<td>Deploy and inspect application resources</td>
+<td>Limited namespace permissions</td>
+</tr>
+<tr>
+<td>Application support</td>
+<td>Troubleshoot workloads</td>
+<td>Read pods, logs, and events</td>
+</tr>
+<tr>
+<td>Security auditor</td>
+<td>Review security configuration</td>
+<td>Read-only access to approved resources</td>
+</tr>
+<tr>
+<td>CI/CD identity</td>
+<td>Deploy approved application artifacts</td>
+<td>Namespace-specific deployment permissions</td>
+</tr>
+</tbody>
+</table>
+<p>A recommended access architecture is:</p>
+<pre class="mermaid"><code>flowchart TB
+    E["Microsoft Entra ID"]:::identity
+
+    PA["Platform Admin Group"]:::group
+    DA["Developer Groups"]:::group
+    SA["Support Group"]:::group
+    CI["Deployment Identity"]:::identity
+
+    AKS["AKS Cluster"]:::aks
+    C["Cluster-Level Authorization"]:::control
+    N1["Orders Namespace"]:::namespace
+    N2["Billing Namespace"]:::namespace
+
+    E --&gt; PA
+    E --&gt; DA
+    E --&gt; SA
+
+    PA --&gt; C
+    DA --&gt; N1
+    DA --&gt; N2
+    SA --&gt; N1
+    SA --&gt; N2
+    CI --&gt; N1
+    CI --&gt; N2
+
+    AKS --&gt; C
+    AKS --&gt; N1
+    AKS --&gt; N2
+
+    classDef identity fill:#4B89CD73,stroke:#4B89CD
+    classDef group fill:#517BC833,stroke:#517BC8
+    classDef aks fill:#4B89CD73,stroke:#4B89CD,stroke-width:2px
+    classDef control fill:#FFC71A33,stroke:#FFC71A
+    classDef namespace fill:#81C65333,stroke:#81C653</code></pre>
+<p><strong>Figure 4.10 — Enterprise AKS access management model</strong></p>
+<p>The diagram is conceptual. Actual role assignments and Kubernetes bindings must be configured according to the chosen AKS authorization model.</p>
+<h3 id="436-administrative-access-and-local-accounts">4.3.6 Administrative access and local accounts</h3>
+<p>Production clusters should avoid unnecessary administrative bypass paths.</p>
+<p>AKS supports local cluster accounts in applicable configurations. These can provide administrative access outside the normal Microsoft Entra authentication flow.</p>
+<p>Although local accounts may be useful for carefully controlled recovery scenarios, leaving them enabled can weaken centralized access governance and auditability.</p>
+<p>A production access standard should:</p>
+<ul>
+<li>Prefer Microsoft Entra authentication.</li>
+<li>Restrict or disable local accounts where supported and appropriate.</li>
+<li>Limit cluster-admin permissions.</li>
+<li>Use approved privileged-access procedures.</li>
+<li>Avoid distributing administrator credentials.</li>
+<li>Record administrative activity.</li>
+<li>Maintain a tested emergency-access process.</li>
+</ul>
+<p><strong>Design recommendation:</strong> Treat cluster-admin access as privileged access, not a routine developer permission.</p>
+<hr />
+<h2 id="44-zero-trust-and-least-privilege">4.4 Zero Trust and Least Privilege</h2>
+<p>Zero Trust is a security approach based on the principle that access should not be trusted simply because a user, application, or system is inside a corporate network.</p>
+<p>Every access request should be evaluated using identity, authorization, context, and applicable security policies.</p>
+<p>For an enterprise AKS platform, this means that network connectivity alone must not provide unrestricted access to resources.</p>
+<p>A workload in the production VNet should not automatically be trusted to access every other production service. Similarly, a developer with access to an AKS cluster should not automatically receive administrative permissions across the Azure subscription.</p>
+<h3 id="441-zero-trust-principles">4.4.1 Zero Trust principles</h3>
+<p>A practical Zero Trust architecture uses three foundational principles:</p>
+<table>
+<thead>
+<tr>
+<th>Principle</th>
+<th>Meaning</th>
+<th>AKS example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Verify explicitly</td>
+<td>Authenticate and authorize based on available identity and context</td>
+<td>Use Microsoft Entra authentication for cluster access</td>
+</tr>
+<tr>
+<td>Use least privilege</td>
+<td>Grant only the permissions required</td>
+<td>Give developers namespace-level access</td>
+</tr>
+<tr>
+<td>Assume breach</td>
+<td>Limit the impact of compromised identities or workloads</td>
+<td>Separate workload identities and restrict network communication</td>
+</tr>
+</tbody>
+</table>
+<p>These principles should be applied across infrastructure, platform services, applications, and operational processes.</p>
+<h3 id="442-applying-zero-trust-to-an-aks-platform">4.4.2 Applying Zero Trust to an AKS platform</h3>
+<p>Consider a production AKS environment containing three applications:</p>
+<ul>
+<li>Orders API.</li>
+<li>Billing API.</li>
+<li>Payments API.</li>
+</ul>
+<p>All three applications run in the same cluster, but they should not automatically share credentials or unrestricted network access.</p>
+<p>A Zero Trust design might establish the following:</p>
+<ul>
+<li>Each application uses a separate Kubernetes service account.</li>
+<li>Each application uses a dedicated workload identity where practical.</li>
+<li>Each identity receives narrowly scoped Azure permissions.</li>
+<li>Kubernetes namespaces separate application resources.</li>
+<li>Network policies restrict unnecessary pod communication.</li>
+<li>Private Endpoints provide controlled access to Azure services.</li>
+<li>Administrative access requires Microsoft Entra authentication.</li>
+<li>Privileged operations are restricted and audited.</li>
+</ul>
+<pre class="mermaid"><code>flowchart TB
+    subgraph C["Enterprise AKS Production Cluster"]
+        O["Orders API"]:::app
+        B["Billing API"]:::app
+        P["Payments API"]:::app
+    end
+
+    O --&gt; OI["Orders Identity"]:::identity
+    B --&gt; BI["Billing Identity"]:::identity
+    P --&gt; PI["Payments Identity"]:::identity
+
+    OI --&gt; OKV["Orders Secrets"]:::service
+    BI --&gt; BKV["Billing Secrets"]:::service
+    PI --&gt; PKV["Payments Secrets"]:::service
+
+    O -. "Explicit network policy" .- B
+    B -. "Explicit network policy" .- P
+
+    classDef app fill:#517BC833,stroke:#517BC8
+    classDef identity fill:#4B89CD73,stroke:#4B89CD
+    classDef service fill:#81C65333,stroke:#81C653</code></pre>
+<p><strong>Figure 4.11 — Zero Trust isolation between application workloads</strong></p>
+<p>The dotted connections represent potential communication paths that must be explicitly permitted by policy. They should not be interpreted as automatic access.</p>
+<h3 id="443-identity-segmentation">4.4.3 Identity segmentation</h3>
+<p>A common security mistake is using one identity for multiple unrelated applications.</p>
+<p>For example, suppose five applications share a managed identity that has read access to a large Key Vault.</p>
+<p>If one application is compromised, the attacker may gain access to secrets required by all five applications.</p>
+<p>A better design uses separate identities with narrowly scoped permissions.</p>
+<table>
+<thead>
+<tr>
+<th>Application</th>
+<th>Identity</th>
+<th>Authorized access</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Orders API</td>
+<td><code>id-orders-prod</code></td>
+<td>Orders application secrets</td>
+</tr>
+<tr>
+<td>Billing API</td>
+<td><code>id-billing-prod</code></td>
+<td>Billing application secrets</td>
+</tr>
+<tr>
+<td>Payments API</td>
+<td><code>id-payments-prod</code></td>
+<td>Payments application secrets</td>
+</tr>
+<tr>
+<td>Reporting API</td>
+<td><code>id-reporting-prod</code></td>
+<td>Reporting data resources</td>
+</tr>
+</tbody>
+</table>
+<p>This design reduces the potential impact of a compromised application.</p>
+<h3 id="444-privileged-access-management">4.4.4 Privileged access management</h3>
+<p>Privileged access should be treated differently from normal user access.</p>
+<p>Examples of privileged activities include:</p>
+<ul>
+<li>Assigning Azure RBAC roles.</li>
+<li>Modifying production network security.</li>
+<li>Changing AKS cluster configuration.</li>
+<li>Managing Key Vault access policies or RBAC assignments.</li>
+<li>Modifying Azure Policy assignments.</li>
+<li>Accessing sensitive production secrets.</li>
+</ul>
+<p>Microsoft Entra Privileged Identity Management (PIM) can support just-in-time elevation for eligible roles and resources, subject to licensing and configuration requirements.</p>
+<p>A typical privileged access workflow is:</p>
+<pre class="mermaid"><code>flowchart TB
+    U["Administrator requests elevation"]:::user
+    P["PIM eligibility and policy checks"]:::security
+    A["Approval and required justification"]:::approval
+    T["Time-limited privileged access"]:::access
+    L["Activity logging and review"]:::audit
+    E["Access expires"]:::endState
+
+    U --&gt; P --&gt; A --&gt; T --&gt; L --&gt; E
+
+    classDef user fill:#517BC833,stroke:#517BC8
+    classDef security fill:#4B89CD73,stroke:#4B89CD
+    classDef approval fill:#FFC71A33,stroke:#FFC71A
+    classDef access fill:#81C65333,stroke:#81C653
+    classDef audit fill:#ED7A2C33,stroke:#ED7A2C
+    classDef endState fill:#8C8C8C33,stroke:#8C8C8C</code></pre>
+<p><strong>Figure 4.12 — Just-in-time privileged access workflow</strong></p>
+<p>Not every role needs to be eligible for elevation. High-impact roles should be limited to approved personnel and governed by appropriate approval, authentication, and audit requirements.</p>
+<h3 id="445-production-and-non-production-separation">4.4.5 Production and non-production separation</h3>
+<p>Development and production environments should not share unrestricted administrative access.</p>
+<p>For example:</p>
+<table>
+<thead>
+<tr>
+<th>Security area</th>
+<th>Development</th>
+<th>Production</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Administrative access</td>
+<td>Approved engineering teams</td>
+<td>Restricted platform administrators</td>
+</tr>
+<tr>
+<td>Application deployment</td>
+<td>Development teams and automation</td>
+<td>Approved deployment identities</td>
+</tr>
+<tr>
+<td>Workload identities</td>
+<td>Separate development identities</td>
+<td>Separate production identities</td>
+</tr>
+<tr>
+<td>Secrets</td>
+<td>Development Key Vault</td>
+<td>Production Key Vault</td>
+</tr>
+<tr>
+<td>Network access</td>
+<td>Controlled development connectivity</td>
+<td>Strictly governed production connectivity</td>
+</tr>
+<tr>
+<td>Privileged access</td>
+<td>Limited elevated access</td>
+<td>Stronger approval and monitoring requirements</td>
+</tr>
+</tbody>
+</table>
+<p>A production deployment identity should not automatically have permission to modify development and test infrastructure, and vice versa.</p>
+<p><strong>Design recommendation:</strong> Make environment isolation an identity and authorization requirement, not just a VNet or subscription configuration.</p>
+<hr />
+<h2 id="45-azure-policy-and-infrastructure-governance">4.5 Azure Policy and Infrastructure Governance</h2>
+<p>Enterprise infrastructure requires consistent security and configuration standards.</p>
+<p>Without governance controls, different engineering teams may deploy resources with inconsistent naming conventions, public access settings, encryption requirements, or security configurations.</p>
+<p>Azure Policy provides a mechanism to evaluate and enforce organizational rules across Azure resources.</p>
+<p>For AKS, governance can also extend into Kubernetes resources through the Azure Policy add-on.</p>
+<h3 id="451-understanding-azure-policy">4.5.1 Understanding Azure Policy</h3>
+<p>Azure Policy evaluates resources against defined rules.</p>
+<p>A policy definition specifies:</p>
+<ul>
+<li>The resource types being evaluated.</li>
+<li>The conditions that determine compliance.</li>
+<li>The effect when a policy condition is met.</li>
+</ul>
+<p>Policies can be assigned at supported scopes such as management groups, subscriptions, and resource groups.</p>
+<p>This allows an organization to establish broad standards while applying additional requirements to specific workloads.</p>
+<h3 id="452-azure-policy-effects">4.5.2 Azure Policy effects</h3>
+<p>Some commonly used Azure Policy effects include:</p>
+<table>
+<thead>
+<tr>
+<th>Effect</th>
+<th>Behavior</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Audit</td>
+<td>Identifies non-compliant resources</td>
+<td>Detect public network access</td>
+</tr>
+<tr>
+<td>Deny</td>
+<td>Blocks non-compliant resource creation or updates</td>
+<td>Prevent unsupported resource configurations</td>
+</tr>
+<tr>
+<td>Modify</td>
+<td>Adds or changes resource properties during supported operations</td>
+<td>Apply required tags</td>
+</tr>
+<tr>
+<td>Append</td>
+<td>Adds fields to resource requests</td>
+<td>Add required configuration properties</td>
+</tr>
+<tr>
+<td>DeployIfNotExists</td>
+<td>Deploys supporting resources when conditions are met</td>
+<td>Deploy diagnostic settings</td>
+</tr>
+<tr>
+<td>AuditIfNotExists</td>
+<td>Audits whether related resources or configurations exist</td>
+<td>Identify missing diagnostic settings</td>
+</tr>
+</tbody>
+</table>
+<p>Not every effect applies to every policy scenario. Policy capabilities depend on the resource provider, policy definition, and evaluation mode.</p>
+<h3 id="453-applying-azure-policy-to-enterprise-aks">4.5.3 Applying Azure Policy to enterprise AKS</h3>
+<p>A platform team might establish the following policies:</p>
+<table>
+<thead>
+<tr>
+<th>Governance requirement</th>
+<th>Policy approach</th>
+<th>Objective</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Approved Azure regions</td>
+<td>Deny</td>
+<td>Prevent deployments in unapproved regions</td>
+</tr>
+<tr>
+<td>Required resource tags</td>
+<td>Modify or deny</td>
+<td>Enforce resource ownership and cost tracking</td>
+</tr>
+<tr>
+<td>Approved AKS configurations</td>
+<td>Audit or deny</td>
+<td>Maintain cluster standards</td>
+</tr>
+<tr>
+<td>Restricted public network access</td>
+<td>Audit or deny where supported</td>
+<td>Reduce unnecessary exposure</td>
+</tr>
+<tr>
+<td>Approved SKUs</td>
+<td>Deny</td>
+<td>Control resource selection</td>
+</tr>
+<tr>
+<td>Diagnostic settings</td>
+<td>DeployIfNotExists or AuditIfNotExists</td>
+<td>Establish required logging</td>
+</tr>
+<tr>
+<td>Required encryption settings</td>
+<td>Audit or deny where supported</td>
+<td>Enforce data protection</td>
+</tr>
+</tbody>
+</table>
+<p>Policies should be selected based on actual organizational requirements. A policy should not be assigned in Deny mode simply because it exists.</p>
+<h3 id="454-azure-policy-hierarchy">4.5.4 Azure Policy hierarchy</h3>
+<p>Policy assignments can be organized through the Azure management group and subscription hierarchy introduced in Chapter 2.</p>
+<pre class="mermaid"><code>flowchart TB
+    ROOT["Enterprise Management Group"]:::root
+
+    P["Platform Policy Initiative"]:::policy
+    W["Workload Policy Initiative"]:::policy
+
+    DEV["Development Subscription"]:::dev
+    TEST["Test Subscription"]:::test
+    PROD["Production Subscription"]:::prod
+
+    ROOT --&gt; P
+    ROOT --&gt; W
+    P --&gt; DEV
+    P --&gt; TEST
+    P --&gt; PROD
+    W --&gt; DEV
+    W --&gt; TEST
+    W --&gt; PROD
+
+    classDef root fill:#4B89CD73,stroke:#4B89CD,stroke-width:2px
+    classDef policy fill:#FFC71A33,stroke:#FFC71A
+    classDef dev fill:#517BC833,stroke:#517BC8
+    classDef test fill:#81C65333,stroke:#81C653
+    classDef prod fill:#FF1A1A33,stroke:#FF1A1A,stroke-width:2px</code></pre>
+<p><strong>Figure 4.13 — Enterprise policy assignment hierarchy</strong></p>
+<p>A policy initiative groups multiple policy definitions into a single assignment.</p>
+<p>For example, an AKS security initiative could include requirements for:</p>
+<ul>
+<li>Kubernetes API security.</li>
+<li>Pod security standards.</li>
+<li>Approved container images.</li>
+<li>Resource configuration.</li>
+<li>Network exposure.</li>
+<li>Required cluster settings.</li>
+</ul>
+<p>Microsoft publishes built-in initiatives for AKS, including Kubernetes pod security baseline and restricted standards. The AKS policy add-on is a prerequisite for relevant Kubernetes-level policy enforcement. (<a href="https://learn.microsoft.com/azure/governance/policy/samples/built-in-initiatives">List of built-in policy initiatives - Azure Policy</a>; <a href="https://learn.microsoft.com/en-us/azure/aks/security-controls-policy">Azure Policy Regulatory Compliance controls for Azure Kubernetes Service (AKS) - Azure Kubernetes Service</a>)</p>
+<h3 id="455-azure-policy-versus-kubernetes-admission-controls">4.5.5 Azure Policy versus Kubernetes admission controls</h3>
+<p>Azure Policy and Kubernetes admission controls are related but operate at different levels.</p>
+<p>Azure Policy can evaluate Azure resources and, through its AKS integration, enforce applicable Kubernetes configuration policies.</p>
+<p>Kubernetes admission controls evaluate API requests before Kubernetes objects are persisted.</p>
+<p>For example, an organization may want to prevent application teams from deploying privileged containers.</p>
+<p>A Kubernetes admission policy can evaluate the requested pod configuration and reject deployments that violate the approved security requirements.</p>
+<p>The distinction is:</p>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Primary responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Azure Policy for Azure resources</td>
+<td>Govern Azure infrastructure configuration</td>
+</tr>
+<tr>
+<td>Azure Policy add-on for AKS</td>
+<td>Apply supported Kubernetes governance policies</td>
+</tr>
+<tr>
+<td>Kubernetes admission controls</td>
+<td>Validate or modify Kubernetes API requests</td>
+</tr>
+<tr>
+<td>Kubernetes RBAC</td>
+<td>Determine who can perform Kubernetes API operations</td>
+</tr>
+</tbody>
+</table>
+<p>These controls complement one another. Admission policies do not replace identity authorization, and RBAC does not automatically validate whether a deployment meets security standards.</p>
+<h3 id="456-policy-rollout-strategy">4.5.6 Policy rollout strategy</h3>
+<p>Applying restrictive policies across an enterprise platform requires a controlled rollout.</p>
+<p>A recommended progression is:</p>
+<pre class="mermaid"><code>flowchart LR
+    D["Define Policy"]:::define
+    A["Audit Existing Resources"]:::audit
+    R["Remediate Violations"]:::remediate
+    P["Pilot Enforcement"]:::pilot
+    E["Enable Deny"]:::enforce
+    M["Monitor Compliance"]:::monitor
+
+    D --&gt; A --&gt; R --&gt; P --&gt; E --&gt; M
+
+    classDef define fill:#517BC833,stroke:#517BC8
+    classDef audit fill:#FFC71A33,stroke:#FFC71A
+    classDef remediate fill:#ED7A2C33,stroke:#ED7A2C
+    classDef pilot fill:#8753C633,stroke:#8753C6
+    classDef enforce fill:#76C65333,stroke:#76C653
+    classDef monitor fill:#4B89CD73,stroke:#4B89CD</code></pre>
+<p><strong>Figure 4.14 — Enterprise policy implementation lifecycle</strong></p>
+<p>For example, an organization introducing a policy to restrict public network access might:</p>
+<ol>
+<li>Assign the policy in Audit mode.</li>
+<li>Identify resources that violate the standard.</li>
+<li>Review exceptions and remediation requirements.</li>
+<li>Test the policy against representative workloads.</li>
+<li>Enable Deny where appropriate.</li>
+<li>Monitor compliance and handle approved exceptions.</li>
+</ol>
+<p>This approach reduces the risk of disrupting production applications.</p>
+<p><strong>Design recommendation:</strong> Treat Azure Policy as an infrastructure governance control and a continuous compliance mechanism. Define policy ownership, exceptions, remediation responsibilities, and review frequency.</p>
+<hr />
+<h2 id="46-encryption-secrets-protection-and-security-baselines">4.6 Encryption, Secrets Protection, and Security Baselines</h2>
+<p>Enterprise applications store and process sensitive information, including passwords, API keys, connection strings, certificates, encryption keys, and customer data.</p>
+<p>The platform must protect this information while it is stored, transmitted, and accessed by applications.</p>
+<p>Security architecture should define how secrets are created, distributed, rotated, revoked, and audited.</p>
+<h3 id="461-data-protection-principles">4.6.1 Data protection principles</h3>
+<p>Three important areas of data protection are:</p>
+<table>
+<thead>
+<tr>
+<th>Protection area</th>
+<th>Objective</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Encryption at rest</td>
+<td>Protect stored data</td>
+<td>Azure Storage encryption</td>
+</tr>
+<tr>
+<td>Encryption in transit</td>
+<td>Protect data during communication</td>
+<td>TLS for application and service connections</td>
+</tr>
+<tr>
+<td>Secret management</td>
+<td>Control access to sensitive credentials</td>
+<td>Azure Key Vault</td>
+</tr>
+</tbody>
+</table>
+<p>Encryption is necessary, but it does not replace access control. An identity that is authorized to retrieve a secret can still misuse it.</p>
+<h3 id="462-encryption-at-rest">4.6.2 Encryption at rest</h3>
+<p>Azure services provide encryption-at-rest capabilities, with configuration and key-management options varying by service.</p>
+<p>For an AKS platform, important areas include:</p>
+<ul>
+<li>Managed node OS and data disks.</li>
+<li>Azure Storage.</li>
+<li>Azure databases.</li>
+<li>Kubernetes Secrets stored in etcd.</li>
+<li>Application-managed data.</li>
+<li>Backups and snapshots.</li>
+</ul>
+<p>AKS-managed disks are encrypted at rest by default using platform-managed encryption. Additional controls, including customer-managed keys, can be configured where supported and required by organizational policy.</p>
+<p>Kubernetes Secrets require separate consideration because their storage and encryption behavior differs from ordinary application data.</p>
+<p>AKS supports encryption of Kubernetes Secrets at rest using the Kubernetes Key Management Service (KMS) provider integrated with Azure Key Vault. This can provide enhanced protection for secret objects stored in etcd. (<a href="https://learn.microsoft.com/azure/aks/kms-data-encryption-concepts">Data encryption at rest concepts for Azure Kubernetes Service (AKS) - Azure Kubernetes Service</a>; <a href="https://learn.microsoft.com/en-us/azure/aks/secure-aks">Secure your Azure Kubernetes Service (AKS) deployment - Azure Kubernetes Service</a>)</p>
+<h3 id="463-encryption-in-transit">4.6.3 Encryption in transit</h3>
+<p>Applications and services should use encrypted communication channels.</p>
+<p>Examples include:</p>
+<ul>
+<li>HTTPS for application endpoints.</li>
+<li>TLS for service-to-service communication.</li>
+<li>Secure connections to databases.</li>
+<li>TLS-protected communication with Azure services.</li>
+<li>Secure administrative access to infrastructure.</li>
+</ul>
+<p>An enterprise baseline should define approved TLS versions and certificate requirements.</p>
+<p>TLS 1.2 or later is a common minimum baseline for modern enterprise services, subject to current organizational and service-specific standards.</p>
+<p>Private networking does not eliminate the need for encryption in transit. A private IP connection should still use appropriate transport security.</p>
+<h3 id="464-understanding-azure-key-vault">4.6.4 Understanding Azure Key Vault</h3>
+<p>Azure Key Vault provides centralized storage and management for:</p>
+<ul>
+<li>Secrets.</li>
+<li>Cryptographic keys.</li>
+<li>Certificates.</li>
+</ul>
+<p>Key Vault helps organizations manage sensitive information without embedding credentials directly into source code or deployment configuration.</p>
+<p>A production architecture may use separate vaults for different environments or security boundaries.</p>
+<p>For example:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Development:
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    kv-app-dev
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>Test:
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>    kv-app-test
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>Production:
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>    kv-app-prod
+</span></code></pre></div>
+<p>The design should consider:</p>
+<ul>
+<li>Environment isolation.</li>
+<li>Identity-based access.</li>
+<li>Network restrictions.</li>
+<li>Logging and monitoring.</li>
+<li>Soft delete and purge protection.</li>
+<li>Key and certificate rotation.</li>
+<li>Backup and recovery requirements.</li>
+<li>Ownership and lifecycle management.</li>
+</ul>
+<h3 id="465-application-secrets-and-the-secrets-store-csi-driver">4.6.5 Application secrets and the Secrets Store CSI Driver</h3>
+<p>An AKS application may need a database password or API credential.</p>
+<p>One approach is to create a Kubernetes Secret and mount it into the application.</p>
+<p>However, this introduces another secret storage and synchronization layer.</p>
+<p>The Azure Key Vault provider for the Secrets Store Container Storage Interface (CSI) Driver allows supported workloads to retrieve secrets, keys, and certificates from Key Vault and mount them into pods.</p>
+<pre class="mermaid"><code>flowchart TB
+    KV["Azure Key Vault"]:::vault
+    WI["Microsoft Entra Workload ID"]:::identity
+
+    CSI["Secrets Store CSI Driver"]:::platform
+    POD["Application Pod"]:::app
+    FILE["Mounted Secret Files"]:::secret
+
+    WI --&gt;|"Authenticate"| KV
+    CSI --&gt;|"Retrieve authorized objects"| KV
+    CSI --&gt; POD
+    POD --&gt; FILE
+
+    classDef vault fill:#81C65333,stroke:#81C653,stroke-width:2px
+    classDef identity fill:#4B89CD73,stroke:#4B89CD
+    classDef platform fill:#517BC833,stroke:#517BC8
+    classDef app fill:#FFC71A33,stroke:#FFC71A
+    classDef secret fill:#ED7A2C33,stroke:#ED7A2C</code></pre>
+<p><strong>Figure 4.15 — AKS application retrieving secrets from Azure Key Vault</strong></p>
+<p>The CSI Driver can mount authorized Key Vault objects into a pod's filesystem.</p>
+<p>If an application requires a Kubernetes Secret object rather than a mounted file, supported configurations can synchronize Key Vault values into Kubernetes Secrets. This introduces a copy of the secret into the Kubernetes API storage path and should be evaluated against the organization's security requirements.</p>
+<p>A production design should consider:</p>
+<ul>
+<li>Workload Identity configuration.</li>
+<li>Key Vault authorization.</li>
+<li>Private network connectivity.</li>
+<li>Secret rotation.</li>
+<li>Application reload behavior.</li>
+<li>CSI Driver and provider lifecycle.</li>
+<li>Whether synchronization into Kubernetes Secrets is necessary.</li>
+</ul>
+<p><strong>Important:</strong> Mounting a secret as a file does not automatically guarantee that the application reloads a changed value. Application behavior and rotation configuration must be tested.</p>
+<h3 id="466-kubernetes-secrets">4.6.6 Kubernetes Secrets</h3>
+<p>Kubernetes Secrets are designed to hold sensitive configuration data.</p>
+<p>They can be consumed by pods through environment variables or mounted volumes.</p>
+<p>However, Base64 encoding is not encryption.</p>
+<p>For example:</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Secret</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nt">metadata</span><span class="p">:</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">database-secret</span>
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">production</span>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Opaque</span>
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="nt">data</span><span class="p">:</span>
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="w">  </span><span class="nt">username</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;BASE64_ENCODED_VALUE&gt;</span>
+</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="w">  </span><span class="nt">password</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;BASE64_ENCODED_VALUE&gt;</span>
+</span></code></pre></div>
+<p>The values are encoded, not encrypted by Base64.</p>
+<p>Kubernetes Secrets are stored in the Kubernetes API data store, etcd. Their protection depends on the cluster's encryption configuration, access controls, and operational practices.</p>
+<p>AKS supports encryption of Kubernetes Secrets at rest using KMS integration. Organizations should also restrict which users and service accounts can retrieve Secret objects. (<a href="https://learn.microsoft.com/en-us/azure/aks/concepts-security">Concepts - Security in Azure Kubernetes Services (AKS) - Azure Kubernetes Service</a>; <a href="https://learn.microsoft.com/azure/aks/kms-data-encryption-concepts">Data encryption at rest concepts for Azure Kubernetes Service (AKS) - Azure Kubernetes Service</a>)</p>
+<p>Recommended practices include:</p>
+<ul>
+<li>Never commit actual secret values to source control.</li>
+<li>Avoid exposing credentials in deployment logs.</li>
+<li>Restrict Secret access using Kubernetes RBAC.</li>
+<li>Prefer workload identity and Key Vault integration where appropriate.</li>
+<li>Enable appropriate encryption at rest.</li>
+<li>Rotate credentials regularly.</li>
+<li>Review secret access and audit activity.</li>
+</ul>
+<h3 id="467-certificate-management">4.6.7 Certificate management</h3>
+<p>Certificates are required for secure application endpoints, internal service communication, and authentication scenarios.</p>
+<p>Certificate management should cover the complete lifecycle:</p>
+<ol>
+<li>Certificate creation or issuance.</li>
+<li>Secure storage.</li>
+<li>Distribution to authorized consumers.</li>
+<li>Renewal and rotation.</li>
+<li>Revocation when compromised.</li>
+<li>Expiration monitoring.</li>
+<li>Removal and replacement.</li>
+</ol>
+<p>Azure Key Vault can provide centralized certificate lifecycle management.</p>
+<p>For an enterprise platform, certificate ownership should be explicit. A certificate should have an identified owner, renewal process, expiry policy, and documented application dependencies.</p>
+<p>This prevents incidents caused by certificates expiring without notice.</p>
+<h3 id="468-security-baseline-for-aks">4.6.8 Security baseline for AKS</h3>
+<p>A security baseline defines the minimum security controls required for every cluster.</p>
+<p>An enterprise baseline should cover several layers.</p>
+<table>
+<thead>
+<tr>
+<th>Security area</th>
+<th>Minimum design expectation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Identity</td>
+<td>Microsoft Entra integration for administrative access</td>
+</tr>
+<tr>
+<td>Authorization</td>
+<td>Least-privilege Azure RBAC and Kubernetes RBAC</td>
+</tr>
+<tr>
+<td>Infrastructure identity</td>
+<td>Managed identities for supported AKS components</td>
+</tr>
+<tr>
+<td>Workload identity</td>
+<td>Federated identities for applications accessing Azure services</td>
+</tr>
+<tr>
+<td>Network security</td>
+<td>Controlled network paths and workload isolation</td>
+</tr>
+<tr>
+<td>API access</td>
+<td>Approved API server access configuration</td>
+</tr>
+<tr>
+<td>Secrets</td>
+<td>Centralized secrets management and restricted access</td>
+</tr>
+<tr>
+<td>Encryption</td>
+<td>Encryption at rest and in transit</td>
+</tr>
+<tr>
+<td>Workload security</td>
+<td>Pod security controls and approved container configurations</td>
+</tr>
+<tr>
+<td>Governance</td>
+<td>Azure Policy and security compliance evaluation</td>
+</tr>
+<tr>
+<td>Monitoring</td>
+<td>Audit and security event collection</td>
+</tr>
+<tr>
+<td>Lifecycle</td>
+<td>Supported Kubernetes versions and security updates</td>
+</tr>
+</tbody>
+</table>
+<p>Microsoft's current AKS security guidance covers cluster security, workload protection, identity, secrets, networking, and related controls. Use the current guidance rather than treating older security baseline documents as the authoritative standard. (<a href="https://learn.microsoft.com/en-us/azure/aks/secure-aks">Secure your Azure Kubernetes Service (AKS) deployment - Azure Kubernetes Service</a>; <a href="https://learn.microsoft.com/en-us/azure/aks/concepts-security">Concepts - Security in Azure Kubernetes Services (AKS) - Azure Kubernetes Service</a>)</p>
+<hr />
+<h2 id="47-enterprise-security-and-compliance-requirements">4.7 Enterprise Security and Compliance Requirements</h2>
+<p>Security architecture must translate technical controls into repeatable enterprise requirements.</p>
+<p>Different organizations have different regulatory, contractual, and internal security obligations. A financial services organization, for example, may have stricter access review, audit, encryption, and data retention requirements than a development environment used for experimentation.</p>
+<p>The infrastructure architecture should support those requirements without introducing unnecessary complexity.</p>
+<h3 id="471-establishing-security-ownership">4.7.1 Establishing security ownership</h3>
+<p>Security responsibilities should be distributed across platform, application, identity, and security teams.</p>
+<table>
+<thead>
+<tr>
+<th>Team</th>
+<th>Primary responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cloud platform engineering</td>
+<td>Secure Azure infrastructure and AKS configuration</td>
+</tr>
+<tr>
+<td>Identity and access management</td>
+<td>Microsoft Entra ID, groups, PIM, and access reviews</td>
+</tr>
+<tr>
+<td>Network engineering</td>
+<td>Firewall, network segmentation, and private connectivity</td>
+</tr>
+<tr>
+<td>Application engineering</td>
+<td>Application security and workload identity usage</td>
+</tr>
+<tr>
+<td>Security engineering</td>
+<td>Security standards, threat detection, and compliance</td>
+</tr>
+<tr>
+<td>Cloud operations</td>
+<td>Operational monitoring, remediation, and audit evidence</td>
+</tr>
+</tbody>
+</table>
+<p>The exact ownership model depends on the organization's operating model. However, responsibilities must be clearly documented to prevent security controls from being overlooked.</p>
+<h3 id="472-enterprise-security-control-matrix">4.7.2 Enterprise security control matrix</h3>
+<p>The following matrix translates the chapter's architecture into implementable controls.</p>
+<table>
+<thead>
+<tr>
+<th>Control ID</th>
+<th>Security requirement</th>
+<th>Implementation approach</th>
+<th>Validation evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SEC-01</td>
+<td>Centralized user authentication</td>
+<td>Microsoft Entra ID</td>
+<td>Authentication configuration</td>
+</tr>
+<tr>
+<td>SEC-02</td>
+<td>Least-privilege Azure access</td>
+<td>Azure RBAC and groups</td>
+<td>Role assignment review</td>
+</tr>
+<tr>
+<td>SEC-03</td>
+<td>Controlled cluster access</td>
+<td>Entra integration and Kubernetes authorization</td>
+<td>Access test results</td>
+</tr>
+<tr>
+<td>SEC-04</td>
+<td>No application-managed Azure credentials where federation is supported</td>
+<td>Workload Identity</td>
+<td>Federated credential configuration</td>
+</tr>
+<tr>
+<td>SEC-05</td>
+<td>Isolated workload permissions</td>
+<td>Dedicated workload identities</td>
+<td>Identity and role assignment review</td>
+</tr>
+<tr>
+<td>SEC-06</td>
+<td>Privileged access control</td>
+<td>PIM and restricted administrative roles</td>
+<td>Privileged access audit</td>
+</tr>
+<tr>
+<td>SEC-07</td>
+<td>Network segmentation</td>
+<td>VNets, NSGs, firewall, network policies</td>
+<td>Network validation results</td>
+</tr>
+<tr>
+<td>SEC-08</td>
+<td>Private access to sensitive services</td>
+<td>Private Endpoints and DNS</td>
+<td>Private connectivity tests</td>
+</tr>
+<tr>
+<td>SEC-09</td>
+<td>Secrets protection</td>
+<td>Key Vault and approved secret delivery</td>
+<td>Secret access review</td>
+</tr>
+<tr>
+<td>SEC-10</td>
+<td>Encryption</td>
+<td>Service encryption and TLS</td>
+<td>Configuration and compliance evidence</td>
+</tr>
+<tr>
+<td>SEC-11</td>
+<td>Governance</td>
+<td>Azure Policy and AKS policy integration</td>
+<td>Policy compliance reports</td>
+</tr>
+<tr>
+<td>SEC-12</td>
+<td>Security auditing</td>
+<td>Azure Activity Logs, Entra logs, AKS audit logs</td>
+<td>Centralized audit records</td>
+</tr>
+</tbody>
+</table>
+<h3 id="473-security-exceptions">4.7.3 Security exceptions</h3>
+<p>No enterprise policy can anticipate every application requirement.</p>
+<p>Some applications may need an exception to a standard, such as:</p>
+<ul>
+<li>Access to a specific external endpoint.</li>
+<li>A temporary elevated permission.</li>
+<li>A legacy integration.</li>
+<li>An additional certificate configuration.</li>
+<li>A narrowly scoped exception to a workload policy.</li>
+</ul>
+<p>Exceptions should not be handled through undocumented manual changes.</p>
+<p>An enterprise exception process should include:</p>
+<ol>
+<li>Business and technical justification.</li>
+<li>Risk assessment.</li>
+<li>Approval from the appropriate owner.</li>
+<li>Defined scope.</li>
+<li>Expiration or review date.</li>
+<li>Documented remediation plan where appropriate.</li>
+<li>Evidence that the exception is implemented as approved.</li>
+</ol>
+<h3 id="474-security-validation-as-part-of-infrastructure-delivery">4.7.4 Security validation as part of infrastructure delivery</h3>
+<p>Security requirements should be included in the infrastructure provisioning workflow.</p>
+<p>A Terraform pipeline can validate:</p>
+<ul>
+<li>Approved Azure regions and resource configurations.</li>
+<li>Required identity assignments.</li>
+<li>Private networking requirements.</li>
+<li>Encryption settings.</li>
+<li>Required diagnostic configurations.</li>
+<li>Policy compliance.</li>
+<li>Configuration drift and unauthorized changes.</li>
+</ul>
+<p>The deployment workflow should not rely exclusively on a final manual security review.</p>
+<pre class="mermaid"><code>flowchart TB
+    R["Infrastructure Change Request"]:::request
+    T["Terraform Configuration"]:::terraform
+    V["Configuration Validation"]:::validation
+    P["Security and Policy Checks"]:::security
+    A["Human Approval"]:::approval
+    D["Infrastructure Deployment"]:::deploy
+    C["Post-Deployment Compliance Tests"]:::compliance
+    E["Audit Evidence and Results"]:::audit
+
+    R --&gt; T --&gt; V --&gt; P --&gt; A --&gt; D --&gt; C --&gt; E
+
+    classDef request fill:#517BC833,stroke:#517BC8
+    classDef terraform fill:#8753C633,stroke:#8753C6
+    classDef validation fill:#FFC71A33,stroke:#FFC71A
+    classDef security fill:#ED7A2C33,stroke:#ED7A2C
+    classDef approval fill:#4B89CD73,stroke:#4B89CD
+    classDef deploy fill:#76C65333,stroke:#76C653
+    classDef compliance fill:#517BC833,stroke:#517BC8
+    classDef audit fill:#81C65333,stroke:#81C653</code></pre>
+<p><strong>Figure 4.16 — Security validation in the infrastructure delivery lifecycle</strong></p>
+<p>The human approval step is especially important for production infrastructure changes and security-sensitive modifications.</p>
+<p>Automated checks improve consistency, but they do not eliminate the need for appropriate change governance.</p>
+<h3 id="475-building-a-reusable-enterprise-security-baseline">4.7.5 Building a reusable enterprise security baseline</h3>
+<p>The final output of this chapter should be a reusable security baseline that can be applied to every new AKS environment.</p>
+<p>The baseline should include:</p>
+<ul>
+<li>Identity and authentication standards.</li>
+<li>Azure RBAC role definitions and group assignments.</li>
+<li>Kubernetes access model.</li>
+<li>Managed identity and Workload Identity standards.</li>
+<li>Network security requirements.</li>
+<li>Azure Policy assignments.</li>
+<li>Secrets and certificate management.</li>
+<li>Encryption requirements.</li>
+<li>Security logging and audit requirements.</li>
+<li>Approved exception process.</li>
+</ul>
+<p>This baseline becomes an input to the Terraform module architecture and AKS provisioning work developed in later chapters.</p>
+<hr />
+<hr />
+<h2 id="chapter-summary">Chapter summary</h2>
+<p>This chapter established the identity, security, and governance foundation for an enterprise AKS platform.</p>
+<p>The most important concepts are:</p>
+<ol>
+<li><strong>Centralized identity:</strong> Microsoft Entra ID provides the identity foundation for enterprise users, groups, applications, and automation.</li>
+<li><strong>Azure RBAC:</strong> Azure resource permissions should be assigned through groups and scoped to the narrowest practical level.</li>
+<li><strong>Managed identities:</strong> Azure infrastructure components should use managed identities rather than manually maintained credentials where supported.</li>
+<li><strong>Workload Identity:</strong> Kubernetes applications can authenticate to Azure services using federated identity without storing client secrets.</li>
+<li><strong>Kubernetes RBAC:</strong> Cluster and namespace permissions should be separated according to team responsibilities.</li>
+<li><strong>Zero Trust:</strong> Network location alone should not determine whether an identity or workload is trusted.</li>
+<li><strong>Azure Policy:</strong> Governance policies should enforce infrastructure and Kubernetes security standards.</li>
+<li><strong>Secrets protection:</strong> Azure Key Vault, encryption, certificate lifecycle management, and controlled secret delivery protect sensitive information.</li>
+<li><strong>Compliance:</strong> Security controls should be documented, validated, audited, and incorporated into infrastructure delivery.</li>
+</ol>
+<h3 id="enterprise-security-architecture-principles">Enterprise security architecture principles</h3>
+<table>
+<thead>
+<tr>
+<th>Principle</th>
+<th>Recommended approach</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Centralized identity</td>
+<td>Use Microsoft Entra ID</td>
+</tr>
+<tr>
+<td>Least privilege</td>
+<td>Assign narrowly scoped Azure and Kubernetes permissions</td>
+</tr>
+<tr>
+<td>Credential security</td>
+<td>Prefer managed identities and Workload Identity</td>
+</tr>
+<tr>
+<td>Identity isolation</td>
+<td>Separate identities for independent workloads</td>
+</tr>
+<tr>
+<td>Privileged access</td>
+<td>Use controlled elevation and approval</td>
+</tr>
+<tr>
+<td>Network security</td>
+<td>Combine network segmentation with workload-level controls</td>
+</tr>
+<tr>
+<td>Governance</td>
+<td>Apply Azure Policy and Kubernetes admission controls</td>
+</tr>
+<tr>
+<td>Secrets protection</td>
+<td>Centralize secrets in Key Vault where appropriate</td>
+</tr>
+<tr>
+<td>Encryption</td>
+<td>Protect sensitive data at rest and in transit</td>
+</tr>
+<tr>
+<td>Continuous compliance</td>
+<td>Automate security validation and maintain audit evidence</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="review-questions">Review questions</h2>
+<ol>
+<li>What is the difference between authentication and authorization?</li>
+<li>What are the three elements of an Azure RBAC role assignment?</li>
+<li>How does Azure RBAC scope inheritance work?</li>
+<li>Why are Entra ID security groups preferred over individual Azure role assignments?</li>
+<li>What is the difference between system-assigned and user-assigned managed identities?</li>
+<li>What are the differences between an AKS control-plane identity, kubelet identity, and workload identity?</li>
+<li>How does Microsoft Entra Workload ID authenticate a Kubernetes application?</li>
+<li>What is the purpose of an OIDC issuer and federated identity credential?</li>
+<li>What is the difference between Azure RBAC and Kubernetes RBAC?</li>
+<li>How do Kubernetes Roles and ClusterRoles differ?</li>
+<li>Why should application teams receive namespace-level access instead of cluster-admin access?</li>
+<li>What does Zero Trust mean in an AKS environment?</li>
+<li>How does Privileged Identity Management support least privilege?</li>
+<li>What is the difference between Azure Policy and Kubernetes admission controls?</li>
+<li>Why should restrictive policies initially be evaluated in Audit mode?</li>
+<li>Why is Base64 encoding not sufficient to protect Kubernetes Secrets?</li>
+<li>How does the Azure Key Vault provider for the Secrets Store CSI Driver work?</li>
+<li>What is the purpose of encryption at rest and encryption in transit?</li>
+<li>What information should be included in an enterprise security exception?</li>
+<li>How can security requirements be incorporated into Terraform infrastructure pipelines?</li>
+</ol>
+<hr />
+<h2 id="practical-exercise-implement-the-enterprise-aks-security-model">Practical exercise — Implement the enterprise AKS security model</h2>
+<p>The objective is to define a security architecture for the development, test, and production environments created in the previous chapters.</p>
+<h3 id="exercise-1-define-enterprise-identity-groups">Exercise 1 — Define enterprise identity groups</h3>
+<p>Create Microsoft Entra ID groups for:</p>
+<ul>
+<li>Platform administrators.</li>
+<li>Network engineers.</li>
+<li>AKS platform engineers.</li>
+<li>Application developers.</li>
+<li>Application support.</li>
+<li>Security auditors.</li>
+<li>Infrastructure automation.</li>
+</ul>
+<p>Document their permissions and intended scopes.</p>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Environment</th>
+<th>Azure permissions</th>
+<th>Kubernetes permissions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform administrators</td>
+<td>All</td>
+<td>Approved platform administration</td>
+<td>Cluster administration</td>
+</tr>
+<tr>
+<td>Network engineers</td>
+<td>All</td>
+<td>Network resource management</td>
+<td>None by default</td>
+</tr>
+<tr>
+<td>AKS engineers</td>
+<td>All</td>
+<td>Approved AKS management</td>
+<td>Approved cluster administration</td>
+</tr>
+<tr>
+<td>Application developers</td>
+<td>Development</td>
+<td>Limited resource access</td>
+<td>Application namespace</td>
+</tr>
+<tr>
+<td>Application support</td>
+<td>Test and production</td>
+<td>Read-only infrastructure access</td>
+<td>Workload troubleshooting</td>
+</tr>
+<tr>
+<td>Security auditors</td>
+<td>All</td>
+<td>Reader and audit access</td>
+<td>Approved read-only access</td>
+</tr>
+<tr>
+<td>Automation identity</td>
+<td>Per environment</td>
+<td>Specific deployment permissions</td>
+<td>Approved deployment permissions</td>
+</tr>
+</tbody>
+</table>
+<p>The table is a starting point. Define actual Azure roles and Kubernetes permissions based on the required operations.</p>
+<h3 id="exercise-2-implement-managed-identities">Exercise 2 — Implement managed identities</h3>
+<p>Define identities for:</p>
+<ul>
+<li>AKS control-plane operations.</li>
+<li>AKS kubelet operations.</li>
+<li>Application workload authentication.</li>
+<li>Infrastructure automation.</li>
+</ul>
+<p>For each identity, document:</p>
+<ul>
+<li>Identity type.</li>
+<li>Owning component.</li>
+<li>Required permissions.</li>
+<li>Resource scope.</li>
+<li>Credential management approach.</li>
+<li>Rotation or lifecycle requirements.</li>
+</ul>
+<p>Verify that identities do not receive unnecessary permissions.</p>
+<h3 id="exercise-3-design-workload-identity">Exercise 3 — Design Workload Identity</h3>
+<p>Create an identity design for three sample applications:</p>
+<ul>
+<li><code>orders-api</code></li>
+<li><code>billing-api</code></li>
+<li><code>payments-api</code></li>
+</ul>
+<p>Each application should have:</p>
+<ul>
+<li>A dedicated Kubernetes service account.</li>
+<li>A dedicated workload identity where practical.</li>
+<li>A federated identity credential.</li>
+<li>Appropriate Azure RBAC permissions.</li>
+<li>Access only to its required Key Vault secrets or Azure services.</li>
+</ul>
+<p>Document the authentication flow and the resources involved.</p>
+<h3 id="exercise-4-define-kubernetes-access-controls">Exercise 4 — Define Kubernetes access controls</h3>
+<p>Create namespaces:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>production
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>orders
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>billing
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>payments
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>platform-system
+</span></code></pre></div>
+<p>Define the required Roles and RoleBindings.</p>
+<p>Verify that:</p>
+<ul>
+<li>Developers can manage their assigned application resources.</li>
+<li>Support engineers can inspect application health and logs.</li>
+<li>Application teams cannot modify cluster-wide resources.</li>
+<li>Only approved administrators can perform privileged operations.</li>
+</ul>
+<h3 id="exercise-5-define-azure-policy-requirements">Exercise 5 — Define Azure Policy requirements</h3>
+<p>Create a security policy initiative for AKS.</p>
+<p>Include requirements such as:</p>
+<ul>
+<li>Approved Azure regions.</li>
+<li>Required resource tags.</li>
+<li>Approved cluster configurations.</li>
+<li>Required diagnostic settings.</li>
+<li>Pod security standards.</li>
+<li>Restricted public exposure.</li>
+<li>Approved container deployment standards.</li>
+</ul>
+<p>Start with Audit where appropriate, identify violations, and establish a controlled path to enforcement.</p>
+<h3 id="exercise-6-implement-secrets-protection">Exercise 6 — Implement secrets protection</h3>
+<p>Design an application secret-management architecture using Azure Key Vault.</p>
+<p>Include:</p>
+<ul>
+<li>Workload Identity.</li>
+<li>Key Vault authorization.</li>
+<li>Private Endpoint connectivity.</li>
+<li>Private DNS.</li>
+<li>Secrets Store CSI Driver.</li>
+<li>Secret rotation.</li>
+<li>Certificate lifecycle management.</li>
+</ul>
+<p>Document whether each application consumes secrets as mounted files or Kubernetes Secret objects and explain why.</p>
+<h3 id="exercise-7-create-the-security-validation-checklist">Exercise 7 — Create the security validation checklist</h3>
+<p>Create a repeatable security validation process.</p>
+<table>
+<thead>
+<tr>
+<th>Validation area</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Entra ID integration</td>
+<td>Approved authentication configuration</td>
+</tr>
+<tr>
+<td>Azure RBAC</td>
+<td>No unnecessary broad permissions</td>
+</tr>
+<tr>
+<td>Kubernetes RBAC</td>
+<td>Correct namespace and cluster permissions</td>
+</tr>
+<tr>
+<td>Managed identities</td>
+<td>Required permissions only</td>
+</tr>
+<tr>
+<td>Workload Identity</td>
+<td>Successful federated authentication</td>
+</tr>
+<tr>
+<td>Key Vault</td>
+<td>Unauthorized identities cannot retrieve protected secrets</td>
+</tr>
+<tr>
+<td>Network security</td>
+<td>Only approved connectivity paths are available</td>
+</tr>
+<tr>
+<td>Azure Policy</td>
+<td>Required policies are assigned and compliant</td>
+</tr>
+<tr>
+<td>Encryption</td>
+<td>Required encryption controls are enabled</td>
+</tr>
+<tr>
+<td>Audit</td>
+<td>Required identity and administrative events are recorded</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="project-checkpoint-enterprise-aks-security-baseline">Project checkpoint — Enterprise AKS security baseline</h2>
+<p><strong>Chapter 4 deliverable</strong></p>
+<p>At the end of this chapter, the project should contain a documented security architecture that can be translated into reusable Terraform modules and AKS platform configurations.</p>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g3">
+  <p><strong>Security architecture deliverables</strong></p>
+  <div class="ak-fig__row ak-fig--vcenter ak-fig--g2">
+    <span><strong>Enterprise identity and access model</strong></span>
+  </div>
+  <p class="ak-fig__text ak-fig__t--sm ak-fig__t--muted">Entra ID groups, Azure RBAC roles, scopes, and access ownership.</p>
+  <hr class="ak-fig__hr">
+  <div class="ak-fig__row ak-fig--vcenter ak-fig--g2">
+    <span><strong>Managed identity and Workload Identity design</strong></span>
+  </div>
+  <p class="ak-fig__text ak-fig__t--sm ak-fig__t--muted">Control-plane, kubelet, automation, and application identities.</p>
+  <hr class="ak-fig__hr">
+  <div class="ak-fig__row ak-fig--vcenter ak-fig--g2">
+    <span><strong>Kubernetes access control model</strong></span>
+  </div>
+  <p class="ak-fig__text ak-fig__t--sm ak-fig__t--muted">Namespaces, Roles, RoleBindings, cluster permissions, and privileged access.</p>
+  <hr class="ak-fig__hr">
+  <div class="ak-fig__row ak-fig--vcenter ak-fig--g2">
+    <span><strong>Azure Policy and governance baseline</strong></span>
+  </div>
+  <p class="ak-fig__text ak-fig__t--sm ak-fig__t--muted">Policy initiatives, enforcement strategy, and exception management.</p>
+  <hr class="ak-fig__hr">
+  <div class="ak-fig__row ak-fig--vcenter ak-fig--g2">
+    <span><strong>Secrets and encryption architecture</strong></span>
+  </div>
+  <p class="ak-fig__text ak-fig__t--sm ak-fig__t--muted">Key Vault, CSI Driver, certificate lifecycle, and encryption requirements.</p>
+  <hr class="ak-fig__hr">
+  <div class="ak-fig__row ak-fig--vcenter ak-fig--g2">
+    <span><strong>Enterprise security validation checklist</strong></span>
+  </div>
+  <p class="ak-fig__text ak-fig__t--sm ak-fig__t--muted">Repeatable security checks and evidence for infrastructure deployments.</p>
+</div>
+
+<hr />
+<h2 id="references-and-further-reading">References and further reading</h2>
+<p>The following Microsoft Learn resources provide implementation guidance. Prefer the current AKS security documentation over older baseline documents when evaluating features and configuration requirements.</p>
+<ol>
+<li>
+<p><a href="https://learn.microsoft.com/en-us/azure/aks/secure-aks">Secure your Azure Kubernetes Service deployment</a> — Current AKS security recommendations and implementation guidance. (<a href="https://learn.microsoft.com/en-us/azure/aks/secure-aks">Secure your Azure Kubernetes Service (AKS) deployment - Azure Kubernetes Service</a>)</p>
+</li>
+<li>
+<p><a href="https://learn.microsoft.com/en-us/azure/aks/concepts-security">Security concepts for applications and clusters in AKS</a> — Identity, Kubernetes security, secrets, and platform protection. (<a href="https://learn.microsoft.com/en-us/azure/aks/concepts-security">Concepts - Security in Azure Kubernetes Services (AKS) - Azure Kubernetes Service</a>)</p>
+</li>
+<li>
+<p><a href="https://learn.microsoft.com/en-us/azure/aks/managed-identity-overview">AKS managed identity overview</a> — Control-plane and kubelet managed identity concepts. (<a href="https://learn.microsoft.com/en-us/azure/aks/managed-identity-overview">Managed Identities in Azure Kubernetes Service (AKS) Overview - Azure Kubernetes Service</a>)</p>
+</li>
+<li>
+<p><a href="https://learn.microsoft.com/en-us/azure/aks/workload-identity-overview">Microsoft Entra Workload ID for AKS</a> — OIDC federation and workload authentication. (<a href="https://learn.microsoft.com/en-us/azure/aks/workload-identity-overview?tabs=go">Use a Microsoft Entra Workload ID on Azure Kubernetes Service (AKS) - Azure Kubernetes Service</a>)</p>
+</li>
+<li>
+<p><a href="https://learn.microsoft.com/en-us/azure/aks/azure-ad-rbac">Use Microsoft Entra ID and Kubernetes RBAC for clusters</a> — Authentication and Kubernetes authorization using Entra ID. (<a href="https://learn.microsoft.com/azure/aks/azure-ad-rbac">Use Microsoft Entra ID and Kubernetes RBAC for clusters - Azure Kubernetes Service</a>)</p>
+</li>
+<li>
+<p><a href="https://learn.microsoft.com/en-us/azure/role-based-access-control/overview">Azure RBAC documentation</a> — Azure role definitions, assignments, and scope inheritance.</p>
+</li>
+<li>
+<p><a href="https://learn.microsoft.com/en-us/azure/governance/policy/samples/built-in-initiatives">Azure Policy built-in initiatives</a> — Available governance and security policy initiatives. (<a href="https://learn.microsoft.com/azure/governance/policy/samples/built-in-initiatives">List of built-in policy initiatives - Azure Policy</a>)</p>
+</li>
+<li>
+<p><a href="https://learn.microsoft.com/en-us/azure/aks/security-controls-policy">AKS regulatory compliance controls</a> — AKS policy and compliance mappings. (<a href="https://learn.microsoft.com/en-us/azure/aks/security-controls-policy">Azure Policy Regulatory Compliance controls for Azure Kubernetes Service (AKS) - Azure Kubernetes Service</a>)</p>
+</li>
+<li>
+<p><a href="https://learn.microsoft.com/en-us/azure/aks/kms-data-encryption-concepts">AKS data encryption at rest</a> — Encryption of Kubernetes Secrets using KMS. (<a href="https://learn.microsoft.com/azure/aks/kms-data-encryption-concepts">Data encryption at rest concepts for Azure Kubernetes Service (AKS) - Azure Kubernetes Service</a>)</p>
+</li>
+<li>
+<p><a href="https://learn.microsoft.com/en-us/azure/aks/csi-secrets-store-driver">Azure Key Vault provider for Secrets Store CSI Driver</a> — Integrating Key Vault with AKS workloads.</p>
+</li>
+<li>
+<p><a href="https://learn.microsoft.com/en-us/security/benchmark/azure/baselines/azure-kubernetes-service-aks-security-baseline">Azure security baseline for AKS</a> — Security control mapping and baseline considerations. Use alongside the current AKS security guidance. (<a href="https://learn.microsoft.com/en-us/security/benchmark/azure/baselines/azure-kubernetes-service-aks-security-baseline">Azure security baseline for Azure Kubernetes Service (AKS)</a>)</p>
+</li>
+</ol>
+
+
+
+
+
+
+
+
+
+  
+
+
+
+
+                
+  
+
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../3-azure-networking/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Azure Networking Architecture for AKS">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Azure Networking Architecture for AKS
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../5-terraform-fundamentals/" class="md-footer__link md-footer__link--next" aria-label="Next: Terraform Fundamentals for Azure Infrastructure">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Terraform Fundamentals for Azure Infrastructure
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      &copy; Copyright 2018–2026 <a href="https://anjikeesari.com/"  target="_blank" rel="noopener">Anji Keesari</a> - All Rights Reserved
+
+    </div>
+  
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/akeesari" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M202.1 328.7c0 20.9-10.9 55.1-36.7 55.1s-36.7-34.2-36.7-55.1 10.9-55.1 36.7-55.1 36.7 34.2 36.7 55.1M496 278.2c0 31.9-3.2 65.7-17.5 95-37.9 76.6-142.1 74.8-216.7 74.8-75.8 0-186.2 2.7-225.6-74.8-14.6-29-20.2-63.1-20.2-95 0-41.9 13.9-81.5 41.5-113.6-5.2-15.8-7.7-32.4-7.7-48.8 0-21.5 4.9-32.3 14.6-51.8 45.3 0 74.3 9 108.8 36 29-6.9 58.8-10 88.7-10 27 0 54.2 2.9 80.4 9.2 34-26.7 63-35.2 107.8-35.2 9.8 19.5 14.6 30.3 14.6 51.8 0 16.4-2.6 32.7-7.7 48.2 27.5 32.4 39 72.3 39 114.2m-64.3 50.5c0-43.9-26.7-82.6-73.5-82.6-18.9 0-37 3.4-56 6-14.9 2.3-29.8 3.2-45.1 3.2-15.2 0-30.1-.9-45.1-3.2-18.7-2.6-37-6-56-6-46.8 0-73.5 38.7-73.5 82.6 0 87.8 80.4 101.3 150.4 101.3h48.2c70.3 0 150.6-13.4 150.6-101.3m-82.6-55.1c-25.8 0-36.7 34.2-36.7 55.1s10.9 55.1 36.7 55.1 36.7-34.2 36.7-55.1-10.9-55.1-36.7-55.1"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/in/anjikeesari" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://medium.com/@anjkeesari" target="_blank" rel="noopener" title="medium.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M369.4 32c43.4 0 78.6 35.2 78.6 78.6v83.8c-1.9-.1-3.8-.2-5.7-.2h-.4c-10 0-22.3 2.4-31.1 6.8-10 4.6-18.7 11.5-26 20.6-11.8 14.6-18.9 34.3-20.6 56.4-.1.7-.1 1.3-.2 2s-.1 1.2-.1 1.9c-.1 1.2-.1 2.4-.1 3.6 0 1.9-.1 3.8 0 5.8 1.2 50.1 28.2 90.2 76.3 90.2 2.7 0 5.3-.1 7.9-.4v20.4c0 43.4-35.2 78.6-78.6 78.6L78.6 480C35.2 480 0 444.8 0 401.4V110.6C0 67.2 35.2 32 78.6 32zM82.3 138.9l.3.1c13.2 3 19.8 7.4 19.8 23.4v187.2c0 16-6.7 20.4-19.9 23.4l-.3.1v2.8H135v-2.8l-.3-.1c-13.2-3-19.9-7.4-19.9-23.4V173.3l86.1 202.5h4.9l88.6-208.2v186.6c-1.1 12.6-7.8 16.5-19.7 19.2l-.3.1v2.7h91.9v-2.7l-.3-.1c-11.9-2.7-18.7-6.6-19.9-19.2l-.1-191.8h.1c0-16 6.7-20.4 19.9-23.4l.3-.1v-2.7h-72.2l-67 157.4-67-157.4H82.3zM448 340.3c-25.1-7.4-43-35.1-41.2-67.8h41.1v67.8zm-6.4-135.6c2.3 0 4.4.3 6.4.9V263h-40.2c1.5-33.6 13.6-57.9 33.8-58.3"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.youtube.com/@anji.keesari" target="_blank" rel="noopener" title="www.youtube.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M549.7 124.1c-6.2-23.7-24.8-42.3-48.3-48.6C458.9 64 288.1 64 288.1 64S117.3 64 74.7 75.5c-23.5 6.3-42 24.9-48.3 48.6C15 167 15 256.4 15 256.4s0 89.4 11.4 132.3c6.3 23.6 24.8 41.5 48.3 47.8C117.3 448 288.1 448 288.1 448s170.8 0 213.4-11.5c23.5-6.3 42-24.2 48.3-47.8 11.4-42.9 11.4-132.3 11.4-132.3s0-89.4-11.4-132.3zM232.2 337.6V175.2l142.7 81.2z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://twitter.com" target="_blank" rel="noopener" title="twitter.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M459.4 151.7c.3 4.5.3 9.1.3 13.6 0 138.7-105.6 298.6-298.6 298.6-59.5 0-114.7-17.2-161.1-47.1 8.4 1 16.6 1.3 25.3 1.3 49.1 0 94.2-16.6 130.3-44.8-46.1-1-84.8-31.2-98.1-72.8 6.5 1 13 1.6 19.8 1.6 9.4 0 18.8-1.3 27.6-3.6-48.1-9.7-84.1-52-84.1-103v-1.3c14 7.8 30.2 12.7 47.4 13.3-28.3-18.8-46.8-51-46.8-87.4 0-19.5 5.2-37.4 14.3-53C87.4 130.8 165 172.4 252.1 176.9c-1.6-7.8-2.6-15.9-2.6-24C249.5 95.1 296.3 48 354.4 48c30.2 0 57.5 12.7 76.7 33.1 23.7-4.5 46.5-13.3 66.6-25.3-7.8 24.4-24.4 44.8-46.1 57.8 21.1-2.3 41.6-8.1 60.4-16.2-14.3 20.8-32.2 39.3-52.6 54.3"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["content.code.copy", "content.code.annotate", "navigation.indexes", "navigation.footer", "content.tooltips", "navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "navigation.instant", "navigation.tracking", "header.autohide", "search.highlight", "search.share", "search.suggest", "toc.follow"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.c21346df.min.js"></script>
+      
+        <script src="../../../javascripts/extra.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

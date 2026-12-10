@@ -1,0 +1,5805 @@
+<!-- Elements added to main will be displayed on all pages -->
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Portfolio and technical blog of Anji Keesari, Cloud Architect: articles on Azure, Kubernetes, DevOps, Terraform and software architecture.">
+      
+      
+        <meta name="author" content="Anji Keesari">
+      
+      
+        <link rel="canonical" href="https://anjikeesari.com/books/deployment/3-source-control-repository-management/">
+      
+      
+        <link rel="prev" href="../2-enterprise-ci-cd-architecture/">
+      
+      
+        <link rel="next" href="../4-building-ci-pipelines-azure/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/ak-logo.ico">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+    
+    
+      
+        <title>Source Control and Repository Management - Anji Keesari</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+  
+
+
+  
+  
+
+<script id="__analytics">function __md_analytics(){function e(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],e("js",new Date),e("config","G-LJDPP0N88G"),document.addEventListener("DOMContentLoaded",(function(){document.forms.search&&document.forms.search.query.addEventListener("blur",(function(){this.value&&e("event","search",{search_term:this.value})}));document$.subscribe((function(){var t=document.forms.feedback;if(void 0!==t)for(var a of t.querySelectorAll("[type=submit]"))a.addEventListener("click",(function(a){a.preventDefault();var n=document.location.pathname,d=this.getAttribute("data-md-value");e("event","feedback",{page:n,data:d}),t.firstElementChild.disabled=!0;var r=t.querySelector(".md-feedback__note [data-md-value='"+d+"']");r&&(r.hidden=!1)})),t.hidden=!1})),location$.subscribe((function(t){e("config","G-LJDPP0N88G",{page_path:t.pathname})}))}));var t=document.createElement("script");t.async=!0,t.src="https://www.googletagmanager.com/gtag/js?id=G-LJDPP0N88G",document.getElementById("__analytics").insertAdjacentElement("afterEnd",t)}</script>
+  
+    <script>"undefined"!=typeof __md_analytics&&__md_analytics()</script>
+  
+
+    
+    
+  
+  
+  
+  <script>try{var s=JSON.parse(localStorage.getItem("ak-reader")||"{}"),d=document.documentElement;["font","tone","width","focus"].forEach(function(k){if(s[k])d.setAttribute("data-ak-"+k,s[k])});if(s.size)d.style.setProperty("--ak-read-size",s.size+"px")}catch(e){}</script>
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chapter-3-source-control-and-repository-management" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="Anji Keesari" class="md-header__button md-logo" aria-label="Anji Keesari" data-md-component="logo">
+      
+  <img src="../../../assets/images/ak-logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Anji Keesari
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Source Control and Repository Management
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="blue"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="blue"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6m0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4M7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../about/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  About
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../research/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Research
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Books
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../awards/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Awards
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../articles/1-article-collection/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Articles
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../developertools/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Tools
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../resources/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Resources
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../contact/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Contact
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Anji Keesari" class="md-nav__button md-logo" aria-label="Anji Keesari" data-md-component="logo">
+      
+  <img src="../../../assets/images/ak-logo.png" alt="logo">
+
+    </a>
+    Anji Keesari
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Home
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../about/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    About
+    
+  </span>
+  
+
+              
+            </a>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            About
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../research/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Research
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            Research
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../research/publications/algo-trading/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Published
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            Published
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../research/publications/messaging-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    High-Throughput Cloud-Native Messaging
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../research/publications/ai-agent-microservices-integration/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    In Progress
+    
+  </span>
+  
+
+              
+            </a>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            In Progress
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../" class="md-nav__link ">
+              
+                <span class="md-ellipsis">← All books</span>
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            Books
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+                  
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Automating Microservices Deployment
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_5" id="__nav_4_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            Automating Microservices Deployment
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_5_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_5_2" id="__nav_4_5_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Getting started
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            Getting started
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../toc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Table of Contents
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4_5_3" id="__nav_4_5_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Chapters
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_5_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_5_3">
+            <span class="md-nav__icon md-icon"></span>
+            Chapters
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../1-introduction-delivery-automation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Introduction to Microservices Delivery Automation
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2-enterprise-ci-cd-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Enterprise CI/CD Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    Source Control and Repository Management
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    Source Control and Repository Management
+    
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#31-repository-management-in-a-microservices-environment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 Repository Management in a Microservices Environment
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#32-choosing-a-repository-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Choosing a Repository Model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#33-designing-a-standard-microservice-repository" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 Designing a Standard Microservice Repository
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#34-git-branching-strategies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 Git Branching Strategies
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#35-establishing-a-standard-branching-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.5 Establishing a Standard Branching Workflow
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#36-pull-request-governance-and-branch-policies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.6 Pull Request Governance and Branch Policies
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#37-managing-application-code-and-deployment-configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.7 Managing Application Code and Deployment Configuration
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#38-versioning-tagging-and-release-traceability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.8 Versioning, Tagging, and Release Traceability
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#39-standardizing-repository-governance-across-teams" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.9 Standardizing Repository Governance Across Teams
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#310-practical-azure-devops-repository-implementation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.10 Practical Azure DevOps Repository Implementation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#311-common-repository-management-mistakes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.11 Common Repository Management Mistakes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#312-enterprise-repository-design-checklist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.12 Enterprise Repository Design Checklist
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#313-chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.13 Chapter Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#314-knowledge-check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.14 Knowledge Check
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references-and-further-reading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References and Further Reading
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-chapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Next Chapter
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../4-building-ci-pipelines-azure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Building CI Pipelines with Azure DevOps
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../5-containerization-helm-based-deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Containerization and Helm-Based Deployment Packaging
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../6-gitops-architecture-argo-cd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    GitOps Architecture with Argo CD
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../7-implementing-azure-devops-ci/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Implementing Azure DevOps CI/CD Pipelines for GitOps
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../8-advanced-deployment-strategies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Advanced Deployment Strategies for Microservices
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9-deployment-rollback-recovery-release/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Deployment Rollback, Recovery, and Release Management
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-securing-delivery-pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Securing the Microservices Delivery Pipeline
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-enterprise-ci-cd-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Enterprise CI/CD Reference Architecture and Implementation
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12-enterprise-release-governance-delivery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Enterprise Release Governance and Delivery Platform Operations
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13-building-implementing-complete-delivery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Building and Implementing the Complete Microservices Delivery Platform
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../conclusion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Book Conclusion
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../awards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Awards
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Articles
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Articles
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/1-article-collection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Articles
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20261120.1-aks-github-actions-runners/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Self-Hosted GitHub Runners on AKS with ARC
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20251113.1-aks-workload-identity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Pod Connection to PostgreSQL
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240325.1-cronjob/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Kubernetes CronJob
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240323.1-redis-connection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Connecting to Azure Cache for Redis
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240302.1-alerts-cpu-memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Setup Azure Monitor Alerts for CPU & Memory Spikes
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240218.1-build-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Running Azure DevOps Private Agents in AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/mkdocs-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Create Website using Material for MkDocs
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/app-availability-alert/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Application Availability Alerts Setup
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/azure-log-alerts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Log Alerts Setup
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/keycloak/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Getting Started with Keycloak
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/drupal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Getting Started with Drupal
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/docker-fundamentals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Exploring Docker Fundamentals
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/dev-containers-introduction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    What are Development Containers?
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/dev-containers-local-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Developing Applications inside a Dev Containers
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/pv-pvc-stuck/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Delete PV and PVC stuck in terminating state
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/namespace-stuck/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Kubernetes Namespace Stuck
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/git-reset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Undoing changes with git reset
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/hide-full-path/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Hiding the Full path in VSCode Terminal
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/app-service-publishing-profile/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Interacting with Azure App Service
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/single-sign-on/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Single Sign-On - Introduction
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/oatuh2.0-flows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Single Sign-On - OAuth 2.0 flows
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/mac-terminal-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Setting up Mac Terminal with Oh-My-Zsh
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/windows-terminal-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Setting up Windows Terminal with Oh-My-Posh
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../developertools/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Tools
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Tools
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_2" id="__nav_7_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Setup Guides
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_2">
+            <span class="md-nav__icon md-icon"></span>
+            Setup Guides
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/software/workstation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Workstation
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/software/windows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Windows
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/software/mac/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    macOS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/tools/network-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Network Tools
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_4" id="__nav_7_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    AI Engineering
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_4">
+            <span class="md-nav__icon md-icon"></span>
+            AI Engineering
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/ai-engineering/ai-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Concepts
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/ai-engineering/ai-learning-roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Learning Roadmap
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/ai-engineering/ai-technology-stack/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Tech Stack
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_5" id="__nav_7_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Cheat Sheets
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_5">
+            <span class="md-nav__icon md-icon"></span>
+            Cheat Sheets
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/git-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Git
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/dotnet-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    .NET CLI
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/dockerfile-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Dockerfile
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/docker-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Docker
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/docker-compose-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Docker Compose
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/kubectl-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Kubectl
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/helm-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Helm
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/argocd-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    ArgoCD
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/terraform-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Terraform
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/az-cli-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure CLI
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/az-acr-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure ACR
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/postgresql-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    PostgreSQL
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/redis-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Redis
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/dig-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Dig
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/cloud-compare-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Cloud Compare
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../resources/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Resources
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Resources
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_8_2" id="__nav_8_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Video Tutorials
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_2">
+            <span class="md-nav__icon md-icon"></span>
+            Video Tutorials
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../resources/azure-cloud/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Reference Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../resources/webapi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    .NET Core Web API
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../contact/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Contact
+    
+  </span>
+  
+
+              
+            </a>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            Contact
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#31-repository-management-in-a-microservices-environment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 Repository Management in a Microservices Environment
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#32-choosing-a-repository-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Choosing a Repository Model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#33-designing-a-standard-microservice-repository" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 Designing a Standard Microservice Repository
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#34-git-branching-strategies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 Git Branching Strategies
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#35-establishing-a-standard-branching-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.5 Establishing a Standard Branching Workflow
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#36-pull-request-governance-and-branch-policies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.6 Pull Request Governance and Branch Policies
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#37-managing-application-code-and-deployment-configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.7 Managing Application Code and Deployment Configuration
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#38-versioning-tagging-and-release-traceability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.8 Versioning, Tagging, and Release Traceability
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#39-standardizing-repository-governance-across-teams" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.9 Standardizing Repository Governance Across Teams
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#310-practical-azure-devops-repository-implementation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.10 Practical Azure DevOps Repository Implementation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#311-common-repository-management-mistakes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.11 Common Repository Management Mistakes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#312-enterprise-repository-design-checklist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.12 Enterprise Repository Design Checklist
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#313-chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.13 Chapter Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#314-knowledge-check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.14 Knowledge Check
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references-and-further-reading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References and Further Reading
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-chapter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Next Chapter
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+  
+    
+    <span class="ak-reading" hidden
+      
+      ></span>
+    
+<div class="ak-progress" aria-hidden="true"><span></span></div>
+<div class="ak-reader" data-ak-reader>
+  <div class="ak-reader__panel" id="ak-reader-panel" role="dialog" aria-label="Reading settings" hidden>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Text size</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-act="smaller" aria-label="Smaller text">A&minus;</button>
+        <button type="button" data-act="larger" aria-label="Larger text" class="ak-reader__big">A+</button>
+      </div>
+    </div>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Font</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-set="font" data-val="" class="ak-reader__serif">Serif</button>
+        <button type="button" data-set="font" data-val="sans">Sans</button>
+      </div>
+    </div>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Page</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-set="tone" data-val="light">Light</button>
+        <button type="button" data-set="tone" data-val="sepia">Sepia</button>
+        <button type="button" data-set="tone" data-val="dark">Dark</button>
+      </div>
+    </div>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Width</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-set="width" data-val="narrow">Narrow</button>
+        <button type="button" data-set="width" data-val="medium">Medium</button>
+        <button type="button" data-set="width" data-val="">Wide</button>
+      </div>
+    </div>
+    <button type="button" data-act="reset" class="ak-reader__reset">Reset to default</button>
+  </div>
+  
+  <button type="button" class="ak-reader__btn" data-act="listen" aria-pressed="false" title="Listen to this chapter" aria-label="Listen to this chapter" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 1c-5 0-9 4-9 9v7a3 3 0 0 0 3 3h3v-8H5v-2a7 7 0 0 1 7-7 7 7 0 0 1 7 7v2h-4v8h3a3 3 0 0 0 3-3v-7c0-5-4.03-9-9-9"/></svg></button>
+  <button type="button" class="ak-reader__btn" data-act="panel" aria-expanded="false" aria-controls="ak-reader-panel" title="Reading settings">Aa</button>
+  <button type="button" class="ak-reader__btn" data-act="focus" aria-pressed="false" title="Focus mode (Esc to leave)">
+    <span class="ak-reader__on"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 5h5v2H7v3H5zm9 0h5v5h-2V7h-3zm3 9h2v5h-5v-2h3zm-7 3v2H5v-5h2v3z"/></svg></span>
+    <span class="ak-reader__off"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14 14h5v2h-3v3h-2zm-9 0h5v5H8v-3H5zm3-9h2v5H5V8h3zm11 3v2h-5V5h2v3z"/></svg></span>
+  </button>
+</div>
+  
+  
+  
+    
+                  
+
+
+
+<h1 id="chapter-3-source-control-and-repository-management">Chapter 3 — Source Control and Repository Management</h1>
+<p><em>Designing enterprise Git repositories, branching strategies, pull request workflows, and deployment configuration management for microservices.</em></p>
+<h3 id="chapter-objectives">Chapter objectives</h3>
+<p>Source control is the foundation of an automated delivery platform. Every application change, infrastructure definition, deployment manifest, and release configuration must be managed in a way that supports collaboration, traceability, security, and reliable delivery.</p>
+<p>In a microservices environment, repository design becomes especially important. An organization may have dozens or hundreds of independently developed services, each with its own build process, release cadence, and deployment requirements. Poor repository decisions can create unnecessary dependencies, slow down teams, and make releases difficult to coordinate.</p>
+<p>This chapter explains how to design a repository strategy that supports independent microservice development while maintaining enterprise-wide governance.</p>
+<p>By the end of this chapter, readers should be able to:</p>
+<ul>
+<li>Select an appropriate repository model: monorepo, polyrepo, or a hybrid.</li>
+<li>Design repository structures for microservices.</li>
+<li>Choose a practical Git branching strategy.</li>
+<li>Establish pull request and branch protection policies.</li>
+<li>Manage application code separately from deployment configuration.</li>
+<li>Implement versioning, tagging, and release traceability.</li>
+<li>Apply repository governance consistently across teams.</li>
+</ul>
+<hr />
+<h2 id="31-repository-management-in-a-microservices-environment">3.1 Repository Management in a Microservices Environment</h2>
+<p>A repository is more than a location for storing source code. It is a boundary for ownership, collaboration, access control, build automation, and release management.</p>
+<p>In a traditional monolithic application, a single repository may contain most of the application code. In a microservices architecture, each service can evolve independently. This changes how teams should organize source code and deployment assets.</p>
+<p>Consider an enterprise application platform with six services:</p>
+<ul>
+<li>Customer Service — .NET</li>
+<li>Product Service — Java</li>
+<li>Order Service — .NET</li>
+<li>Payment Service — Java</li>
+<li>Inventory Service — Python</li>
+<li>Notification Service — Node.js</li>
+</ul>
+<p>Each service may have a different team, development lifecycle, release schedule, and dependency profile.</p>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g3">
+  <p><strong>Figure 3.1 — Repository landscape for a microservices platform</strong></p>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--g1 ak-fig--center">
+    <p><strong>Enterprise source control</strong></p>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Azure Repos or GitHub</p>
+  </div>
+  <div class="ak-fig__grid ak-fig__grid--3 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p2 ak-fig--g1 ak-fig--center">
+        <p class="ak-fig__text ak-fig__t--sm ak-fig__t--strong ak-fig__t--center ak-fig--blue ak-fig__ink">Customer Service</p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Independent repository</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--purple ak-fig--tint ak-fig--p2 ak-fig--g1 ak-fig--center">
+        <p class="ak-fig__text ak-fig__t--sm ak-fig__t--strong ak-fig__t--center ak-fig--blue ak-fig__ink">.NET</p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Independent repository</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p2 ak-fig--g1 ak-fig--center">
+        <p class="ak-fig__text ak-fig__t--sm ak-fig__t--strong ak-fig__t--center ak-fig--blue ak-fig__ink">Product Service</p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Independent repository</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--purple ak-fig--tint ak-fig--p2 ak-fig--g1 ak-fig--center">
+        <p class="ak-fig__text ak-fig__t--sm ak-fig__t--strong ak-fig__t--center ak-fig--blue ak-fig__ink">Java</p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Independent repository</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p2 ak-fig--g1 ak-fig--center">
+        <p class="ak-fig__text ak-fig__t--sm ak-fig__t--strong ak-fig__t--center ak-fig--blue ak-fig__ink">Order Service</p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Independent repository</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--purple ak-fig--tint ak-fig--p2 ak-fig--g1 ak-fig--center">
+        <p class="ak-fig__text ak-fig__t--sm ak-fig__t--strong ak-fig__t--center ak-fig--blue ak-fig__ink">.NET</p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Independent repository</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p2 ak-fig--g1 ak-fig--center">
+        <p class="ak-fig__text ak-fig__t--sm ak-fig__t--strong ak-fig__t--center ak-fig--blue ak-fig__ink">Payment Service</p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Independent repository</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--purple ak-fig--tint ak-fig--p2 ak-fig--g1 ak-fig--center">
+        <p class="ak-fig__text ak-fig__t--sm ak-fig__t--strong ak-fig__t--center ak-fig--blue ak-fig__ink">Java</p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Independent repository</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p2 ak-fig--g1 ak-fig--center">
+        <p class="ak-fig__text ak-fig__t--sm ak-fig__t--strong ak-fig__t--center ak-fig--blue ak-fig__ink">Inventory Service</p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Independent repository</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--purple ak-fig--tint ak-fig--p2 ak-fig--g1 ak-fig--center">
+        <p class="ak-fig__text ak-fig__t--sm ak-fig__t--strong ak-fig__t--center ak-fig--blue ak-fig__ink">Python</p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Independent repository</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p2 ak-fig--g1 ak-fig--center">
+        <p class="ak-fig__text ak-fig__t--sm ak-fig__t--strong ak-fig__t--center ak-fig--blue ak-fig__ink">Notification Service</p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Independent repository</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--purple ak-fig--tint ak-fig--p2 ak-fig--g1 ak-fig--center">
+        <p class="ak-fig__text ak-fig__t--sm ak-fig__t--strong ak-fig__t--center ak-fig--blue ak-fig__ink">Node.js</p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Independent repository</p>
+      </div>
+    </div>
+  </div>
+  <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p3 ak-fig--g1 ak-fig--center">
+    <p><strong>Centralized deployment configuration</strong></p>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig--amber ak-fig__ink">Helm values · Argo CD applications · Environment definitions</p>
+  </div>
+  <p class="ak-fig__text ak-fig__t--xs ak-fig__t--muted">Conceptual example: application repositories are independently owned, while deployment configuration can be governed through a separate repository.</p>
+</div>
+
+<p>The important design principle is that <strong>independent services should be able to build and release independently without losing enterprise governance</strong>.</p>
+<p>A repository strategy should therefore answer five questions:</p>
+<table>
+<thead>
+<tr>
+<th>Design question</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Who owns the repository?</td>
+<td>Establishes accountability</td>
+</tr>
+<tr>
+<td>What belongs in the repository?</td>
+<td>Defines the source and configuration boundary</td>
+</tr>
+<tr>
+<td>How are changes reviewed?</td>
+<td>Protects code quality and security</td>
+</tr>
+<tr>
+<td>How are releases identified?</td>
+<td>Enables traceability and rollback</td>
+</tr>
+<tr>
+<td>How does deployment consume the repository?</td>
+<td>Connects source control to CI/CD and GitOps</td>
+</tr>
+</tbody>
+</table>
+<h2 id="32-choosing-a-repository-model">3.2 Choosing a Repository Model</h2>
+<p>There are three common approaches: monorepo, polyrepo, and hybrid.</p>
+<h3 id="321-monorepo">3.2.1 Monorepo</h3>
+<p>A monorepo stores multiple applications or services in a single Git repository.</p>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p><strong>Figure 3.2 — Monorepo structure</strong></p>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>enterprise-microservices</strong></p>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Single Git repository</p>
+  </div>
+  <div class="ak-fig__box ak-fig--indent ak-fig--g1">
+    <div class="ak-fig__row ak-fig--vcenter ak-fig--g2">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p2 ak-fig--w40">
+        <p class="ak-fig__text ak-fig__t--xs ak-fig__t--strong ak-fig--green ak-fig__ink">services/</p>
+      </div>
+      <div class="ak-fig__box ak-fig--grow">
+        <p class="ak-fig__text ak-fig__t--xs ak-fig__t--muted">All microservice source code</p>
+      </div>
+    </div>
+    <div class="ak-fig__row ak-fig--vcenter ak-fig--g2">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p2 ak-fig--w40">
+        <p class="ak-fig__text ak-fig__t--xs ak-fig__t--strong ak-fig--green ak-fig__ink">services/customer/</p>
+      </div>
+      <div class="ak-fig__box ak-fig--grow">
+        <p class="ak-fig__text ak-fig__t--xs ak-fig__t--muted">.NET application</p>
+      </div>
+    </div>
+    <div class="ak-fig__row ak-fig--vcenter ak-fig--g2">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p2 ak-fig--w40">
+        <p class="ak-fig__text ak-fig__t--xs ak-fig__t--strong ak-fig--green ak-fig__ink">services/order/</p>
+      </div>
+      <div class="ak-fig__box ak-fig--grow">
+        <p class="ak-fig__text ak-fig__t--xs ak-fig__t--muted">.NET application</p>
+      </div>
+    </div>
+    <div class="ak-fig__row ak-fig--vcenter ak-fig--g2">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p2 ak-fig--w40">
+        <p class="ak-fig__text ak-fig__t--xs ak-fig__t--strong ak-fig--green ak-fig__ink">services/payment/</p>
+      </div>
+      <div class="ak-fig__box ak-fig--grow">
+        <p class="ak-fig__text ak-fig__t--xs ak-fig__t--muted">Java application</p>
+      </div>
+    </div>
+    <div class="ak-fig__row ak-fig--vcenter ak-fig--g2">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p2 ak-fig--w40">
+        <p class="ak-fig__text ak-fig__t--xs ak-fig__t--strong ak-fig--green ak-fig__ink">services/inventory/</p>
+      </div>
+      <div class="ak-fig__box ak-fig--grow">
+        <p class="ak-fig__text ak-fig__t--xs ak-fig__t--muted">Python application</p>
+      </div>
+    </div>
+    <div class="ak-fig__row ak-fig--vcenter ak-fig--g2">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p2 ak-fig--w40">
+        <p class="ak-fig__text ak-fig__t--xs ak-fig__t--strong ak-fig--green ak-fig__ink">shared/</p>
+      </div>
+      <div class="ak-fig__box ak-fig--grow">
+        <p class="ak-fig__text ak-fig__t--xs ak-fig__t--muted">Shared libraries and contracts</p>
+      </div>
+    </div>
+    <div class="ak-fig__row ak-fig--vcenter ak-fig--g2">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p2 ak-fig--w40">
+        <p class="ak-fig__text ak-fig__t--xs ak-fig__t--strong ak-fig--green ak-fig__ink">pipelines/</p>
+      </div>
+      <div class="ak-fig__box ak-fig--grow">
+        <p class="ak-fig__text ak-fig__t--xs ak-fig__t--muted">Reusable pipeline definitions</p>
+      </div>
+    </div>
+    <div class="ak-fig__row ak-fig--vcenter ak-fig--g2">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p2 ak-fig--w40">
+        <p class="ak-fig__text ak-fig__t--xs ak-fig__t--strong ak-fig--green ak-fig__ink">docs/</p>
+      </div>
+      <div class="ak-fig__box ak-fig--grow">
+        <p class="ak-fig__text ak-fig__t--xs ak-fig__t--muted">Architecture and developer documentation</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p><strong>Advantages</strong></p>
+<ul>
+<li>Easier sharing of code and common libraries.</li>
+<li>Consistent repository-wide standards.</li>
+<li>Atomic changes across multiple services.</li>
+<li>Centralized visibility and access management.</li>
+<li>Easier discovery of related components.</li>
+</ul>
+<p><strong>Disadvantages</strong></p>
+<ul>
+<li>Repository size can grow significantly.</li>
+<li>Pipeline design may become more complex.</li>
+<li>Changes to one service can trigger unnecessary validation of others unless pipelines are path-aware.</li>
+<li>Teams may become coupled through shared ownership and review processes.</li>
+<li>Fine-grained permissions can be harder to manage.</li>
+</ul>
+<p>Monorepos are useful when services share substantial code, teams coordinate changes frequently, or the organization has tooling capable of managing large repositories and selective builds.</p>
+<h3 id="322-polyrepo">3.2.2 Polyrepo</h3>
+<p>A polyrepo model gives each microservice its own repository.</p>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p><strong>Figure 3.3 — Polyrepo structure</strong></p>
+  <div class="ak-fig__grid ak-fig__grid--2 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--g1">
+        <p class="ak-fig__text ak-fig__t--sm ak-fig__t--strong ak-fig--blue ak-fig__ink">customer-service</p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Independent Git repository</p>
+        <span class="ak-fig__badge ak-fig--green">Independent CI</span>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--g1">
+        <p class="ak-fig__text ak-fig__t--sm ak-fig__t--strong ak-fig--blue ak-fig__ink">product-service</p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Independent Git repository</p>
+        <span class="ak-fig__badge ak-fig--green">Independent CI</span>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--g1">
+        <p class="ak-fig__text ak-fig__t--sm ak-fig__t--strong ak-fig--blue ak-fig__ink">order-service</p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Independent Git repository</p>
+        <span class="ak-fig__badge ak-fig--green">Independent CI</span>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--g1">
+        <p class="ak-fig__text ak-fig__t--sm ak-fig__t--strong ak-fig--blue ak-fig__ink">payment-service</p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Independent Git repository</p>
+        <span class="ak-fig__badge ak-fig--green">Independent CI</span>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--g1">
+        <p class="ak-fig__text ak-fig__t--sm ak-fig__t--strong ak-fig--blue ak-fig__ink">inventory-service</p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Independent Git repository</p>
+        <span class="ak-fig__badge ak-fig--green">Independent CI</span>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--g1">
+        <p class="ak-fig__text ak-fig__t--sm ak-fig__t--strong ak-fig--blue ak-fig__ink">notification-service</p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Independent Git repository</p>
+        <span class="ak-fig__badge ak-fig--green">Independent CI</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p><strong>Advantages</strong></p>
+<ul>
+<li>Clear ownership by service team.</li>
+<li>Independent versioning and release cycles.</li>
+<li>Smaller and more focused repositories.</li>
+<li>Independent pipeline configuration.</li>
+<li>Easier access control at repository level.</li>
+</ul>
+<p><strong>Disadvantages</strong></p>
+<ul>
+<li>Shared code and standards require additional governance.</li>
+<li>Cross-service changes may require multiple pull requests.</li>
+<li>Pipeline templates and security policies need central management.</li>
+<li>Repository administration can become repetitive at scale.</li>
+</ul>
+<p>Polyrepo is often a natural fit for organizations with independently owned microservices and autonomous teams.</p>
+<h3 id="323-hybrid-repository-model">3.2.3 Hybrid repository model</h3>
+<p>A hybrid model combines both approaches. Application source code is separated by service, while common engineering assets and deployment configuration are organized into dedicated repositories.</p>
+<p>For example:</p>
+<table>
+<thead>
+<tr>
+<th>Repository</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>customer-service</code></td>
+<td>Customer microservice source</td>
+</tr>
+<tr>
+<td><code>order-service</code></td>
+<td>Order microservice source</td>
+</tr>
+<tr>
+<td><code>payment-service</code></td>
+<td>Payment microservice source</td>
+</tr>
+<tr>
+<td><code>platform-pipeline-templates</code></td>
+<td>Shared CI/CD templates</td>
+</tr>
+<tr>
+<td><code>platform-helm-charts</code></td>
+<td>Reusable Helm charts, if centrally maintained</td>
+</tr>
+<tr>
+<td><code>platform-gitops</code></td>
+<td>Environment deployment configuration</td>
+</tr>
+<tr>
+<td><code>platform-infrastructure</code></td>
+<td>Terraform infrastructure definitions</td>
+</tr>
+</tbody>
+</table>
+<p>This model creates a clear separation between application development, delivery standards, deployment configuration, and infrastructure provisioning.</p>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p><strong>Figure 3.4 — Recommended hybrid repository architecture</strong></p>
+  <div class="ak-fig__grid ak-fig__grid--2 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--g2">
+        <p><strong>Application repositories</strong></p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--green ak-fig__ink">Service teams own these</p>
+        <hr class="ak-fig__hr">
+        <p class="ak-fig__text ak-fig__t--sm ak-fig--blue ak-fig__ink">Customer</p>
+        <p class="ak-fig__text ak-fig__t--sm ak-fig--blue ak-fig__ink">Order</p>
+        <p class="ak-fig__text ak-fig__t--sm ak-fig--blue ak-fig__ink">Payment</p>
+        <p class="ak-fig__text ak-fig__t--sm ak-fig--blue ak-fig__ink">Inventory</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--g2">
+        <p><strong>Platform repositories</strong></p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Platform team governs these</p>
+        <hr class="ak-fig__hr">
+        <p class="ak-fig__text ak-fig__t--sm ak-fig--blue ak-fig__ink">Pipeline templates</p>
+        <p class="ak-fig__text ak-fig__t--sm ak-fig--blue ak-fig__ink">GitOps configuration</p>
+        <p class="ak-fig__text ak-fig__t--sm ak-fig--blue ak-fig__ink">Shared Helm charts</p>
+        <p class="ak-fig__text ak-fig__t--sm ak-fig--blue ak-fig__ink">Infrastructure code</p>
+      </div>
+    </div>
+  </div>
+  <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Enterprise governance</strong></p>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig--amber ak-fig__ink">Security policies · Standards · Access control · Auditability</p>
+  </div>
+</div>
+
+<p><strong>Recommendation:</strong> For an enterprise microservices platform using Azure DevOps, Helm, AKS, and Argo CD, the hybrid model is a strong starting point. It provides independent service delivery while allowing the platform team to maintain shared deployment standards.</p>
+<p>The choice should still be validated against team ownership, shared-code requirements, tooling maturity, and operational overhead. A polyrepo is not automatically better simply because the architecture uses microservices.</p>
+<h2 id="33-designing-a-standard-microservice-repository">3.3 Designing a Standard Microservice Repository</h2>
+<p>A consistent repository structure reduces onboarding time and makes pipeline automation reusable.</p>
+<p>A service repository should contain everything required to understand, build, test, package, and validate that service.</p>
+<p>A recommended structure is:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>customer-service/
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>│
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>├── src/
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>│   └── CustomerService/
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>│
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>├── tests/
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>│   ├── UnitTests/
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>│   └── IntegrationTests/
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>│
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>├── deploy/
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>│   └── helm/
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>│       ├── Chart.yaml
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>│       ├── values.yaml
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>│       └── templates/
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>│
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>├── pipelines/
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>│   └── azure-pipelines.yml
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>│
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>├── docs/
+</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>│   ├── architecture.md
+</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>│   └── development.md
+</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>│
+</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>├── scripts/
+</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>│   ├── build.sh
+</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>│   └── test.sh
+</span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>│
+</span><span id="__span-0-27"><a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>├── Dockerfile
+</span><span id="__span-0-28"><a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>├── .dockerignore
+</span><span id="__span-0-29"><a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>├── README.md
+</span><span id="__span-0-30"><a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>└── LICENSE
+</span></code></pre></div>
+<p>The structure should be adapted to the application's language and framework. For example, a Java service may contain a Maven or Gradle build file, while a .NET service may contain a solution file and project files.</p>
+<h3 id="331-responsibilities-of-repository-folders">3.3.1 Responsibilities of repository folders</h3>
+<table>
+<thead>
+<tr>
+<th>Folder or file</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/</code></td>
+<td>Application source code</td>
+</tr>
+<tr>
+<td><code>tests/</code></td>
+<td>Unit, integration, and other automated tests</td>
+</tr>
+<tr>
+<td><code>deploy/helm/</code></td>
+<td>Helm chart and default deployment configuration</td>
+</tr>
+<tr>
+<td><code>pipelines/</code></td>
+<td>Azure DevOps pipeline definitions</td>
+</tr>
+<tr>
+<td><code>docs/</code></td>
+<td>Service documentation</td>
+</tr>
+<tr>
+<td><code>scripts/</code></td>
+<td>Reusable build and validation scripts</td>
+</tr>
+<tr>
+<td><code>Dockerfile</code></td>
+<td>Container image build instructions</td>
+</tr>
+<tr>
+<td><code>README.md</code></td>
+<td>Developer onboarding and service overview</td>
+</tr>
+</tbody>
+</table>
+<h3 id="332-what-should-not-be-committed">3.3.2 What should not be committed?</h3>
+<p>Repositories should contain source code and non-sensitive configuration, not runtime secrets or generated artifacts.</p>
+<p>Avoid committing:</p>
+<ul>
+<li>Passwords, API keys, access tokens, and certificates containing private keys.</li>
+<li>Environment-specific credentials.</li>
+<li>Generated container images and build output.</li>
+<li>Local IDE configuration that is not part of the team's development standard.</li>
+<li>Temporary logs and test output.</li>
+<li>Large binary files that belong in an artifact repository or dedicated storage service.</li>
+</ul>
+<p>Use Azure Key Vault or an approved secrets-management system for sensitive values. The deployment process should retrieve or reference secrets securely rather than embedding them in Git.</p>
+<h2 id="34-git-branching-strategies">3.4 Git Branching Strategies</h2>
+<p>A branching strategy defines how developers isolate changes, collaborate, validate code, and release software.</p>
+<p>The right strategy should minimize integration overhead and keep the main branch in a releasable state.</p>
+<h3 id="341-gitflow">3.4.1 GitFlow</h3>
+<p>GitFlow uses multiple long-lived branches, typically:</p>
+<ul>
+<li><code>main</code> — production-ready code.</li>
+<li><code>develop</code> — integration branch.</li>
+<li><code>feature/*</code> — new functionality.</li>
+<li><code>release/*</code> — release preparation.</li>
+<li><code>hotfix/*</code> — urgent production fixes.</li>
+</ul>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p><strong>Figure 3.5 — Simplified GitFlow model</strong></p>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p2 ak-fig--center">
+    <p><strong>main</strong></p>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Production releases</p>
+  </div>
+  <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p2 ak-fig--center">
+    <p><strong>develop</strong></p>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig--green ak-fig__ink">Integration branch</p>
+  </div>
+  <div class="ak-fig__grid ak-fig__grid--3 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--purple ak-fig--tint ak-fig--p2">
+        <p class="ak-fig__text ak-fig__t--xs ak-fig__t--strong ak-fig--purple ak-fig__ink">feature/*</p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--purple ak-fig__ink">New work</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p2">
+        <p class="ak-fig__text ak-fig__t--xs ak-fig__t--strong ak-fig--amber ak-fig__ink">release/*</p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--amber ak-fig__ink">Release prep</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--red ak-fig--tint ak-fig--p2">
+        <p class="ak-fig__text ak-fig__t--xs ak-fig__t--strong ak-fig--red ak-fig__ink">hotfix/*</p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--red ak-fig__ink">Urgent fixes</p>
+      </div>
+    </div>
+  </div>
+  <p class="ak-fig__text ak-fig__t--xs ak-fig__t--muted">Conceptual representation of the branch roles; merges and release synchronization are simplified.</p>
+</div>
+
+<p><strong>Advantages</strong></p>
+<ul>
+<li>Clear separation between development and production.</li>
+<li>Supports scheduled release cycles.</li>
+<li>Provides explicit release preparation and hotfix workflows.</li>
+</ul>
+<p><strong>Disadvantages</strong></p>
+<ul>
+<li>More long-lived branches to maintain.</li>
+<li>Frequent merge and synchronization work.</li>
+<li>Can delay integration feedback.</li>
+<li>May be unnecessarily complex for independently deployed microservices.</li>
+</ul>
+<p>GitFlow can be useful when a product has formal release trains or multiple supported release versions. It is often heavier than necessary for continuously delivered services.</p>
+<h3 id="342-feature-branching">3.4.2 Feature branching</h3>
+<p>In feature branching, developers create short-lived branches for individual features or fixes and merge them into the main branch through pull requests.</p>
+<p>Typical naming conventions:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>feature/add-customer-search
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>feature/add-payment-validation
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>bugfix/fix-order-timeout
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>hotfix/fix-authentication-error
+</span></code></pre></div>
+<p>The workflow is:</p>
+<ol>
+<li>Create a feature branch from <code>main</code>.</li>
+<li>Implement the change.</li>
+<li>Commit and push changes.</li>
+<li>Open a pull request.</li>
+<li>Run automated validation.</li>
+<li>Obtain required approvals.</li>
+<li>Merge into <code>main</code>.</li>
+<li>Trigger the appropriate build and release process.</li>
+</ol>
+<p>This is straightforward and works well for teams that want controlled integration through pull requests.</p>
+<h3 id="343-trunk-based-development">3.4.3 Trunk-based development</h3>
+<p>Trunk-based development emphasizes frequent integration into a shared main branch. Developers work in short-lived branches or commit directly under appropriate controls, depending on the team's workflow.</p>
+<p>The key practices are:</p>
+<ul>
+<li>Keep branches short-lived.</li>
+<li>Integrate small changes frequently.</li>
+<li>Use automated tests and build validation.</li>
+<li>Keep incomplete features disabled through feature flags.</li>
+<li>Avoid long-running release branches unless there is a clear need.</li>
+</ul>
+<p>This approach reduces the risk of large integration conflicts and supports continuous delivery.</p>
+<h3 id="344-comparing-branching-strategies">3.4.4 Comparing branching strategies</h3>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>GitFlow</th>
+<th>Feature branching</th>
+<th>Trunk-based</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Branch complexity</td>
+<td>High</td>
+<td>Medium</td>
+<td>Low</td>
+</tr>
+<tr>
+<td>Integration frequency</td>
+<td>Moderate</td>
+<td>Frequent</td>
+<td>Very frequent</td>
+</tr>
+<tr>
+<td>Release management</td>
+<td>Explicit release branches</td>
+<td>Main branch based</td>
+<td>Main branch based</td>
+</tr>
+<tr>
+<td>Continuous delivery</td>
+<td>More involved</td>
+<td>Good</td>
+<td>Strong fit</td>
+</tr>
+<tr>
+<td>Long-lived branches</td>
+<td>Several</td>
+<td>Usually few</td>
+<td>Avoided</td>
+</tr>
+<tr>
+<td>Best suited for</td>
+<td>Scheduled releases</td>
+<td>General enterprise teams</td>
+<td>Mature CI/CD teams</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Recommended starting point:</strong> Use short-lived feature branches with pull requests into <code>main</code>. As automated testing, deployment confidence, and team practices mature, move toward trunk-based development.</p>
+<p>The goal is not to adopt a particular branching methodology by name. The goal is to reduce the time between writing code and receiving reliable feedback.</p>
+<h2 id="35-establishing-a-standard-branching-workflow">3.5 Establishing a Standard Branching Workflow</h2>
+<p>For a microservice that deploys independently, the recommended workflow is:</p>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p><strong>Figure 3.6 — Standard feature-to-main workflow</strong></p>
+  <ol class="ak-fig__steps ak-fig__steps--line">
+    <li>
+      <p><strong>Create a feature branch</strong></p>
+      <p class="ak-fig__text ak-fig__t--xs ak-fig__t--muted">Branch from the latest main revision.</p>
+      <span class="ak-fig__badge ak-fig--blue">feature/customer-search</span>
+    </li>
+    <li>
+      <p><strong>Develop and commit</strong></p>
+      <p class="ak-fig__text ak-fig__t--xs ak-fig__t--muted">Implement code, tests, and documentation.</p>
+    </li>
+    <li>
+      <p><strong>Open a pull request</strong></p>
+      <p class="ak-fig__text ak-fig__t--xs ak-fig__t--muted">Describe the change, link the work item, and request reviewers.</p>
+    </li>
+    <li>
+      <p><strong>Run automated validation</strong></p>
+      <p class="ak-fig__text ak-fig__t--xs ak-fig__t--muted">Build, unit tests, security scans, and policy checks.</p>
+    </li>
+    <li>
+      <p><strong>Review and approve</strong></p>
+      <p class="ak-fig__text ak-fig__t--xs ak-fig__t--muted">Resolve feedback and satisfy required policies.</p>
+    </li>
+    <li>
+      <p><strong>Merge into main</strong></p>
+      <p class="ak-fig__text ak-fig__t--xs ak-fig__t--muted">The main branch remains the authoritative integration point.</p>
+    </li>
+    <li>
+      <p><strong>Build and publish a release artifact</strong></p>
+      <p class="ak-fig__text ak-fig__t--xs ak-fig__t--muted">Create an immutable, versioned container image.</p>
+    </li>
+  </ol>
+</div>
+
+<p>A practical Git command sequence:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Update local main branch</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>git<span class="w"> </span>checkout<span class="w"> </span>main
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>git<span class="w"> </span>pull<span class="w"> </span>origin<span class="w"> </span>main
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="c1"># Create a feature branch</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>git<span class="w"> </span>checkout<span class="w"> </span>-b<span class="w"> </span>feature/customer-search
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="c1"># Stage and commit changes</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>git<span class="w"> </span>add<span class="w"> </span>.
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"feat: add customer search endpoint"</span>
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1"># Push the branch</span>
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>git<span class="w"> </span>push<span class="w"> </span>-u<span class="w"> </span>origin<span class="w"> </span>feature/customer-search
+</span></code></pre></div>
+<p>After pushing, the developer opens a pull request in Azure Repos.</p>
+<p>Once the pull request is approved and merged, the feature branch should be deleted. This keeps the repository clean and encourages short-lived development branches.</p>
+<h2 id="36-pull-request-governance-and-branch-policies">3.6 Pull Request Governance and Branch Policies</h2>
+<p>Pull requests are a central control point in enterprise software delivery.</p>
+<p>They provide a structured process for reviewing code, validating changes, identifying security concerns, and ensuring that changes meet engineering standards before entering protected branches.</p>
+<p>A pull request should not be treated as a simple merge request. It should be treated as a quality and governance checkpoint.</p>
+<h3 id="361-recommended-pull-request-policies">3.6.1 Recommended pull request policies</h3>
+<p>For an enterprise microservices platform, consider the following baseline policies:</p>
+<table>
+<thead>
+<tr>
+<th>Policy</th>
+<th>Recommended configuration</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Direct pushes to <code>main</code></td>
+<td>Restricted</td>
+<td>Prevent unreviewed changes</td>
+</tr>
+<tr>
+<td>Minimum reviewers</td>
+<td>1–2 depending on criticality</td>
+<td>Require peer review</td>
+</tr>
+<tr>
+<td>Build validation</td>
+<td>Required</td>
+<td>Ensure code builds</td>
+</tr>
+<tr>
+<td>Unit tests</td>
+<td>Required</td>
+<td>Validate application behavior</td>
+</tr>
+<tr>
+<td>Comment resolution</td>
+<td>Required</td>
+<td>Ensure review feedback is addressed</td>
+</tr>
+<tr>
+<td>Linked work item</td>
+<td>Required where applicable</td>
+<td>Improve traceability</td>
+</tr>
+<tr>
+<td>Merge strategy</td>
+<td>Standardized</td>
+<td>Maintain consistent history</td>
+</tr>
+<tr>
+<td>Security checks</td>
+<td>Required for relevant repositories</td>
+<td>Detect vulnerabilities and policy violations</td>
+</tr>
+</tbody>
+</table>
+<p>Azure Repos supports branch policies for minimum reviewers, linked work items, comment resolution, build validation, merge-type restrictions, status checks, and automatically included reviewers. (<a href="https://learn.microsoft.com/azure/devops/repos/git/branch-policies?view=azure-devops">Set and manage branch policies - Azure Repos</a>; <a href="https://learn.microsoft.com/en-us/azure/devops/repos/git/branch-policies-overview?view=azure-devops">Branch policies - Azure Repos</a>)</p>
+<h3 id="362-example-pull-request-validation-architecture">3.6.2 Example pull request validation architecture</h3>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p><strong>Figure 3.7 — Pull request validation pipeline</strong></p>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Developer opens pull request</strong></p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__grid ak-fig__grid--2 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--g1">
+        <p class="ak-fig__text ak-fig__t--sm ak-fig__t--strong ak-fig--blue ak-fig__ink">Build validation</p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Compile and package source</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--g1">
+        <p class="ak-fig__text ak-fig__t--sm ak-fig__t--strong ak-fig--blue ak-fig__ink">Unit testing</p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Validate application behavior</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--purple ak-fig--tint ak-fig--p3 ak-fig--g1">
+        <p class="ak-fig__text ak-fig__t--sm ak-fig__t--strong ak-fig--blue ak-fig__ink">Security scanning</p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Analyze code and dependencies</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p3 ak-fig--g1">
+        <p class="ak-fig__text ak-fig__t--sm ak-fig__t--strong ak-fig--blue ak-fig__ink">Policy validation</p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Check repository requirements</p>
+      </div>
+    </div>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Reviewer approval and policy checks</strong></p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Merge into main</strong></p>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig--green ak-fig__ink">Only when all required conditions pass</p>
+  </div>
+</div>
+
+<h3 id="363-reviewer-responsibilities">3.6.3 Reviewer responsibilities</h3>
+<p>Different types of changes may require different reviewers.</p>
+<table>
+<thead>
+<tr>
+<th>Change type</th>
+<th>Suggested reviewer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Application business logic</td>
+<td>Service owner or senior developer</td>
+</tr>
+<tr>
+<td>Authentication and authorization</td>
+<td>Security or identity specialist</td>
+</tr>
+<tr>
+<td>Dockerfile changes</td>
+<td>Application or platform engineer</td>
+</tr>
+<tr>
+<td>Helm deployment changes</td>
+<td>Kubernetes platform team</td>
+</tr>
+<tr>
+<td>Shared pipeline templates</td>
+<td>CI/CD platform owner</td>
+</tr>
+<tr>
+<td>Terraform infrastructure code</td>
+<td>Infrastructure reviewer</td>
+</tr>
+<tr>
+<td>Network and security configuration</td>
+<td>Network or security owner</td>
+</tr>
+</tbody>
+</table>
+<p>Azure Repos can automatically include reviewers based on the paths changed in a pull request. This can help enforce additional review for sensitive areas such as pipeline definitions, infrastructure code, and deployment configuration. (<a href="https://learn.microsoft.com/azure/devops/repos/git/branch-policies?view=azure-devops">Set and manage branch policies - Azure Repos</a>; <a href="https://learn.microsoft.com/en-us/azure/devops/repos/git/secure-repositories-pull-requests?view=azure-devops">Secure repositories and pull requests - Azure Repos</a>)</p>
+<h3 id="364-protecting-the-main-branch">3.6.4 Protecting the main branch</h3>
+<p>The <code>main</code> branch should represent a validated and releasable state.</p>
+<p>A practical policy baseline is:</p>
+<ul>
+<li>Require pull requests for changes.</li>
+<li>Restrict direct push permissions.</li>
+<li>Require build validation.</li>
+<li>Require reviewer approval.</li>
+<li>Require all relevant comments to be resolved.</li>
+<li>Reset approvals when new commits are pushed, where appropriate.</li>
+<li>Limit bypass permissions to a small, authorized group.</li>
+</ul>
+<p>Bypass permissions should be treated as privileged exceptions, not as a convenient way to avoid normal review. Microsoft specifically cautions that bypass permissions can defeat protections established by reviewers, validation policies, and status checks. (<a href="https://learn.microsoft.com/en-us/azure/devops/repos/git/secure-repositories-pull-requests?view=azure-devops">Secure repositories and pull requests - Azure Repos</a>; <a href="https://learn.microsoft.com/en-us/azure/devops/repos/git/about-pull-requests?view=azure-devops">About pull requests and permissions - Azure Repos</a>)</p>
+<h2 id="37-managing-application-code-and-deployment-configuration">3.7 Managing Application Code and Deployment Configuration</h2>
+<p>One of the most important repository decisions in a GitOps architecture is where to store deployment configuration.</p>
+<p>Application source code and Kubernetes deployment configuration have different responsibilities and often different ownership.</p>
+<p>Application source code describes what the service does. Deployment configuration describes how and where the service runs.</p>
+<h3 id="371-application-repository">3.7.1 Application repository</h3>
+<p>The application repository contains:</p>
+<ul>
+<li>Application source code.</li>
+<li>Unit and integration tests.</li>
+<li>Dockerfile.</li>
+<li>Build pipeline definition.</li>
+<li>Service-specific Helm chart, if the team owns it.</li>
+<li>Application documentation.</li>
+</ul>
+<h3 id="372-gitops-repository">3.7.2 GitOps repository</h3>
+<p>The GitOps repository contains the desired deployment state for Kubernetes environments.</p>
+<p>Example:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>platform-gitops/
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>│
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>├── applications/
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>│   ├── customer-service/
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>│   │   ├── dev/
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>│   │   │   └── values.yaml
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>│   │   ├── test/
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>│   │   │   └── values.yaml
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>│   │   └── prod/
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>│   │       └── values.yaml
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>│   │
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>│   ├── order-service/
+</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>│   │   ├── dev/
+</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>│   │   ├── test/
+</span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>│   │   └── prod/
+</span><span id="__span-3-16"><a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>│   │
+</span><span id="__span-3-17"><a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>│   └── payment-service/
+</span><span id="__span-3-18"><a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>│       ├── dev/
+</span><span id="__span-3-19"><a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>│       ├── test/
+</span><span id="__span-3-20"><a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>│       └── prod/
+</span><span id="__span-3-21"><a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>│
+</span><span id="__span-3-22"><a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>├── argocd/
+</span><span id="__span-3-23"><a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>│   ├── applications/
+</span><span id="__span-3-24"><a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>│   └── projects/
+</span><span id="__span-3-25"><a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>│
+</span><span id="__span-3-26"><a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>└── README.md
+</span></code></pre></div>
+<p>The repository can be organized by application, environment, cluster, or a combination. The right structure depends on the number of clusters, deployment isolation requirements, and how teams manage environment ownership.</p>
+<h3 id="373-how-the-two-repositories-work-together">3.7.3 How the two repositories work together</h3>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p><strong>Figure 3.8 — Application source and GitOps configuration relationship</strong></p>
+  <div class="ak-fig__grid ak-fig__grid--2 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--g1">
+        <p><strong>Application repository</strong></p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--green ak-fig__ink">Source code and tests</p>
+        <hr class="ak-fig__hr">
+        <p class="ak-fig__text ak-fig__t--sm ak-fig--blue ak-fig__ink">Dockerfile</p>
+        <p class="ak-fig__text ak-fig__t--sm ak-fig--blue ak-fig__ink">Azure pipeline</p>
+        <p class="ak-fig__text ak-fig__t--sm ak-fig--blue ak-fig__ink">Application code</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--g1">
+        <p><strong>GitOps repository</strong></p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Desired deployment state</p>
+        <hr class="ak-fig__hr">
+        <p class="ak-fig__text ak-fig__t--sm ak-fig--blue ak-fig__ink">Helm values</p>
+        <p class="ak-fig__text ak-fig__t--sm ak-fig--blue ak-fig__ink">Image version</p>
+        <p class="ak-fig__text ak-fig__t--sm ak-fig--blue ak-fig__ink">Environment config</p>
+      </div>
+    </div>
+  </div>
+  <div class="ak-fig__box ak-fig--center">
+    <span class="ak-fig__arrow ak-fig__arrow--inline" aria-hidden="true">↓</span>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig__t--muted">CI publishes an image, then updates the deployment reference through an approved Git change</p>
+  </div>
+  <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Argo CD</strong></p>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig--amber ak-fig__ink">Monitors GitOps configuration and reconciles the cluster</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--purple ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>AKS</strong></p>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig--purple ak-fig__ink">Runs the desired application version and configuration</p>
+  </div>
+</div>
+
+<p>This separation provides a clear audit trail. A code change can be reviewed and merged independently from an environment promotion. The GitOps repository records which application version is intended to run in each environment.</p>
+<p>Argo CD follows a declarative GitOps model in which application definitions and configuration are version-controlled and used to manage Kubernetes deployment state. (<a href="https://github.com/argoproj/argo-cd/blob/master/docs/index.md">argo-cd/docs/index.md at master · argoproj/argo-cd · GitHub</a>)</p>
+<h3 id="374-should-helm-charts-live-with-the-application-or-in-a-shared-repository">3.7.4 Should Helm charts live with the application or in a shared repository?</h3>
+<p>There are two common choices.</p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Benefits</th>
+<th>Considerations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chart in application repository</td>
+<td>Service team can evolve code and chart together</td>
+<td>Chart changes are tied to the application repository lifecycle</td>
+</tr>
+<tr>
+<td>Shared chart repository</td>
+<td>Centralized standards and reusable deployment patterns</td>
+<td>Shared chart releases need compatibility and version management</td>
+</tr>
+</tbody>
+</table>
+<p>A practical enterprise approach is to keep service-specific charts with the application when they are tightly coupled to the service. Common platform charts can be maintained centrally and versioned independently.</p>
+<p>Avoid creating a shared chart that tries to support every possible workload through a large number of conditional values. Reuse should simplify deployment, not create an opaque configuration framework.</p>
+<h2 id="38-versioning-tagging-and-release-traceability">3.8 Versioning, Tagging, and Release Traceability</h2>
+<p>A production deployment must be traceable to the exact source code and build artifact that produced it.</p>
+<p>A container image should have a stable identity. The image version should not be based solely on mutable tags such as <code>latest</code>.</p>
+<h3 id="381-recommended-image-tagging-strategy">3.8.1 Recommended image tagging strategy</h3>
+<p>A practical strategy combines the service release version with a unique build identifier.</p>
+<p>Example:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>customer-service:1.4.2
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>customer-service:1.4.2-build.1058
+</span></code></pre></div>
+<p>For stronger artifact integrity, deployment configuration can reference the image by digest:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>customer-service@sha256:&lt;image-digest&gt;
+</span></code></pre></div>
+<p>The digest identifies the exact image content, while a semantic version communicates the intended release.</p>
+<h3 id="382-semantic-versioning">3.8.2 Semantic versioning</h3>
+<p>Semantic versioning uses the format:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>MAJOR.MINOR.PATCH
+</span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Version component</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MAJOR</td>
+<td>Incompatible change</td>
+<td>2.0.0</td>
+</tr>
+<tr>
+<td>MINOR</td>
+<td>Backward-compatible functionality</td>
+<td>1.5.0</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td>Backward-compatible fix</td>
+<td>1.4.3</td>
+</tr>
+</tbody>
+</table>
+<p>For microservices, semantic versioning is particularly useful for APIs, shared libraries, and service releases where compatibility matters.</p>
+<p>Not every internal container image needs a manually assigned semantic version. Some teams use a build number or commit-based identifier for every build and reserve semantic versions for formal releases.</p>
+<h3 id="383-release-traceability-chain">3.8.3 Release traceability chain</h3>
+<p>An enterprise release should connect:</p>
+<ol>
+<li>Work item or change request.</li>
+<li>Pull request.</li>
+<li>Source commit.</li>
+<li>Pipeline run.</li>
+<li>Container image.</li>
+<li>GitOps configuration change.</li>
+<li>Argo CD synchronization.</li>
+<li>Kubernetes deployment.</li>
+</ol>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p><strong>Figure 3.9 — End-to-end release traceability</strong></p>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p2 ak-fig--g1">
+    <div class="ak-fig__row ak-fig--between ak-fig--vcenter">
+      <span class="ak-fig__text ak-fig__t--sm ak-fig__t--strong ak-fig--blue ak-fig__ink">1. Work item</span>
+      <span class="ak-fig__badge ak-fig--gray">Traceable</span>
+    </div>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Feature or defect reference</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p2 ak-fig--g1">
+    <div class="ak-fig__row ak-fig--between ak-fig--vcenter">
+      <span class="ak-fig__text ak-fig__t--sm ak-fig__t--strong ak-fig--blue ak-fig__ink">2. Pull request</span>
+      <span class="ak-fig__badge ak-fig--gray">Traceable</span>
+    </div>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Review and approval record</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--purple ak-fig--tint ak-fig--p2 ak-fig--g1">
+    <div class="ak-fig__row ak-fig--between ak-fig--vcenter">
+      <span class="ak-fig__text ak-fig__t--sm ak-fig__t--strong ak-fig--blue ak-fig__ink">3. Git commit</span>
+      <span class="ak-fig__badge ak-fig--gray">Traceable</span>
+    </div>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Exact source revision</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p2 ak-fig--g1">
+    <div class="ak-fig__row ak-fig--between ak-fig--vcenter">
+      <span class="ak-fig__text ak-fig__t--sm ak-fig__t--strong ak-fig--blue ak-fig__ink">4. Pipeline run</span>
+      <span class="ak-fig__badge ak-fig--gray">Traceable</span>
+    </div>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Build and test evidence</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p2 ak-fig--g1">
+    <div class="ak-fig__row ak-fig--between ak-fig--vcenter">
+      <span class="ak-fig__text ak-fig__t--sm ak-fig__t--strong ak-fig--blue ak-fig__ink">5. Container image</span>
+      <span class="ak-fig__badge ak-fig--gray">Traceable</span>
+    </div>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Version and immutable digest</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p2 ak-fig--g1">
+    <div class="ak-fig__row ak-fig--between ak-fig--vcenter">
+      <span class="ak-fig__text ak-fig__t--sm ak-fig__t--strong ak-fig--blue ak-fig__ink">6. GitOps commit</span>
+      <span class="ak-fig__badge ak-fig--gray">Traceable</span>
+    </div>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Environment deployment change</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--purple ak-fig--tint ak-fig--p2 ak-fig--g1">
+    <div class="ak-fig__row ak-fig--between ak-fig--vcenter">
+      <span class="ak-fig__text ak-fig__t--sm ak-fig__t--strong ak-fig--blue ak-fig__ink">7. AKS deployment</span>
+      <span class="ak-fig__badge ak-fig--gray">Traceable</span>
+    </div>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Running application version</p>
+  </div>
+</div>
+
+<p>This chain is essential during incident investigation. If a production deployment introduces a defect, the team should be able to determine which source commit and pipeline run produced the deployed image, and which GitOps change promoted it.</p>
+<h2 id="39-standardizing-repository-governance-across-teams">3.9 Standardizing Repository Governance Across Teams</h2>
+<p>As the number of microservices increases, managing each repository manually becomes inefficient.</p>
+<p>An enterprise platform should provide reusable repository standards and automation.</p>
+<h3 id="391-standard-repository-policies">3.9.1 Standard repository policies</h3>
+<p>A platform team can define a baseline that every application repository should follow.</p>
+<table>
+<thead>
+<tr>
+<th>Governance area</th>
+<th>Enterprise standard</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Default branch</td>
+<td><code>main</code></td>
+</tr>
+<tr>
+<td>Branch naming</td>
+<td>Standard naming convention</td>
+</tr>
+<tr>
+<td>Pull requests</td>
+<td>Required for protected branches</td>
+</tr>
+<tr>
+<td>Review</td>
+<td>Minimum reviewer requirement</td>
+</tr>
+<tr>
+<td>Build validation</td>
+<td>Required before merge</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>Dependency and code scanning</td>
+</tr>
+<tr>
+<td>Pipeline</td>
+<td>Approved reusable pipeline template</td>
+</tr>
+<tr>
+<td>Secrets</td>
+<td>No secrets committed to Git</td>
+</tr>
+<tr>
+<td>Container image</td>
+<td>Published to approved registry</td>
+</tr>
+<tr>
+<td>Documentation</td>
+<td>README and service ownership</td>
+</tr>
+<tr>
+<td>Release tracking</td>
+<td>Commit, build, and image traceability</td>
+</tr>
+</tbody>
+</table>
+<p>The exact requirements should reflect the application's risk classification. A payment service or identity service may require stricter review and security controls than an internal development utility.</p>
+<h3 id="392-repository-templates">3.9.2 Repository templates</h3>
+<p>A repository template provides a standardized starting point for new microservices.</p>
+<p>It can include:</p>
+<ul>
+<li>Recommended directory structure.</li>
+<li>Standard README.</li>
+<li>Dockerfile examples.</li>
+<li>Unit test structure.</li>
+<li>Azure DevOps pipeline starter file.</li>
+<li>Helm chart starter structure.</li>
+<li>Code ownership definitions.</li>
+<li>Pull request template.</li>
+<li>Security and dependency scanning configuration.</li>
+</ul>
+<p>The objective is to make the correct engineering practices the easiest practices to adopt.</p>
+<h3 id="393-shared-pipeline-templates">3.9.3 Shared pipeline templates</h3>
+<p>Instead of maintaining a separate, fully independent pipeline definition in every repository, teams can consume centrally maintained YAML templates.</p>
+<p>For example:</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># azure-pipelines.yml</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="nt">trigger</span><span class="p">:</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span><span class="nt">branches</span><span class="p">:</span>
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">    </span><span class="nt">include</span><span class="p">:</span>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">main</span>
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="nt">extends</span><span class="p">:</span>
+</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="w">  </span><span class="nt">template</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">microservice-ci.yml@platformTemplates</span>
+</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="w">  </span><span class="nt">parameters</span><span class="p">:</span>
+</span><span id="__span-7-11"><a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="w">    </span><span class="nt">serviceName</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">customer-service</span>
+</span><span id="__span-7-12"><a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="w">    </span><span class="nt">language</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dotnet</span>
+</span><span id="__span-7-13"><a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a><span class="w">    </span><span class="nt">dockerfilePath</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Dockerfile</span>
+</span></code></pre></div>
+<p>The referenced template repository can provide common stages for:</p>
+<ul>
+<li>Build.</li>
+<li>Unit testing.</li>
+<li>Static analysis.</li>
+<li>Dependency scanning.</li>
+<li>Container image build.</li>
+<li>Image publication.</li>
+</ul>
+<p>The application repository retains its service-specific configuration, while the platform team manages the shared implementation.</p>
+<p>This pattern reduces duplication and makes it easier to improve delivery standards across multiple services. Azure DevOps supports repository resources and YAML template reuse; see the <a href="https://learn.microsoft.com/en-us/azure/devops/pipelines/process/templates?view=azure-devops">Azure Pipelines documentation</a>.</p>
+<h3 id="394-repository-onboarding-workflow">3.9.4 Repository onboarding workflow</h3>
+<p>A mature platform can automate the creation and configuration of new service repositories.</p>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p><strong>Figure 3.10 — Automated microservice repository onboarding</strong></p>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Developer requests a new microservice</strong></p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Repository provisioning</strong></p>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig--green ak-fig__ink">Create repository from approved template</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__grid ak-fig__grid--2 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--purple ak-fig--tint ak-fig--p3">
+        <p><strong>Configure governance</strong></p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--purple ak-fig__ink">Branch policies, permissions, reviewers</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p3">
+        <p><strong>Configure CI/CD</strong></p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--amber ak-fig__ink">Pipeline templates and service connections</p>
+      </div>
+    </div>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Connect deployment configuration</strong></p>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Register Helm and GitOps configuration</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Ready for development</strong></p>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig--green ak-fig__ink">Service team can begin implementation</p>
+  </div>
+</div>
+
+<p>This onboarding workflow becomes particularly valuable when an organization manages dozens or hundreds of services. Instead of asking every team to learn repository administration, the platform provides a standardized and repeatable path.</p>
+<hr />
+<h2 id="310-practical-azure-devops-repository-implementation">3.10 Practical Azure DevOps Repository Implementation</h2>
+<p>This section brings the concepts together using Azure Repos and Azure Pipelines.</p>
+<p>Assume an organization is onboarding a new <code>customer-service</code> microservice.</p>
+<h3 id="3101-create-the-repository">3.10.1 Create the repository</h3>
+<p>Create an Azure Repos Git repository:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>customer-service
+</span></code></pre></div>
+<p>Configure the default branch:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>main
+</span></code></pre></div>
+<p>Apply the repository baseline:</p>
+<ul>
+<li>Restrict direct pushes to <code>main</code>.</li>
+<li>Require pull requests.</li>
+<li>Require reviewer approval.</li>
+<li>Enable build validation.</li>
+<li>Require resolution of review comments.</li>
+<li>Configure repository permissions.</li>
+<li>Add a README and pull request template.</li>
+</ul>
+<h3 id="3102-configure-branch-policies">3.10.2 Configure branch policies</h3>
+<p>A suggested configuration for a business-critical service:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Protected branch</td>
+<td><code>main</code></td>
+</tr>
+<tr>
+<td>Minimum reviewers</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Creator approval counts</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Reset approval on new changes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Build validation</td>
+<td>Required</td>
+</tr>
+<tr>
+<td>Linked work items</td>
+<td>Required</td>
+</tr>
+<tr>
+<td>Comment resolution</td>
+<td>Required</td>
+</tr>
+<tr>
+<td>Direct push</td>
+<td>Restricted</td>
+</tr>
+<tr>
+<td>Policy bypass</td>
+<td>Restricted administrators only</td>
+</tr>
+</tbody>
+</table>
+<p>These are example settings, not universal requirements. Reviewer counts and approval requirements should be adjusted to the service's criticality and organizational governance model.</p>
+<p>Azure Repos provides branch policy controls for these requirements. (<a href="https://learn.microsoft.com/azure/devops/repos/git/branch-policies?view=azure-devops">Set and manage branch policies - Azure Repos</a>; <a href="https://learn.microsoft.com/en-us/azure/devops/repos/git/branch-policies-overview?view=azure-devops">Branch policies - Azure Repos</a>)</p>
+<h3 id="3103-establish-the-ci-pipeline-entry-point">3.10.3 Establish the CI pipeline entry point</h3>
+<p>The application repository should contain a lightweight pipeline definition that references centrally managed templates.</p>
+<p>For example:</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># azure-pipelines.yml</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="nt">trigger</span><span class="p">:</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">  </span><span class="nt">branches</span><span class="p">:</span>
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">    </span><span class="nt">include</span><span class="p">:</span>
+</span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">main</span>
+</span><span id="__span-10-7"><a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
+</span><span id="__span-10-8"><a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="nt">pr</span><span class="p">:</span>
+</span><span id="__span-10-9"><a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="w">  </span><span class="nt">branches</span><span class="p">:</span>
+</span><span id="__span-10-10"><a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="w">    </span><span class="nt">include</span><span class="p">:</span>
+</span><span id="__span-10-11"><a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">main</span>
+</span><span id="__span-10-12"><a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>
+</span><span id="__span-10-13"><a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="nt">resources</span><span class="p">:</span>
+</span><span id="__span-10-14"><a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="w">  </span><span class="nt">repositories</span><span class="p">:</span>
+</span><span id="__span-10-15"><a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">repository</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">platformTemplates</span>
+</span><span id="__span-10-16"><a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a><span class="w">      </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">git</span>
+</span><span id="__span-10-17"><a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a><span class="w">      </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Platform/platform-pipeline-templates</span>
+</span><span id="__span-10-18"><a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a><span class="w">      </span><span class="nt">ref</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">refs/heads/main</span>
+</span><span id="__span-10-19"><a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a>
+</span><span id="__span-10-20"><a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a><span class="nt">extends</span><span class="p">:</span>
+</span><span id="__span-10-21"><a id="__codelineno-10-21" name="__codelineno-10-21" href="#__codelineno-10-21"></a><span class="w">  </span><span class="nt">template</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">templates/microservice-ci.yml@platformTemplates</span>
+</span><span id="__span-10-22"><a id="__codelineno-10-22" name="__codelineno-10-22" href="#__codelineno-10-22"></a><span class="w">  </span><span class="nt">parameters</span><span class="p">:</span>
+</span><span id="__span-10-23"><a id="__codelineno-10-23" name="__codelineno-10-23" href="#__codelineno-10-23"></a><span class="w">    </span><span class="nt">serviceName</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">customer-service</span>
+</span><span id="__span-10-24"><a id="__codelineno-10-24" name="__codelineno-10-24" href="#__codelineno-10-24"></a><span class="w">    </span><span class="nt">buildType</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dotnet</span>
+</span><span id="__span-10-25"><a id="__codelineno-10-25" name="__codelineno-10-25" href="#__codelineno-10-25"></a><span class="w">    </span><span class="nt">dockerfilePath</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Dockerfile</span>
+</span></code></pre></div>
+<p>The shared template should implement the organization's approved build and validation stages. The exact parameters and template paths must match the actual repository structure and Azure DevOps project configuration.</p>
+<p>A production implementation should also consider:</p>
+<ul>
+<li>Pinning shared templates to controlled versions or tags rather than relying indefinitely on a moving branch.</li>
+<li>Restricting who can modify shared templates.</li>
+<li>Validating changes to templates before promoting them.</li>
+<li>Ensuring that pull request validation does not publish production release artifacts.</li>
+<li>Separating build permissions from deployment permissions.</li>
+</ul>
+<h3 id="3104-connect-the-gitops-repository">3.10.4 Connect the GitOps repository</h3>
+<p>After a successful CI build, the pipeline publishes the container image to Azure Container Registry.</p>
+<p>For example:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>myregistry.azurecr.io/customer-service:1.4.2-build.1058
+</span></code></pre></div>
+<p>The delivery workflow then creates a change in the GitOps repository to update the desired image version for the target environment.</p>
+<p>An illustrative values file:</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># applications/customer-service/dev/values.yaml</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="nt">image</span><span class="p">:</span>
+</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">  </span><span class="nt">repository</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">myregistry.azurecr.io/customer-service</span>
+</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="w">  </span><span class="nt">tag</span><span class="p">:</span><span class="w"> </span><span class="s">"1.4.2-build.1058"</span>
+</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
+</span><span id="__span-12-7"><a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="nt">replicaCount</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+</span><span id="__span-12-8"><a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>
+</span><span id="__span-12-9"><a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="nt">service</span><span class="p">:</span>
+</span><span id="__span-12-10"><a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="w">  </span><span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8080</span>
+</span></code></pre></div>
+<p>For stronger immutability, the deployment process can use the image digest instead of relying only on a tag.</p>
+<p>The GitOps change should be reviewed and merged according to the environment's promotion policy. Argo CD then observes the desired state and reconciles the cluster.</p>
+<h3 id="3105-repository-to-deployment-lifecycle">3.10.5 Repository-to-deployment lifecycle</h3>
+<p>The resulting process is:</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Repository or system</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Application repository</td>
+<td>Developer commits code</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Azure Repos</td>
+<td>Pull request review</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Azure Pipelines</td>
+<td>Build and test</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Azure Container Registry</td>
+<td>Store container image</td>
+</tr>
+<tr>
+<td>5</td>
+<td>GitOps repository</td>
+<td>Record deployment version</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Argo CD</td>
+<td>Reconcile desired state</td>
+</tr>
+<tr>
+<td>7</td>
+<td>AKS</td>
+<td>Run the application</td>
+</tr>
+</tbody>
+</table>
+<p>This is the foundation for the CI/CD architecture explored in the previous chapter. Chapter 4 will examine how to implement the build pipeline itself.</p>
+<h2 id="311-common-repository-management-mistakes">3.11 Common Repository Management Mistakes</h2>
+<p>Repository design problems often become visible only after an organization has accumulated many services and teams.</p>
+<p>The following practices should be avoided.</p>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>Impact</th>
+<th>Better approach</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One repository for every application without clear boundaries</td>
+<td>Teams become coupled</td>
+<td>Define ownership and change boundaries</td>
+</tr>
+<tr>
+<td>Too many long-lived branches</td>
+<td>Merge conflicts and delayed integration</td>
+<td>Use short-lived branches</td>
+</tr>
+<tr>
+<td>Direct commits to <code>main</code></td>
+<td>Unreviewed production changes</td>
+<td>Require pull requests</td>
+</tr>
+<tr>
+<td>No automated validation</td>
+<td>Defects reach integration branches</td>
+<td>Require build and test policies</td>
+</tr>
+<tr>
+<td>Pipeline logic duplicated everywhere</td>
+<td>Inconsistent delivery practices</td>
+<td>Use shared, versioned templates</td>
+</tr>
+<tr>
+<td>Secrets committed to Git</td>
+<td>Credential exposure</td>
+<td>Use an approved secrets manager</td>
+</tr>
+<tr>
+<td>Mutable image tags</td>
+<td>Uncertain deployment identity</td>
+<td>Use immutable versions or digests</td>
+</tr>
+<tr>
+<td>Application and environment configuration mixed without clear ownership</td>
+<td>Difficult promotion and auditing</td>
+<td>Define source and GitOps responsibilities</td>
+</tr>
+<tr>
+<td>Unrestricted policy bypass</td>
+<td>Governance can be circumvented</td>
+<td>Restrict and audit exceptions</td>
+</tr>
+<tr>
+<td>No repository ownership documentation</td>
+<td>Slow incident response</td>
+<td>Define service and repository owners</td>
+</tr>
+</tbody>
+</table>
+<p>A common mistake deserves special attention: <strong>using Git branching to manage environments</strong>.</p>
+<p>For example, some teams maintain long-lived <code>dev</code>, <code>test</code>, and <code>prod</code> branches in every application repository. This can work in some release models, but it often creates unnecessary branch synchronization and makes it difficult to identify which exact artifact is running in each environment.</p>
+<p>In a GitOps model, a cleaner approach is often to keep application source code on a primary development branch and manage environment-specific desired state in the GitOps repository.</p>
+<h2 id="312-enterprise-repository-design-checklist">3.12 Enterprise Repository Design Checklist</h2>
+<p>Use this checklist when creating or reviewing a microservice repository strategy.</p>
+<p><strong>Repository readiness review</strong></p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Repository model selected and documented</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Service ownership and maintainers identified</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Standard repository structure established</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Default branch and naming conventions defined</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Pull request workflow documented</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Branch policies enabled for protected branches</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Build validation and automated tests configured</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Security scanning integrated where required</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Secrets excluded from source control</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Application and deployment configuration responsibilities defined</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Container image versioning strategy established</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Release traceability implemented</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Shared pipeline templates versioned and governed</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Repository onboarding process documented</li>
+</ul>
+<h2 id="313-chapter-summary">3.13 Chapter Summary</h2>
+<p>Source control is the foundation of an enterprise microservices delivery platform. Repository design affects team autonomy, pipeline automation, release traceability, and the ability to govern software delivery consistently.</p>
+<p>The main principles from this chapter are:</p>
+<ol>
+<li>Choose a repository model based on ownership, collaboration, and operational requirements.</li>
+<li>Prefer independent service ownership where services are independently developed and deployed.</li>
+<li>Establish a consistent repository structure for application code, tests, build definitions, and documentation.</li>
+<li>Use short-lived branches and pull requests to control changes.</li>
+<li>Protect critical branches through automated validation and reviewer policies.</li>
+<li>Separate application source code from environment-specific deployment configuration when using GitOps.</li>
+<li>Use immutable image references and maintain a traceable release history.</li>
+<li>Standardize repository creation, governance, and CI/CD templates through the platform engineering function.</li>
+</ol>
+<p>The intended result is a repository ecosystem where teams can develop and release independently without sacrificing enterprise security, consistency, or operational control.</p>
+<h2 id="314-knowledge-check">3.14 Knowledge Check</h2>
+<p>Test your understanding of the chapter.</p>
+<p><strong>Chapter 3 assessment</strong></p>
+<p><strong>1. Which repository model provides independent source control and release lifecycles for each microservice?</strong></p>
+<ul>
+<li>A. Monorepo</li>
+<li>B. Polyrepo</li>
+<li>C. Single shared application repository</li>
+<li>D. One branch per environment</li>
+</ul>
+<details><summary>Answer</summary>
+
+**B. Polyrepo** Polyrepo provides separate repositories, allowing service teams to manage source code and releases independently.
+
+</details>
+
+<p><strong>2. What is the primary purpose of a pull request?</strong></p>
+<ul>
+<li>A. Store container images</li>
+<li>B. Replace automated tests</li>
+<li>C. Review and validate changes before merging</li>
+<li>D. Deploy directly to production</li>
+</ul>
+<details><summary>Answer</summary>
+
+**C. Review and validate changes before merging** Pull requests provide a controlled review and validation process before changes enter protected branches.
+
+</details>
+
+<p><strong>3. Where should environment-specific desired deployment state generally live in a GitOps architecture?</strong></p>
+<ul>
+<li>A. In developer workstations</li>
+<li>B. In the GitOps repository</li>
+<li>C. Inside the container image</li>
+<li>D. Only in the Kubernetes cluster</li>
+</ul>
+<details><summary>Answer</summary>
+
+**B. In the GitOps repository** The GitOps repository stores the version-controlled desired state that Argo CD uses to reconcile the cluster.
+
+</details>
+
+<p><strong>4. Why should production deployments avoid relying only on the latest image tag?</strong></p>
+<ul>
+<li>A. It increases build time</li>
+<li>B. It prevents Helm from working</li>
+<li>C. It makes the exact deployed artifact difficult to identify</li>
+<li>D. It disables Kubernetes scaling</li>
+</ul>
+<details><summary>Answer</summary>
+
+**C. It makes the exact deployed artifact difficult to identify** Mutable tags can point to different image content over time. Immutable versions or digests improve deployment traceability.
+
+</details>
+
+<p><strong>5. What is the main benefit of centrally managed pipeline templates?</strong></p>
+<ul>
+<li>A. Every service must use the same programming language</li>
+<li>B. Teams can share and govern common delivery logic</li>
+<li>C. Repositories no longer need build files</li>
+<li>D. Pull requests are no longer required</li>
+</ul>
+<details><summary>Answer</summary>
+
+**B. Teams can share and govern common delivery logic** Shared templates reduce duplication and allow the platform team to maintain consistent delivery standards.
+
+</details>
+
+<h2 id="references-and-further-reading">References and Further Reading</h2>
+<p>The following official documentation provides additional technical detail:</p>
+<ol>
+<li><a href="https://learn.microsoft.com/en-us/azure/devops/repos/git/branch-policies-overview?view=azure-devops">Azure Repos — Branch policies overview</a> — Microsoft Learn.</li>
+<li><a href="https://learn.microsoft.com/azure/devops/repos/git/branch-policies?view=azure-devops">Azure Repos — Set and manage branch policies</a> — Microsoft Learn.</li>
+<li><a href="https://learn.microsoft.com/en-us/azure/devops/repos/git/about-pull-requests?view=azure-devops">Azure Repos — Pull requests and permissions</a> — Microsoft Learn.</li>
+<li><a href="https://learn.microsoft.com/en-us/azure/devops/repos/git/secure-repositories-pull-requests?view=azure-devops">Azure Repos — Secure repositories and pull requests</a> — Microsoft Learn.</li>
+<li><a href="https://learn.microsoft.com/en-us/azure/devops/pipelines/process/templates?view=azure-devops">Azure Pipelines — YAML templates</a> — Microsoft Learn.</li>
+<li><a href="https://github.com/argoproj/argo-cd/blob/master/docs/index.md">Argo CD — Official documentation</a> — Argo Project.</li>
+</ol>
+<hr />
+<h2 id="next-chapter">Next Chapter</h2>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <span class="ak-fig__badge ak-fig--blue">Chapter 4</span>
+  <p class="ak-fig__title ak-fig__title--lg">Building CI Pipelines with Azure DevOps</p>
+  <p><strong>From source code to validated container images</strong></p>
+  <p>The next chapter moves from repository management into the implementation of continuous integration.</p>
+  <p>Topics will include:</p>
+  <ul><li>Azure Pipelines architecture and YAML fundamentals.</li><li>Multi-stage pipeline design.</li><li>Build and test automation across .NET, Java, Python, and Node.js.</li><li>Docker image construction and optimization.</li><li>Azure Container Registry integration.</li><li>Pipeline templates, variables, and reusable stages.</li><li>Security scanning and artifact publishing.</li><li>Build validation and quality gates.</li></ul>
+</div>
+
+<p>The next logical step is to build the CI pipeline that consumes the repositories designed in this chapter and produces versioned, deployable container images.</p>
+
+
+
+
+
+
+
+
+
+  
+
+
+
+
+                
+  
+
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../2-enterprise-ci-cd-architecture/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Enterprise CI/CD Architecture">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Enterprise CI/CD Architecture
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../4-building-ci-pipelines-azure/" class="md-footer__link md-footer__link--next" aria-label="Next: Building CI Pipelines with Azure DevOps">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Building CI Pipelines with Azure DevOps
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      &copy; Copyright 2018–2026 <a href="https://anjikeesari.com/"  target="_blank" rel="noopener">Anji Keesari</a> - All Rights Reserved
+
+    </div>
+  
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/akeesari" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M202.1 328.7c0 20.9-10.9 55.1-36.7 55.1s-36.7-34.2-36.7-55.1 10.9-55.1 36.7-55.1 36.7 34.2 36.7 55.1M496 278.2c0 31.9-3.2 65.7-17.5 95-37.9 76.6-142.1 74.8-216.7 74.8-75.8 0-186.2 2.7-225.6-74.8-14.6-29-20.2-63.1-20.2-95 0-41.9 13.9-81.5 41.5-113.6-5.2-15.8-7.7-32.4-7.7-48.8 0-21.5 4.9-32.3 14.6-51.8 45.3 0 74.3 9 108.8 36 29-6.9 58.8-10 88.7-10 27 0 54.2 2.9 80.4 9.2 34-26.7 63-35.2 107.8-35.2 9.8 19.5 14.6 30.3 14.6 51.8 0 16.4-2.6 32.7-7.7 48.2 27.5 32.4 39 72.3 39 114.2m-64.3 50.5c0-43.9-26.7-82.6-73.5-82.6-18.9 0-37 3.4-56 6-14.9 2.3-29.8 3.2-45.1 3.2-15.2 0-30.1-.9-45.1-3.2-18.7-2.6-37-6-56-6-46.8 0-73.5 38.7-73.5 82.6 0 87.8 80.4 101.3 150.4 101.3h48.2c70.3 0 150.6-13.4 150.6-101.3m-82.6-55.1c-25.8 0-36.7 34.2-36.7 55.1s10.9 55.1 36.7 55.1 36.7-34.2 36.7-55.1-10.9-55.1-36.7-55.1"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/in/anjikeesari" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://medium.com/@anjkeesari" target="_blank" rel="noopener" title="medium.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M369.4 32c43.4 0 78.6 35.2 78.6 78.6v83.8c-1.9-.1-3.8-.2-5.7-.2h-.4c-10 0-22.3 2.4-31.1 6.8-10 4.6-18.7 11.5-26 20.6-11.8 14.6-18.9 34.3-20.6 56.4-.1.7-.1 1.3-.2 2s-.1 1.2-.1 1.9c-.1 1.2-.1 2.4-.1 3.6 0 1.9-.1 3.8 0 5.8 1.2 50.1 28.2 90.2 76.3 90.2 2.7 0 5.3-.1 7.9-.4v20.4c0 43.4-35.2 78.6-78.6 78.6L78.6 480C35.2 480 0 444.8 0 401.4V110.6C0 67.2 35.2 32 78.6 32zM82.3 138.9l.3.1c13.2 3 19.8 7.4 19.8 23.4v187.2c0 16-6.7 20.4-19.9 23.4l-.3.1v2.8H135v-2.8l-.3-.1c-13.2-3-19.9-7.4-19.9-23.4V173.3l86.1 202.5h4.9l88.6-208.2v186.6c-1.1 12.6-7.8 16.5-19.7 19.2l-.3.1v2.7h91.9v-2.7l-.3-.1c-11.9-2.7-18.7-6.6-19.9-19.2l-.1-191.8h.1c0-16 6.7-20.4 19.9-23.4l.3-.1v-2.7h-72.2l-67 157.4-67-157.4H82.3zM448 340.3c-25.1-7.4-43-35.1-41.2-67.8h41.1v67.8zm-6.4-135.6c2.3 0 4.4.3 6.4.9V263h-40.2c1.5-33.6 13.6-57.9 33.8-58.3"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.youtube.com/@anji.keesari" target="_blank" rel="noopener" title="www.youtube.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M549.7 124.1c-6.2-23.7-24.8-42.3-48.3-48.6C458.9 64 288.1 64 288.1 64S117.3 64 74.7 75.5c-23.5 6.3-42 24.9-48.3 48.6C15 167 15 256.4 15 256.4s0 89.4 11.4 132.3c6.3 23.6 24.8 41.5 48.3 47.8C117.3 448 288.1 448 288.1 448s170.8 0 213.4-11.5c23.5-6.3 42-24.2 48.3-47.8 11.4-42.9 11.4-132.3 11.4-132.3s0-89.4-11.4-132.3zM232.2 337.6V175.2l142.7 81.2z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://twitter.com" target="_blank" rel="noopener" title="twitter.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M459.4 151.7c.3 4.5.3 9.1.3 13.6 0 138.7-105.6 298.6-298.6 298.6-59.5 0-114.7-17.2-161.1-47.1 8.4 1 16.6 1.3 25.3 1.3 49.1 0 94.2-16.6 130.3-44.8-46.1-1-84.8-31.2-98.1-72.8 6.5 1 13 1.6 19.8 1.6 9.4 0 18.8-1.3 27.6-3.6-48.1-9.7-84.1-52-84.1-103v-1.3c14 7.8 30.2 12.7 47.4 13.3-28.3-18.8-46.8-51-46.8-87.4 0-19.5 5.2-37.4 14.3-53C87.4 130.8 165 172.4 252.1 176.9c-1.6-7.8-2.6-15.9-2.6-24C249.5 95.1 296.3 48 354.4 48c30.2 0 57.5 12.7 76.7 33.1 23.7-4.5 46.5-13.3 66.6-25.3-7.8 24.4-24.4 44.8-46.1 57.8 21.1-2.3 41.6-8.1 60.4-16.2-14.3 20.8-32.2 39.3-52.6 54.3"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["content.code.copy", "content.code.annotate", "navigation.indexes", "navigation.footer", "content.tooltips", "navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "navigation.instant", "navigation.tracking", "header.autohide", "search.highlight", "search.share", "search.suggest", "toc.follow"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.c21346df.min.js"></script>
+      
+        <script src="../../../javascripts/extra.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

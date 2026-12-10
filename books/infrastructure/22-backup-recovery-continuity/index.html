@@ -1,0 +1,6166 @@
+<!-- Elements added to main will be displayed on all pages -->
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Portfolio and technical blog of Anji Keesari, Cloud Architect: articles on Azure, Kubernetes, DevOps, Terraform and software architecture.">
+      
+      
+        <meta name="author" content="Anji Keesari">
+      
+      
+        <link rel="canonical" href="https://anjikeesari.com/books/infrastructure/22-backup-recovery-continuity/">
+      
+      
+        <link rel="prev" href="../21-high-availability-disaster-recovery/">
+      
+      
+        <link rel="next" href="../23-upgrades-maintenance-lifecycle/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/ak-logo.ico">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+    
+    
+      
+        <title>Backup, Recovery, and Business Continuity for AKS - Anji Keesari</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+  
+
+
+  
+  
+
+<script id="__analytics">function __md_analytics(){function e(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],e("js",new Date),e("config","G-LJDPP0N88G"),document.addEventListener("DOMContentLoaded",(function(){document.forms.search&&document.forms.search.query.addEventListener("blur",(function(){this.value&&e("event","search",{search_term:this.value})}));document$.subscribe((function(){var t=document.forms.feedback;if(void 0!==t)for(var a of t.querySelectorAll("[type=submit]"))a.addEventListener("click",(function(a){a.preventDefault();var n=document.location.pathname,d=this.getAttribute("data-md-value");e("event","feedback",{page:n,data:d}),t.firstElementChild.disabled=!0;var r=t.querySelector(".md-feedback__note [data-md-value='"+d+"']");r&&(r.hidden=!1)})),t.hidden=!1})),location$.subscribe((function(t){e("config","G-LJDPP0N88G",{page_path:t.pathname})}))}));var t=document.createElement("script");t.async=!0,t.src="https://www.googletagmanager.com/gtag/js?id=G-LJDPP0N88G",document.getElementById("__analytics").insertAdjacentElement("afterEnd",t)}</script>
+  
+    <script>"undefined"!=typeof __md_analytics&&__md_analytics()</script>
+  
+
+    
+    
+  
+  
+  
+  <script>try{var s=JSON.parse(localStorage.getItem("ak-reader")||"{}"),d=document.documentElement;["font","tone","width","focus"].forEach(function(k){if(s[k])d.setAttribute("data-ak-"+k,s[k])});if(s.size)d.style.setProperty("--ak-read-size",s.size+"px")}catch(e){}</script>
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chapter-22-backup-recovery-and-business-continuity-for-aks" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="Anji Keesari" class="md-header__button md-logo" aria-label="Anji Keesari" data-md-component="logo">
+      
+  <img src="../../../assets/images/ak-logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Anji Keesari
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Backup, Recovery, and Business Continuity for AKS
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="blue"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="blue"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6m0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4M7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../about/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  About
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../research/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Research
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Books
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../awards/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Awards
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../articles/1-article-collection/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Articles
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../developertools/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Tools
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../resources/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Resources
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../contact/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Contact
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Anji Keesari" class="md-nav__button md-logo" aria-label="Anji Keesari" data-md-component="logo">
+      
+  <img src="../../../assets/images/ak-logo.png" alt="logo">
+
+    </a>
+    Anji Keesari
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Home
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../about/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    About
+    
+  </span>
+  
+
+              
+            </a>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            About
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../research/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Research
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            Research
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../research/publications/algo-trading/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Published
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            Published
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../research/publications/messaging-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    High-Throughput Cloud-Native Messaging
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../research/publications/ai-agent-microservices-integration/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    In Progress
+    
+  </span>
+  
+
+              
+            </a>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            In Progress
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../" class="md-nav__link ">
+              
+                <span class="md-ellipsis">← All books</span>
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            Books
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+                  
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Building Scalable Kubernetes Infrastructure
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_4" id="__nav_4_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            Building Scalable Kubernetes Infrastructure
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_4_2" id="__nav_4_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Getting started
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            Getting started
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../toc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Table of Contents
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4_4_3" id="__nav_4_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Chapters
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_4_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            Chapters
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../1-enterprise-microservices-infrastructure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Introduction to Enterprise Microservices Infrastructure
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2-azure-landing-zones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Architecture and Enterprise Landing Zones
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../3-azure-networking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Networking Architecture for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../4-identity-security-governance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Enterprise Identity, Security, and Governance Foundations
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../5-terraform-fundamentals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Terraform Fundamentals for Azure Infrastructure
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../6-terraform-modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Enterprise Terraform Module Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../7-terraform-state/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Terraform State Management and Environment Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../8-terraform-cicd-governance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Terraform CI/CD and Infrastructure Governance
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9-kubernetes-aks-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Kubernetes and Azure Kubernetes Service Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-enterprise-aks-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Designing Enterprise AKS Infrastructure
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-provisioning-aks-terraform/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Provisioning AKS with Terraform
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12-aks-networking-traffic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Networking and Traffic Management
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13-aks-traffic-ingress/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Application Traffic and Ingress Infrastructure
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../14-aks-security-identity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Security and Identity Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../15-aks-platform-extensions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Platform Extensions and Cluster Configuration
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../16-container-registry-images/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Container Registry and Image Management for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../17-storage-databases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Storage, Databases, and Persistent Data for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../18-observability-monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Observability and Monitoring for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../19-secrets-configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Secrets Management and Configuration for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../20-autoscaling-performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Autoscaling and Performance Optimization for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../21-high-availability-disaster-recovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    High Availability and Disaster Recovery for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    Backup, Recovery, and Business Continuity for AKS
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    Backup, Recovery, and Business Continuity for AKS
+    
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#221-introduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.1 Introduction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#222-backup-recovery-and-business-continuity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.2 Backup, Recovery, and Business Continuity
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#223-defining-backup-and-recovery-requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.3 Defining Backup and Recovery Requirements
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#224-azure-backup-for-aks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.4 Azure Backup for AKS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#225-protecting-kubernetes-configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.5 Protecting Kubernetes Configuration
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#226-protecting-persistent-volumes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.6 Protecting Persistent Volumes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#227-database-backup-and-point-in-time-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.7 Database Backup and Point-in-Time Recovery
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#228-protecting-azure-storage-and-application-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.8 Protecting Azure Storage and Application Files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#229-protecting-container-images-and-deployment-artifacts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.9 Protecting Container Images and Deployment Artifacts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2210-protecting-secrets-certificates-and-identities" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.10 Protecting Secrets, Certificates, and Identities
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2211-protecting-terraform-state-and-infrastructure-definitions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.11 Protecting Terraform State and Infrastructure Definitions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2212-cross-region-backup-and-recovery-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.12 Cross-Region Backup and Recovery Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2213-restore-strategies-for-common-failure-scenarios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.13 Restore Strategies for Common Failure Scenarios
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2214-automating-backup-and-recovery-with-azure-devops" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.14 Automating Backup and Recovery with Azure DevOps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2215-backup-security-and-governance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.15 Backup Security and Governance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2216-recovery-testing-and-business-continuity-exercises" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.16 Recovery Testing and Business Continuity Exercises
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2217-enterprise-backup-and-recovery-reference-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.17 Enterprise Backup and Recovery Reference Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2218-production-backup-and-recovery-checklist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.18 Production Backup and Recovery Checklist
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2219-chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.19 Chapter Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2220-official-references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.20 Official References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../23-upgrades-maintenance-lifecycle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Upgrades, Maintenance, and Lifecycle Management
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../24-troubleshooting-production-support/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Troubleshooting and Production Support
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../25-cost-optimization-finops/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Cost Optimization and FinOps
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../26-platform-engineering-reference-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Enterprise AKS Platform Engineering and Reference Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../awards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Awards
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Articles
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Articles
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/1-article-collection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Articles
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20261120.1-aks-github-actions-runners/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Self-Hosted GitHub Runners on AKS with ARC
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20251113.1-aks-workload-identity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Pod Connection to PostgreSQL
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240325.1-cronjob/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Kubernetes CronJob
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240323.1-redis-connection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Connecting to Azure Cache for Redis
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240302.1-alerts-cpu-memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Setup Azure Monitor Alerts for CPU & Memory Spikes
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240218.1-build-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Running Azure DevOps Private Agents in AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/mkdocs-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Create Website using Material for MkDocs
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/app-availability-alert/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Application Availability Alerts Setup
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/azure-log-alerts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Log Alerts Setup
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/keycloak/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Getting Started with Keycloak
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/drupal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Getting Started with Drupal
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/docker-fundamentals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Exploring Docker Fundamentals
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/dev-containers-introduction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    What are Development Containers?
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/dev-containers-local-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Developing Applications inside a Dev Containers
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/pv-pvc-stuck/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Delete PV and PVC stuck in terminating state
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/namespace-stuck/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Kubernetes Namespace Stuck
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/git-reset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Undoing changes with git reset
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/hide-full-path/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Hiding the Full path in VSCode Terminal
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/app-service-publishing-profile/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Interacting with Azure App Service
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/single-sign-on/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Single Sign-On - Introduction
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/oatuh2.0-flows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Single Sign-On - OAuth 2.0 flows
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/mac-terminal-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Setting up Mac Terminal with Oh-My-Zsh
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/windows-terminal-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Setting up Windows Terminal with Oh-My-Posh
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../developertools/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Tools
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Tools
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_2" id="__nav_7_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Setup Guides
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_2">
+            <span class="md-nav__icon md-icon"></span>
+            Setup Guides
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/software/workstation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Workstation
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/software/windows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Windows
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/software/mac/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    macOS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/tools/network-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Network Tools
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_4" id="__nav_7_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    AI Engineering
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_4">
+            <span class="md-nav__icon md-icon"></span>
+            AI Engineering
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/ai-engineering/ai-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Concepts
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/ai-engineering/ai-learning-roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Learning Roadmap
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/ai-engineering/ai-technology-stack/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Tech Stack
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_5" id="__nav_7_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Cheat Sheets
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_5">
+            <span class="md-nav__icon md-icon"></span>
+            Cheat Sheets
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/git-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Git
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/dotnet-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    .NET CLI
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/dockerfile-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Dockerfile
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/docker-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Docker
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/docker-compose-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Docker Compose
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/kubectl-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Kubectl
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/helm-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Helm
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/argocd-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    ArgoCD
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/terraform-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Terraform
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/az-cli-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure CLI
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/az-acr-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure ACR
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/postgresql-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    PostgreSQL
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/redis-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Redis
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/dig-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Dig
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/cloud-compare-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Cloud Compare
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../resources/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Resources
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Resources
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_8_2" id="__nav_8_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Video Tutorials
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_2">
+            <span class="md-nav__icon md-icon"></span>
+            Video Tutorials
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../resources/azure-cloud/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Reference Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../resources/webapi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    .NET Core Web API
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../contact/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Contact
+    
+  </span>
+  
+
+              
+            </a>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            Contact
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#221-introduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.1 Introduction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#222-backup-recovery-and-business-continuity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.2 Backup, Recovery, and Business Continuity
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#223-defining-backup-and-recovery-requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.3 Defining Backup and Recovery Requirements
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#224-azure-backup-for-aks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.4 Azure Backup for AKS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#225-protecting-kubernetes-configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.5 Protecting Kubernetes Configuration
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#226-protecting-persistent-volumes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.6 Protecting Persistent Volumes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#227-database-backup-and-point-in-time-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.7 Database Backup and Point-in-Time Recovery
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#228-protecting-azure-storage-and-application-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.8 Protecting Azure Storage and Application Files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#229-protecting-container-images-and-deployment-artifacts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.9 Protecting Container Images and Deployment Artifacts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2210-protecting-secrets-certificates-and-identities" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.10 Protecting Secrets, Certificates, and Identities
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2211-protecting-terraform-state-and-infrastructure-definitions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.11 Protecting Terraform State and Infrastructure Definitions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2212-cross-region-backup-and-recovery-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.12 Cross-Region Backup and Recovery Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2213-restore-strategies-for-common-failure-scenarios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.13 Restore Strategies for Common Failure Scenarios
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2214-automating-backup-and-recovery-with-azure-devops" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.14 Automating Backup and Recovery with Azure DevOps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2215-backup-security-and-governance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.15 Backup Security and Governance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2216-recovery-testing-and-business-continuity-exercises" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.16 Recovery Testing and Business Continuity Exercises
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2217-enterprise-backup-and-recovery-reference-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.17 Enterprise Backup and Recovery Reference Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2218-production-backup-and-recovery-checklist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.18 Production Backup and Recovery Checklist
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2219-chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.19 Chapter Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2220-official-references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        22.20 Official References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+  
+    
+    <span class="ak-reading" hidden
+      
+      ></span>
+    
+<div class="ak-progress" aria-hidden="true"><span></span></div>
+<div class="ak-reader" data-ak-reader>
+  <div class="ak-reader__panel" id="ak-reader-panel" role="dialog" aria-label="Reading settings" hidden>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Text size</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-act="smaller" aria-label="Smaller text">A&minus;</button>
+        <button type="button" data-act="larger" aria-label="Larger text" class="ak-reader__big">A+</button>
+      </div>
+    </div>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Font</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-set="font" data-val="" class="ak-reader__serif">Serif</button>
+        <button type="button" data-set="font" data-val="sans">Sans</button>
+      </div>
+    </div>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Page</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-set="tone" data-val="light">Light</button>
+        <button type="button" data-set="tone" data-val="sepia">Sepia</button>
+        <button type="button" data-set="tone" data-val="dark">Dark</button>
+      </div>
+    </div>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Width</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-set="width" data-val="narrow">Narrow</button>
+        <button type="button" data-set="width" data-val="medium">Medium</button>
+        <button type="button" data-set="width" data-val="">Wide</button>
+      </div>
+    </div>
+    <button type="button" data-act="reset" class="ak-reader__reset">Reset to default</button>
+  </div>
+  
+  <button type="button" class="ak-reader__btn" data-act="listen" aria-pressed="false" title="Listen to this chapter" aria-label="Listen to this chapter" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 1c-5 0-9 4-9 9v7a3 3 0 0 0 3 3h3v-8H5v-2a7 7 0 0 1 7-7 7 7 0 0 1 7 7v2h-4v8h3a3 3 0 0 0 3-3v-7c0-5-4.03-9-9-9"/></svg></button>
+  <button type="button" class="ak-reader__btn" data-act="panel" aria-expanded="false" aria-controls="ak-reader-panel" title="Reading settings">Aa</button>
+  <button type="button" class="ak-reader__btn" data-act="focus" aria-pressed="false" title="Focus mode (Esc to leave)">
+    <span class="ak-reader__on"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 5h5v2H7v3H5zm9 0h5v5h-2V7h-3zm3 9h2v5h-5v-2h3zm-7 3v2H5v-5h2v3z"/></svg></span>
+    <span class="ak-reader__off"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14 14h5v2h-3v3h-2zm-9 0h5v5H8v-3H5zm3-9h2v5H5V8h3zm11 3v2h-5V5h2v3z"/></svg></span>
+  </button>
+</div>
+  
+  
+  
+    
+                  
+
+
+
+<h1 id="chapter-22-backup-recovery-and-business-continuity-for-aks">Chapter-22: Backup, Recovery, and Business Continuity for AKS</h1>
+<p><em>An Enterprise Guide to Kubernetes Backup, Persistent Data Protection, Azure Backup, Recovery Automation, and Business Continuity</em></p>
+<h2 id="221-introduction">22.1 Introduction</h2>
+<p>High availability helps an application continue running when infrastructure fails. Disaster recovery helps restore service after a major disruption. Backup and recovery provide another essential capability: the ability to recover data and application configuration after accidental deletion, corruption, ransomware, failed deployments, or infrastructure loss.</p>
+<p>These capabilities solve different problems.</p>
+<p>Consider a production AKS environment hosting several microservices:</p>
+<ul>
+<li>A developer accidentally deletes a Kubernetes namespace.</li>
+<li>A deployment introduces a faulty configuration.</li>
+<li>A database migration corrupts application data.</li>
+<li>A persistent volume is deleted.</li>
+<li>A security incident compromises application credentials.</li>
+<li>An entire Azure region becomes unavailable.</li>
+</ul>
+<p>Kubernetes can recreate many infrastructure components, but it cannot automatically reconstruct every deleted application resource or recover corrupted business data.</p>
+<p>A complete backup and recovery strategy must protect:</p>
+<ol>
+<li>Kubernetes resource definitions and application configuration.</li>
+<li>Persistent application data.</li>
+<li>Databases and message brokers.</li>
+<li>Container images and deployment artifacts.</li>
+<li>Secrets, certificates, and identity configuration.</li>
+<li>Terraform state and infrastructure definitions.</li>
+<li>Operational procedures and recovery knowledge.</li>
+</ol>
+<p>The objective is to restore a known-good application environment and its required data within agreed business recovery objectives.</p>
+<h3 id="learning-objectives">Learning objectives</h3>
+<p>By the end of this chapter, you will understand how to:</p>
+<ul>
+<li>Distinguish backup, restore, disaster recovery, and business continuity.</li>
+<li>Identify which AKS resources and application data need protection.</li>
+<li>Use Azure Backup for AKS workloads.</li>
+<li>Design database and persistent-volume backup strategies.</li>
+<li>Protect configuration, secrets, Terraform state, and container images.</li>
+<li>Develop recovery procedures for accidental deletion, corruption, and regional failure.</li>
+<li>Automate backup validation and recovery testing.</li>
+<li>Build an enterprise backup and business continuity operating model.</li>
+</ul>
+<hr />
+<h2 id="222-backup-recovery-and-business-continuity">22.2 Backup, Recovery, and Business Continuity</h2>
+<p>These capabilities are related, but they have different objectives.</p>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Primary purpose</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Backup</td>
+<td>Create recoverable copies of data and configuration</td>
+<td>Scheduled backup of Kubernetes resources</td>
+</tr>
+<tr>
+<td>Restore</td>
+<td>Recover previously protected resources</td>
+<td>Restore a deleted namespace</td>
+</tr>
+<tr>
+<td>Disaster Recovery</td>
+<td>Resume service after a major disruption</td>
+<td>Recover application in a secondary region</td>
+</tr>
+<tr>
+<td>Business Continuity</td>
+<td>Maintain critical business operations during disruption</td>
+<td>Continue customer transactions through an alternate environment</td>
+</tr>
+<tr>
+<td>Archive</td>
+<td>Retain data for long-term reference or compliance</td>
+<td>Store historical backups for seven years</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2221-why-kubernetes-manifests-alone-are-not-enough">22.2.1 Why Kubernetes manifests alone are not enough</h3>
+<p>A Kubernetes Deployment manifest can recreate a pod, but it does not contain the actual application data stored in a persistent volume or external database.</p>
+<p>For example:</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">apps/v1</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Deployment</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nt">metadata</span><span class="p">:</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">document-service</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nt">spec</span><span class="p">:</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="nt">replicas</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="nt">selector</span><span class="p">:</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span><span class="nt">matchLabels</span><span class="p">:</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">      </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">document-service</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span><span class="nt">template</span><span class="p">:</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">    </span><span class="nt">metadata</span><span class="p">:</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">      </span><span class="nt">labels</span><span class="p">:</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">        </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">document-service</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">    </span><span class="nt">spec</span><span class="p">:</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">      </span><span class="nt">containers</span><span class="p">:</span>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">document-service</span>
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">          </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">example.azurecr.io/document-service:1.0.0</span>
+</span></code></pre></div>
+<p>This manifest describes how to deploy the application. It does not recover:</p>
+<ul>
+<li>Uploaded documents.</li>
+<li>Database records.</li>
+<li>Persistent volume contents.</li>
+<li>Certificates and credentials.</li>
+<li>External service configuration.</li>
+<li>Message queues and unprocessed events.</li>
+</ul>
+<p>Therefore, backup planning must consider the entire application dependency chain.</p>
+<h3 id="2222-the-complete-backup-model">22.2.2 The complete backup model</h3>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g3">
+  <p><strong>Enterprise backup protection layers</strong></p>
+  <div class="ak-fig__grid ak-fig__grid--2 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <p><strong>Kubernetes resources</strong></p>
+      <p>Deployments, Services, ConfigMaps, policies, namespaces</p>
+    </div>
+    <div class="ak-fig__cell">
+      <p><strong>Persistent data</strong></p>
+      <p>Disks, file shares, application files, stateful workloads</p>
+    </div>
+    <div class="ak-fig__cell">
+      <p><strong>Databases</strong></p>
+      <p>Automated backups, point-in-time recovery, replication</p>
+    </div>
+    <div class="ak-fig__cell">
+      <p><strong>Application artifacts</strong></p>
+      <p>Container images, Helm charts, release packages</p>
+    </div>
+    <div class="ak-fig__cell">
+      <p><strong>Infrastructure and configuration</strong></p>
+      <p>Terraform, remote state, Git repositories, policies</p>
+    </div>
+    <div class="ak-fig__cell">
+      <p><strong>Security material</strong></p>
+      <p>Key Vault, certificates, identities, recovery access</p>
+    </div>
+  </div>
+  <p class="ak-fig__caption">Each protection layer has its own backup mechanism, retention policy, and recovery procedure.</p>
+</div>
+
+<hr />
+<h2 id="223-defining-backup-and-recovery-requirements">22.3 Defining Backup and Recovery Requirements</h2>
+<p>Backup frequency and retention should be based on business requirements rather than applying one schedule to every workload.</p>
+<h3 id="2231-recovery-point-objective">22.3.1 Recovery Point Objective</h3>
+<p>Recovery Point Objective (RPO) defines how much data loss the business can tolerate, measured in time.</p>
+<p>For example:</p>
+<ul>
+<li>RPO of 15 minutes: The business can tolerate losing at most 15 minutes of data.</li>
+<li>RPO of 1 hour: The business can tolerate losing at most one hour of data.</li>
+</ul>
+<p>If the latest usable backup is 45 minutes old, a workload with a 15-minute RPO has not met its recovery requirement.</p>
+<h3 id="2232-recovery-time-objective">22.3.2 Recovery Time Objective</h3>
+<p>Recovery Time Objective (RTO) defines how long the business can tolerate the service being unavailable.</p>
+<p>For example:</p>
+<ul>
+<li>RTO of 30 minutes: Restore service within 30 minutes.</li>
+<li>RTO of 4 hours: Restore service within four hours.</li>
+</ul>
+<p>RTO includes more than copying backup data. It can include infrastructure provisioning, database restoration, application deployment, network configuration, validation, and traffic switching.</p>
+<h3 id="2233-example-backup-policy-matrix">22.3.3 Example backup policy matrix</h3>
+<table>
+<thead>
+<tr>
+<th>Workload</th>
+<th style="text-align: right;">Example RPO</th>
+<th style="text-align: right;">Example RTO</th>
+<th>Backup approach</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Customer transaction database</td>
+<td style="text-align: right;">5 minutes</td>
+<td style="text-align: right;">30 minutes</td>
+<td>Continuous/log-based protection and tested failover</td>
+</tr>
+<tr>
+<td>Customer-facing API configuration</td>
+<td style="text-align: right;">24 hours</td>
+<td style="text-align: right;">30 minutes</td>
+<td>Git-based configuration plus periodic backup</td>
+</tr>
+<tr>
+<td>Document storage</td>
+<td style="text-align: right;">1 hour</td>
+<td style="text-align: right;">2 hours</td>
+<td>Storage backup and versioning</td>
+</tr>
+<tr>
+<td>Reporting database</td>
+<td style="text-align: right;">24 hours</td>
+<td style="text-align: right;">4 hours</td>
+<td>Scheduled backups and point-in-time recovery</td>
+</tr>
+<tr>
+<td>Development environment</td>
+<td style="text-align: right;">24 hours</td>
+<td style="text-align: right;">24 hours</td>
+<td>Daily backup where required</td>
+</tr>
+</tbody>
+</table>
+<p>These are illustrative objectives. The business owner must approve the actual requirements.</p>
+<h3 id="2234-backup-frequency-and-retention">22.3.4 Backup frequency and retention</h3>
+<p>A practical policy might look like this:</p>
+<table>
+<thead>
+<tr>
+<th>Backup type</th>
+<th>Example frequency</th>
+<th>Example retention</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kubernetes configuration</td>
+<td>Daily and before major changes</td>
+<td>30 days</td>
+</tr>
+<tr>
+<td>Database recovery points</td>
+<td>Continuous or service-supported intervals</td>
+<td>7–35 days</td>
+</tr>
+<tr>
+<td>Persistent volume backup</td>
+<td>Daily</td>
+<td>30 days</td>
+</tr>
+<tr>
+<td>Weekly recovery point</td>
+<td>Weekly</td>
+<td>12 weeks</td>
+</tr>
+<tr>
+<td>Monthly archive</td>
+<td>Monthly</td>
+<td>12 months</td>
+</tr>
+<tr>
+<td>Compliance archive</td>
+<td>Based on policy</td>
+<td>Several years</td>
+</tr>
+</tbody>
+</table>
+<p>Retention must account for cost, compliance, recovery needs, and the risk of retaining compromised data.</p>
+<p>Microsoft's AKS backup guidance emphasizes selecting backup frequency and retention according to workload criticality, data-change rate, RPO, and RTO. (<a href="https://learn.microsoft.com/en-us/azure/architecture/operator-guides/aks/aks-backup-and-recovery">AKS Backup and Recovery - Azure Architecture Center</a>)</p>
+<hr />
+<h2 id="224-azure-backup-for-aks">22.4 Azure Backup for AKS</h2>
+<p>Azure Backup provides an Azure-native option for protecting Kubernetes resources and supported persistent volumes.</p>
+<p>It uses a Backup extension installed in the AKS cluster. A Backup vault communicates with that extension to perform backup and restore operations.</p>
+<p>The solution can protect:</p>
+<ul>
+<li>Kubernetes resources, such as Deployments, Services, and other supported objects.</li>
+<li>Supported persistent volumes.</li>
+<li>Selected namespaces and resources through restore configuration.</li>
+</ul>
+<p>It supports restoring to the original cluster or an alternate AKS cluster, including full and item-level restore scenarios. (<a href="https://learn.microsoft.com/en-us/azure/backup/azure-kubernetes-service-cluster-backup">Back up Azure Kubernetes Service by using Azure Backup - Azure Backup</a>; <a href="https://learn.microsoft.com/en-us/azure/backup/azure-kubernetes-service-cluster-restore">Restore Azure Kubernetes Service (AKS) using Azure Backup. - Azure Backup</a>)</p>
+<h3 id="2241-azure-backup-architecture">22.4.1 Azure Backup architecture</h3>
+<pre class="mermaid"><code>flowchart TB
+    subgraph AKS["Production AKS Cluster"]
+      APP["Application Workloads"]
+      K8S["Kubernetes Resources"]
+      PV["Persistent Volumes"]
+      EXT["Azure Backup Extension"]
+
+      APP --&gt; K8S
+      APP --&gt; PV
+      EXT --&gt; K8S
+      EXT --&gt; PV
+    end
+
+    EXT --&gt;|Backup operations| VAULT["Azure Backup Vault"]
+    EXT --&gt;|Cluster metadata| STORAGE["Backup Storage Account&lt;br/&gt;Blob Container"]
+    PV --&gt;|Supported snapshots| SNAP["Snapshot Resource Group"]
+
+    VAULT --&gt; POLICY["Backup Policy&lt;br/&gt;Frequency and Retention"]
+    VAULT --&gt; RECOVERY["Recovery Points"]
+    RECOVERY --&gt; TARGET["Original or Alternate AKS Cluster"]
+
+    classDef cluster fill:#517BC833,stroke:#517BC8
+    classDef backup fill:#81C65333,stroke:#81C653
+    classDef storage fill:#FFC71A33,stroke:#FFC71A
+    classDef recovery fill:#ED792C33,stroke:#ED792C
+
+    class APP,K8S,PV,EXT cluster
+    class VAULT,POLICY backup
+    class STORAGE,SNAP storage
+    class RECOVERY,TARGET recovery</code></pre>
+<p>The Backup extension is responsible for communicating with Kubernetes and coordinating protection operations. The vault manages backup policies and recovery points.</p>
+<h3 id="2242-backup-tiers">22.4.2 Backup tiers</h3>
+<p>AKS Backup provides two important storage concepts.</p>
+<table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Purpose</th>
+<th>Characteristics</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Operational Tier</td>
+<td>Faster operational recovery</td>
+<td>Snapshot-based protection and associated Kubernetes metadata</td>
+</tr>
+<tr>
+<td>Vault Tier</td>
+<td>Longer-term, off-cluster protection</td>
+<td>Stores eligible backup data outside the operational snapshot location</td>
+</tr>
+</tbody>
+</table>
+<p>There are important differences in supported data types:</p>
+<ul>
+<li>Azure Disk CSI persistent volumes support Operational Tier and eligible Vault Tier protection.</li>
+<li>Azure Files CSI persistent volumes using SMB support Operational Tier protection.</li>
+<li>Azure Files does not support Vault Tier protection in this AKS backup workflow.</li>
+<li>Vault Tier cross-region recovery requires the appropriate geo-redundant Backup vault configuration and Cross Region Restore.</li>
+</ul>
+<p>These distinctions matter when designing a regional recovery strategy. Do not assume that every persistent volume protected by AKS Backup can be restored cross-region. (<a href="https://learn.microsoft.com/en-us/azure/backup/azure-kubernetes-service-cluster-backup-support-matrix">Azure Kubernetes Service (AKS) backup support matrix - Azure Backup</a>; <a href="https://learn.microsoft.com/en-us/azure/backup/azure-kubernetes-service-cluster-backup">Back up Azure Kubernetes Service by using Azure Backup - Azure Backup</a>)</p>
+<h3 id="2243-supported-persistent-volumes-and-important-limitations">22.4.3 Supported persistent volumes and important limitations</h3>
+<p>The current AKS Backup support matrix documents support for CSI-based Azure Disk volumes and Azure Files SMB volumes, subject to the documented prerequisites.</p>
+<table>
+<thead>
+<tr>
+<th>Storage type</th>
+<th>AKS Backup support</th>
+<th>Important considerations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Azure Managed Disk CSI</td>
+<td>Supported</td>
+<td>Operational and eligible Vault Tier protection</td>
+</tr>
+<tr>
+<td>Azure Files SMB CSI</td>
+<td>Supported</td>
+<td>Operational Tier only; documented share-size and retention limits</td>
+</tr>
+<tr>
+<td>Azure Files NFS CSI</td>
+<td>Not supported</td>
+<td>Use a separate protection strategy</td>
+</tr>
+<tr>
+<td>Azure Blob CSI</td>
+<td>Not supported by AKS Backup</td>
+<td>Protect with the appropriate Blob backup capabilities</td>
+</tr>
+<tr>
+<td>Azure Container Storage</td>
+<td>Not supported by AKS Backup</td>
+<td>Design separate storage protection</td>
+</tr>
+<tr>
+<td>Legacy in-tree volumes</td>
+<td>Not supported</td>
+<td>Migrate to CSI-based storage</td>
+</tr>
+</tbody>
+</table>
+<p>Other limitations include:</p>
+<ul>
+<li>Azure Files private network endpoints are not supported in the documented AKS Backup scenario.</li>
+<li>Azure Files shares are limited to 25,000 files or fewer for the documented support scenario.</li>
+<li>Azure Files backup requires a supported CSI driver version.</li>
+<li>Backup and restore require the cluster and extension to be healthy.</li>
+<li>Operational Tier backups must be restored within the applicable regional support boundary.</li>
+<li>Vault Tier cross-region restore is limited to supported paired-region scenarios.</li>
+</ul>
+<p>Check the live support matrix before adopting this service for a production storage design because supported regions and capabilities can change. (<a href="https://learn.microsoft.com/en-us/azure/backup/azure-kubernetes-service-cluster-backup-support-matrix">Azure Kubernetes Service (AKS) backup support matrix - Azure Backup</a>; <a href="https://learn.microsoft.com/en-us/azure/backup/azure-kubernetes-service-cluster-backup">Back up Azure Kubernetes Service by using Azure Backup - Azure Backup</a>)</p>
+<h3 id="2244-backup-frequency">22.4.4 Backup frequency</h3>
+<p>The current AKS Backup support matrix documents Operational Tier backup intervals starting at four hours, with supported intervals including 4, 6, 8, 12, and 24 hours. The exact policy options and retention limits depend on the protected storage type and backup tier.</p>
+<p>This means Azure Backup for AKS should not automatically be treated as a replacement for a database's continuous transaction-log backup or point-in-time recovery capability.</p>
+<p>For a database requiring a five-minute RPO, a four-hour Kubernetes backup schedule is not sufficient. Protect the database through its native backup and replication capabilities. (<a href="https://learn.microsoft.com/en-us/azure/backup/azure-kubernetes-service-cluster-backup-support-matrix">Azure Kubernetes Service (AKS) backup support matrix - Azure Backup</a>; <a href="https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore">Backup and Restore in Azure Database for PostgreSQL Flexible Server - Azure Database for PostgreSQL</a>)</p>
+<h3 id="2245-prerequisites">22.4.5 Prerequisites</h3>
+<p>Before configuring AKS Backup, validate:</p>
+<ol>
+<li>The AKS cluster uses a supported Kubernetes version.</li>
+<li>The cluster uses a supported managed identity configuration.</li>
+<li>The required Azure resource providers are registered.</li>
+<li>The Backup extension is installed.</li>
+<li>Trusted Access is enabled between the Backup vault and AKS.</li>
+<li>A supported storage account and dedicated backup blob container are configured.</li>
+<li>Required network connectivity and permissions are available.</li>
+<li>The storage drivers and volume types are supported.</li>
+</ol>
+<p>For private AKS clusters, validate the private connectivity requirements for the backup storage account and the extension. The extension also has supported node operating-system requirements. (<a href="https://learn.microsoft.com/en-us/azure/backup/azure-kubernetes-service-cluster-backup-concept">Azure Kubernetes Service (AKS) backup using Azure Backup prerequisites - Azure Backup</a>; <a href="https://learn.microsoft.com/en-us/azure/backup/azure-kubernetes-service-cluster-backup-support-matrix">Azure Kubernetes Service (AKS) backup support matrix - Azure Backup</a>)</p>
+<h3 id="2246-installing-the-backup-extension">22.4.6 Installing the Backup extension</h3>
+<p>An illustrative Azure CLI command is:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>az<span class="w"> </span>k8s-extension<span class="w"> </span>create<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>--name<span class="w"> </span>azure-aks-backup<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>--extension-type<span class="w"> </span>microsoft.dataprotection.kubernetes<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>--scope<span class="w"> </span>cluster<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>--cluster-type<span class="w"> </span>managedClusters<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>--cluster-name<span class="w"> </span>aks-prod-east<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-platform-prod-east<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span>--release-train<span class="w"> </span>stable<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">  </span>--configuration-settings<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">    </span><span class="nv">blobContainer</span><span class="o">=</span>aks-backup<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">    </span><span class="nv">storageAccount</span><span class="o">=</span>staksbackup01<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">    </span><span class="nv">storageAccountResourceGroup</span><span class="o">=</span>rg-backup-east<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">    </span><span class="nv">storageAccountSubscriptionId</span><span class="o">=</span>&lt;subscription-id&gt;
+</span></code></pre></div>
+<p>This command illustrates the extension installation pattern. Validate the current CLI version, required resource-provider registration, identity permissions, and network prerequisites before execution. (<a href="https://learn.microsoft.com/en-us/azure/backup/azure-kubernetes-service-cluster-manage-backups">Manage Azure Kubernetes Service (AKS) backups using Azure Backup - Azure Backup</a>; <a href="https://learn.microsoft.com/en-us/azure/backup/azure-kubernetes-service-cluster-backup">Back up Azure Kubernetes Service by using Azure Backup - Azure Backup</a>)</p>
+<p>Check extension status:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>az<span class="w"> </span>k8s-extension<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>--name<span class="w"> </span>azure-aks-backup<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>--cluster-type<span class="w"> </span>managedClusters<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>--cluster-name<span class="w"> </span>aks-prod-east<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--resource-group<span class="w"> </span>rg-platform-prod-east<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span>--output<span class="w"> </span>table
+</span></code></pre></div>
+<p>A successful extension installation is not proof that backups are working. The backup policy must be associated with the protected cluster, and successful recovery points must be verified.</p>
+<h3 id="2247-backup-policy-design">22.4.7 Backup policy design</h3>
+<p>A sample policy design might be:</p>
+<table>
+<thead>
+<tr>
+<th>Policy</th>
+<th>Frequency</th>
+<th>Retention</th>
+<th>Intended use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Production operational</td>
+<td>Every 4 hours</td>
+<td>30 days</td>
+<td>Operational recovery</td>
+</tr>
+<tr>
+<td>Production long-term</td>
+<td>Daily eligible recovery points</td>
+<td>12 months</td>
+<td>Longer-term retention</td>
+</tr>
+<tr>
+<td>Pre-upgrade recovery</td>
+<td>On demand</td>
+<td>Until validation completes</td>
+<td>AKS or application upgrades</td>
+</tr>
+</tbody>
+</table>
+<p>These are design examples, not universal defaults. Confirm the supported policy configuration for the relevant tier and storage type.</p>
+<hr />
+<h2 id="225-protecting-kubernetes-configuration">22.5 Protecting Kubernetes Configuration</h2>
+<p>Kubernetes resources are generally declarative. That makes Git and infrastructure-as-code repositories valuable recovery sources.</p>
+<p>However, Git-based configuration and backup software provide different forms of protection.</p>
+<h3 id="2251-git-as-the-configuration-source-of-truth">22.5.1 Git as the configuration source of truth</h3>
+<p>Store recoverable configuration in version-controlled repositories:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>kubernetes-platform/
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>│
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>├── clusters/
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>│   ├── production-east/
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>│   │   ├── namespaces/
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>│   │   ├── network-policies/
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>│   │   └── platform-services/
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>│   │
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>│   └── production-central/
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>│       ├── namespaces/
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>│       ├── network-policies/
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>│       └── platform-services/
+</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>│
+</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>├── applications/
+</span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>│   ├── order-api/
+</span><span id="__span-3-16"><a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>│   │   ├── deployment.yaml
+</span><span id="__span-3-17"><a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a>│   │   ├── service.yaml
+</span><span id="__span-3-18"><a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>│   │   └── configmap.yaml
+</span><span id="__span-3-19"><a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>│   │
+</span><span id="__span-3-20"><a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>│   └── payment-api/
+</span><span id="__span-3-21"><a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>│       ├── deployment.yaml
+</span><span id="__span-3-22"><a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>│       ├── service.yaml
+</span><span id="__span-3-23"><a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>│       └── configmap.yaml
+</span><span id="__span-3-24"><a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>│
+</span><span id="__span-3-25"><a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>└── helm/
+</span><span id="__span-3-26"><a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>    ├── order-api/
+</span><span id="__span-3-27"><a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>    └── payment-api/
+</span></code></pre></div>
+<p>This structure makes it possible to reconstruct many Kubernetes resources through GitOps.</p>
+<h3 id="2252-what-git-does-not-protect-automatically">22.5.2 What Git does not protect automatically</h3>
+<p>A Git repository does not automatically protect:</p>
+<ul>
+<li>Runtime data in persistent volumes.</li>
+<li>Database contents.</li>
+<li>Kubernetes resources created manually outside Git.</li>
+<li>Secret values stored in external systems.</li>
+<li>Deleted container images in a registry.</li>
+<li>Terraform remote state.</li>
+<li>Data in external managed services.</li>
+</ul>
+<p>For this reason, use Git-based reconstruction together with data backup and recovery mechanisms.</p>
+<h3 id="2253-back-up-cluster-specific-resources">22.5.3 Back up cluster-specific resources</h3>
+<p>Some resources may be generated dynamically or managed outside the primary Git repository.</p>
+<p>Examples include:</p>
+<ul>
+<li>Custom Resource Definitions and custom resources.</li>
+<li>Admission and policy configuration.</li>
+<li>Namespace-level policies.</li>
+<li>Manually created Kubernetes resources.</li>
+<li>Certain platform configuration objects.</li>
+</ul>
+<p>Before adopting a backup product, understand which Kubernetes resource types it includes and which it excludes. A successful backup job does not necessarily mean every object in the cluster is recoverable.</p>
+<hr />
+<h2 id="226-protecting-persistent-volumes">22.6 Protecting Persistent Volumes</h2>
+<p>Persistent volumes store application data beyond the lifecycle of individual pods.</p>
+<p>A storage recovery design must account for both the volume and the application using it.</p>
+<h3 id="2261-azure-managed-disk-snapshots">22.6.1 Azure Managed Disk snapshots</h3>
+<p>For Azure Disk-backed persistent volumes, snapshots can provide a point-in-time copy of the disk.</p>
+<p>The recovery workflow generally involves:</p>
+<ol>
+<li>Identify the persistent volume and underlying disk.</li>
+<li>Create or retrieve a supported snapshot.</li>
+<li>Provision a recovery disk.</li>
+<li>Create a new PersistentVolume or restore through the selected backup workflow.</li>
+<li>Bind the volume to a PersistentVolumeClaim.</li>
+<li>Attach it to the application.</li>
+<li>Validate application-level data consistency.</li>
+</ol>
+<p>A snapshot is not automatically equivalent to an application-consistent database backup. A snapshot taken while a database is writing data can represent a crash-consistent state.</p>
+<p>For applications requiring transaction consistency, use database-aware backup procedures or application quiescing hooks where supported.</p>
+<h3 id="2262-persistentvolume-reclaim-policy">22.6.2 PersistentVolume reclaim policy</h3>
+<p>The reclaim policy controls what happens to the underlying storage asset when a PVC is released.</p>
+<table>
+<thead>
+<tr>
+<th>Reclaim policy</th>
+<th>Behavior</th>
+<th>Typical consideration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Delete</td>
+<td>Underlying storage may be deleted</td>
+<td>Convenient for temporary storage, risky for important data</td>
+</tr>
+<tr>
+<td>Retain</td>
+<td>Underlying storage remains for manual recovery</td>
+<td>Useful for valuable persistent data</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PersistentVolume</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nt">metadata</span><span class="p">:</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">customer-data-pv</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="nt">spec</span><span class="p">:</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span><span class="nt">persistentVolumeReclaimPolicy</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Retain</span>
+</span></code></pre></div>
+<p>For important persistent data, <code>Retain</code> can reduce the risk of accidental storage deletion. It does not replace backups.</p>
+<h3 id="2263-application-consistent-backup">22.6.3 Application-consistent backup</h3>
+<p>Suppose a database has three persistent volumes:</p>
+<ul>
+<li>Database data files.</li>
+<li>Transaction logs.</li>
+<li>Temporary files.</li>
+</ul>
+<p>Taking independent snapshots at slightly different times may not provide a transactionally consistent recovery point across all volumes.</p>
+<p>The application may need to:</p>
+<ol>
+<li>Flush or checkpoint data.</li>
+<li>Temporarily quiesce writes.</li>
+<li>Coordinate snapshots.</li>
+<li>Resume application writes.</li>
+<li>Validate the resulting recovery point.</li>
+</ol>
+<p>Azure Backup's AKS volume snapshots are crash-consistent, and its documented workflow does not take snapshots of all persistent volumes at exactly the same instant. Design database-level protection accordingly. (<a href="https://learn.microsoft.com/en-us/azure/backup/azure-kubernetes-service-cluster-backup-support-matrix">Azure Kubernetes Service (AKS) backup support matrix - Azure Backup</a>)</p>
+<hr />
+<h2 id="227-database-backup-and-point-in-time-recovery">22.7 Database Backup and Point-in-Time Recovery</h2>
+<p>For many microservices architectures, databases are managed independently of AKS. Their backup and recovery mechanisms should be designed around the database platform.</p>
+<h3 id="2271-azure-database-for-postgresql-example">22.7.1 Azure Database for PostgreSQL example</h3>
+<p>Azure Database for PostgreSQL Flexible Server provides managed backups and point-in-time recovery.</p>
+<p>Microsoft documents:</p>
+<ul>
+<li>Automated backups of data files.</li>
+<li>Transaction log backups.</li>
+<li>Configurable backup retention.</li>
+<li>Point-in-time recovery within the retention period.</li>
+<li>Geo-redundant backup options where supported.</li>
+</ul>
+<p>The default backup retention is seven days, configurable up to 35 days. The actual recovery time depends on the database size and recovery operation. (<a href="https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore">Backup and Restore in Azure Database for PostgreSQL Flexible Server - Azure Database for PostgreSQL</a>; <a href="https://learn.microsoft.com/en-us/azure/reliability/reliability-database-postgresql">Reliability in Azure Database for PostgreSQL</a>)</p>
+<p>A simplified recovery workflow:</p>
+<pre class="mermaid"><code>flowchart TB
+    INCIDENT["Database corruption or deletion"]
+    SELECT["Select recovery timestamp"]
+    RESTORE["Restore to a new database server"]
+    VALIDATE["Validate data and application access"]
+    REDIRECT["Update application connection"]
+    SERVICE["Resume application service"]
+
+    INCIDENT --&gt; SELECT --&gt; RESTORE --&gt; VALIDATE --&gt; REDIRECT --&gt; SERVICE
+
+    classDef incident fill:#ED792C33,stroke:#ED792C
+    classDef recovery fill:#517BC833,stroke:#517BC8
+    classDef success fill:#81C65333,stroke:#81C653
+
+    class INCIDENT incident
+    class SELECT,RESTORE,VALIDATE,REDIRECT recovery
+    class SERVICE success</code></pre>
+<p>Point-in-time recovery generally creates a new server. Applications may need connection-string changes, DNS updates, or secret updates before they can use the restored server.</p>
+<h3 id="2272-database-recovery-checklist">22.7.2 Database recovery checklist</h3>
+<ul>
+<li>Confirm backup retention meets the business requirement.</li>
+<li>Confirm geo-redundant backup is enabled if regional recovery requires it.</li>
+<li>Validate private networking and DNS for the restored database.</li>
+<li>Test restoring to a separate server.</li>
+<li>Validate data integrity after recovery.</li>
+<li>Confirm application connection strings and identities.</li>
+<li>Measure the complete recovery time.</li>
+<li>Document the promotion and rollback procedures.</li>
+</ul>
+<h3 id="2273-do-not-confuse-database-backup-with-database-replication">22.7.3 Do not confuse database backup with database replication</h3>
+<table>
+<thead>
+<tr>
+<th>Mechanism</th>
+<th>Main purpose</th>
+<th>Protection against</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Database backup</td>
+<td>Recover historical data</td>
+<td>Accidental deletion, corruption, selected ransomware scenarios</td>
+</tr>
+<tr>
+<td>Point-in-time recovery</td>
+<td>Restore to an earlier timestamp</td>
+<td>Logical data corruption and unwanted changes</td>
+</tr>
+<tr>
+<td>Read replica</td>
+<td>Provide another database copy</td>
+<td>Read scaling and selected recovery scenarios</td>
+</tr>
+<tr>
+<td>High-availability replica</td>
+<td>Maintain database service availability</td>
+<td>Certain infrastructure failures</td>
+</tr>
+<tr>
+<td>Geo-redundant backup</td>
+<td>Preserve backups in another region</td>
+<td>Regional backup-storage loss</td>
+</tr>
+</tbody>
+</table>
+<p>Replication can copy corruption or accidental deletion to another replica. Backups provide a way to recover an earlier state.</p>
+<p>A mature data protection design normally needs both operational replication and recoverable historical backups.</p>
+<hr />
+<h2 id="228-protecting-azure-storage-and-application-files">22.8 Protecting Azure Storage and Application Files</h2>
+<p>Microservices frequently use storage services outside Kubernetes.</p>
+<p>Examples include:</p>
+<ul>
+<li>Azure Blob Storage for uploaded documents.</li>
+<li>Azure Files for shared application files.</li>
+<li>Azure Data Lake Storage for analytics.</li>
+<li>Azure Managed Disks for stateful workloads.</li>
+</ul>
+<p>Each service needs an appropriate data-protection strategy.</p>
+<h3 id="2281-azure-blob-storage-protection">22.8.1 Azure Blob Storage protection</h3>
+<p>For Blob Storage, consider combining:</p>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Protection purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Blob versioning</td>
+<td>Retain earlier versions of modified blobs</td>
+</tr>
+<tr>
+<td>Blob soft delete</td>
+<td>Recover deleted blobs during the retention period</td>
+</tr>
+<tr>
+<td>Container soft delete</td>
+<td>Recover deleted containers</td>
+</tr>
+<tr>
+<td>Point-in-time restore</td>
+<td>Restore supported block blobs to an earlier state</td>
+</tr>
+<tr>
+<td>Operational backup</td>
+<td>Protect data according to supported Azure Backup capabilities</td>
+</tr>
+<tr>
+<td>Immutable storage</td>
+<td>Protect eligible data from modification or deletion during a retention period</td>
+</tr>
+<tr>
+<td>Geo-redundancy</td>
+<td>Maintain copies across supported geographic locations</td>
+</tr>
+</tbody>
+</table>
+<p>These capabilities have different prerequisites and limitations. For example, point-in-time restore has account and blob-type constraints, while immutable policies have specific configuration and retention rules.</p>
+<p>Do not assume that enabling storage redundancy alone provides protection against logical deletion or malicious modification.</p>
+<h3 id="2282-example-storage-protection-architecture">22.8.2 Example storage protection architecture</h3>
+<pre class="mermaid"><code>flowchart TB
+    APP["Microservices"]
+    BLOB["Azure Blob Storage"]
+
+    APP --&gt; BLOB
+
+    BLOB --&gt; VER["Blob Versioning"]
+    BLOB --&gt; SOFT["Soft Delete"]
+    BLOB --&gt; BACKUP["Backup / Recovery Policy"]
+    BLOB --&gt; IMM["Immutable Retention"]
+
+    BACKUP --&gt; RECOVERY["Recoverable Data"]
+    VER --&gt; RECOVERY
+    SOFT --&gt; RECOVERY
+    IMM --&gt; RECOVERY
+
+    classDef app fill:#517BC833,stroke:#517BC8
+    classDef protection fill:#81C65333,stroke:#81C653
+    classDef recovery fill:#FFC71A33,stroke:#FFC71A
+
+    class APP,BLOB app
+    class VER,SOFT,BACKUP,IMM protection
+    class RECOVERY recovery</code></pre>
+<h3 id="2283-protect-against-ransomware-and-destructive-operations">22.8.3 Protect against ransomware and destructive operations</h3>
+<p>A useful storage protection strategy should consider:</p>
+<ul>
+<li>Separate backup administration from application administration.</li>
+<li>Restrict who can change or delete backup policies.</li>
+<li>Use immutable retention where appropriate.</li>
+<li>Use resource locks selectively to reduce accidental deletion.</li>
+<li>Monitor unusual deletion and access patterns.</li>
+<li>Test recovery using a separate storage account or environment.</li>
+<li>Maintain a protected copy outside the application's primary failure domain.</li>
+</ul>
+<p>A resource lock can help prevent accidental resource deletion, but it is not a substitute for backup isolation or immutable data protection.</p>
+<hr />
+<h2 id="229-protecting-container-images-and-deployment-artifacts">22.9 Protecting Container Images and Deployment Artifacts</h2>
+<p>An application recovery process is incomplete if its container images and deployment artifacts are unavailable.</p>
+<p>Consider this scenario:</p>
+<ol>
+<li>The primary region becomes unavailable.</li>
+<li>A secondary AKS cluster is available.</li>
+<li>Terraform successfully provisions the infrastructure.</li>
+<li>GitOps applies the application manifests.</li>
+<li>The deployment fails because the container image is no longer available.</li>
+</ol>
+<p>The application cannot recover until the required artifact is restored.</p>
+<h3 id="2291-azure-container-registry-protection">22.9.1 Azure Container Registry protection</h3>
+<p>For Azure Container Registry, consider:</p>
+<ul>
+<li>Geo-replication where supported.</li>
+<li>Image retention policies.</li>
+<li>Controlled deletion permissions.</li>
+<li>Image tagging and digest-based deployment.</li>
+<li>Registry backup or export strategies appropriate to the business requirement.</li>
+<li>Image signing and scanning.</li>
+<li>Documented access and recovery procedures.</li>
+</ul>
+<p>A production deployment should reference a known image digest where possible, rather than depending exclusively on a mutable tag such as <code>latest</code>.</p>
+<p>Example:</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nt">containers</span><span class="p">:</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">order-api</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">myregistry.azurecr.io/order-api@sha256:abcdef1234567890</span>
+</span></code></pre></div>
+<p>The digest shown is illustrative. Use the actual digest produced by the build pipeline.</p>
+<h3 id="2292-protect-helm-charts-and-release-configuration">22.9.2 Protect Helm charts and release configuration</h3>
+<p>Protect:</p>
+<ul>
+<li>Helm chart source.</li>
+<li>Chart dependencies.</li>
+<li>Environment-specific values.</li>
+<li>Release metadata.</li>
+<li>Deployment pipeline definitions.</li>
+<li>GitOps configuration.</li>
+</ul>
+<p>A practical recovery approach is to store these in version-controlled repositories with protected branches, retention, and repository recovery controls.</p>
+<hr />
+<h2 id="2210-protecting-secrets-certificates-and-identities">22.10 Protecting Secrets, Certificates, and Identities</h2>
+<p>Secrets require special handling because they are both sensitive and necessary for application recovery.</p>
+<p>Examples include:</p>
+<ul>
+<li>Database credentials.</li>
+<li>API keys.</li>
+<li>TLS certificates.</li>
+<li>Service-to-service credentials.</li>
+<li>External system credentials.</li>
+<li>Encryption keys.</li>
+</ul>
+<h3 id="22101-use-azure-key-vault-as-the-primary-secret-store">22.10.1 Use Azure Key Vault as the primary secret store</h3>
+<p>For Azure-hosted workloads, Azure Key Vault can hold secrets, certificates, and keys.</p>
+<p>A recovery design should protect:</p>
+<ul>
+<li>The Key Vault resource and its configuration.</li>
+<li>Access policies or RBAC assignments.</li>
+<li>Private endpoints and private DNS configuration.</li>
+<li>Managed identities.</li>
+<li>Workload identity federated credentials.</li>
+<li>Certificate lifecycle and renewal processes.</li>
+</ul>
+<p>The actual secret values are managed separately from Terraform configuration and Kubernetes manifests.</p>
+<h3 id="22102-recovery-considerations">22.10.2 Recovery considerations</h3>
+<p>A newly restored AKS cluster may have the same Kubernetes service account configuration but lack the identity permissions needed to access Key Vault.</p>
+<p>Therefore, recovery must validate:</p>
+<ol>
+<li>The managed identity exists.</li>
+<li>The federated identity credential exists.</li>
+<li>The Kubernetes service account has the expected annotation.</li>
+<li>The correct Key Vault data-plane permissions are assigned.</li>
+<li>Network and private DNS connectivity work.</li>
+<li>Applications can retrieve their required secrets.</li>
+</ol>
+<p>Do not rely on a backup of Kubernetes Secret objects as the only protection for production credentials.</p>
+<h3 id="22103-certificate-recovery">22.10.3 Certificate recovery</h3>
+<p>Certificate recovery should include:</p>
+<ul>
+<li>Certificate private-key protection.</li>
+<li>Key Vault access.</li>
+<li>Certificate expiration monitoring.</li>
+<li>Issuer and renewal configuration.</li>
+<li>DNS validation requirements where applicable.</li>
+<li>Application and ingress certificate references.</li>
+</ul>
+<p>A recovered application that cannot obtain a valid TLS certificate may be technically running but unusable by clients.</p>
+<hr />
+<h2 id="2211-protecting-terraform-state-and-infrastructure-definitions">22.11 Protecting Terraform State and Infrastructure Definitions</h2>
+<p>Terraform is central to rebuilding infrastructure after a major failure. The Terraform code alone is not enough; the state file is also important.</p>
+<h3 id="22111-why-terraform-state-matters">22.11.1 Why Terraform state matters</h3>
+<p>Terraform state records the relationship between configuration and real infrastructure.</p>
+<p>It can include:</p>
+<ul>
+<li>Azure resource identifiers.</li>
+<li>Resource attributes.</li>
+<li>Dependency information.</li>
+<li>Sensitive values.</li>
+<li>Provider metadata.</li>
+</ul>
+<p>If state is lost, Terraform may no longer know which resources it manages.</p>
+<p>This can lead to duplicate resource creation, unexpected changes, or difficult manual recovery.</p>
+<h3 id="22112-recommended-state-protection">22.11.2 Recommended state protection</h3>
+<p>For an Azure Storage remote backend:</p>
+<ul>
+<li>Enable storage redundancy appropriate to the recovery requirement.</li>
+<li>Enable Blob versioning where supported.</li>
+<li>Configure soft delete and retention.</li>
+<li>Restrict access through Azure RBAC.</li>
+<li>Use private networking where appropriate.</li>
+<li>Protect state containers from accidental deletion.</li>
+<li>Keep state-locking and backend configuration documented.</li>
+<li>Test recovery of state versions.</li>
+</ul>
+<p>Example backend configuration:</p>
+<div class="language-hcl highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nb">terraform</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="kr">backend</span><span class="w"> </span><span class="nv">"azurerm"</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span><span class="na">resource_group_name</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s2">"rg-tfstate-prod"</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">    </span><span class="na">storage_account_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"sttfstateprod"</span>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">    </span><span class="na">container_name</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="s2">"tfstate"</span>
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="w">    </span><span class="na">key</span><span class="w">                  </span><span class="o">=</span><span class="w"> </span><span class="s2">"production/eastus.tfstate"</span>
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="p">}</span>
+</span></code></pre></div>
+<p>The backend configuration should not contain storage credentials. Use an appropriate authenticated identity.</p>
+<h3 id="22113-terraform-recovery-process">22.11.3 Terraform recovery process</h3>
+<p>A typical recovery sequence:</p>
+<ol>
+<li>Restore or identify the correct state file version.</li>
+<li>Validate the backend and state-locking mechanism.</li>
+<li>Confirm that the infrastructure code matches the intended deployed version.</li>
+<li>Run <code>terraform init</code>.</li>
+<li>Run <code>terraform plan</code>.</li>
+<li>Compare the plan with the actual Azure resources.</li>
+<li>Reconcile missing resources or state carefully.</li>
+<li>Require approval before applying recovery changes.</li>
+</ol>
+<p>Useful commands:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>terraform<span class="w"> </span>init
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>terraform<span class="w"> </span>validate
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>terraform<span class="w"> </span>plan<span class="w"> </span>-out<span class="o">=</span>recovery.tfplan
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>terraform<span class="w"> </span>show<span class="w"> </span>recovery.tfplan
+</span></code></pre></div>
+<p>Do not blindly apply an old Terraform state or plan during a disaster. The actual Azure environment may have changed since the backup was created.</p>
+<hr />
+<h2 id="2212-cross-region-backup-and-recovery-architecture">22.12 Cross-Region Backup and Recovery Architecture</h2>
+<p>A multi-region recovery strategy needs backup data to survive the failure of the primary region.</p>
+<p>This is different from simply creating a secondary AKS cluster.</p>
+<h3 id="22121-regional-recovery-architecture">22.12.1 Regional recovery architecture</h3>
+<pre class="mermaid"><code>flowchart TB
+    subgraph PRIMARY["Primary Region"]
+      AKS1["Production AKS"]
+      DB1["Primary Database"]
+      VAULT1["Regional Backup Vault"]
+      AKS1 --&gt; DB1
+      AKS1 --&gt; VAULT1
+    end
+
+    subgraph SECONDARY["Secondary / Paired Region"]
+      AKS2["Recovery AKS"]
+      DB2["Recovered Database"]
+      VAULT2["Geo-Redundant Recovery Points"]
+      AKS2 --&gt; DB2
+    end
+
+    VAULT1 --&gt;|"Geo-redundant backup&lt;br/&gt;where supported"| VAULT2
+    DB1 --&gt;|"Database replication&lt;br/&gt;or backup recovery"| DB2
+
+    GIT["Protected Git and IaC Repositories"]
+    ACR["Geo-Replicated Container Registry"]
+
+    GIT --&gt; AKS1
+    GIT --&gt; AKS2
+    ACR --&gt; AKS1
+    ACR --&gt; AKS2
+
+    classDef primary fill:#81C65333,stroke:#81C653
+    classDef secondary fill:#ED792C33,stroke:#ED792C
+    classDef shared fill:#517BC833,stroke:#517BC8
+
+    class AKS1,DB1,VAULT1 primary
+    class AKS2,DB2,VAULT2 secondary
+    class GIT,ACR shared</code></pre>
+<p>For AKS Backup, Cross Region Restore requires the appropriate Backup vault redundancy configuration and Vault Tier recovery points. The documented cross-region recovery path is limited to supported Azure paired-region scenarios. Operational Tier snapshots alone should not be treated as regional DR protection. (<a href="https://learn.microsoft.com/en-us/azure/backup/azure-kubernetes-service-cluster-backup-support-matrix">Azure Kubernetes Service (AKS) backup support matrix - Azure Backup</a>; <a href="https://learn.microsoft.com/en-us/azure/backup/azure-kubernetes-service-cluster-backup">Back up Azure Kubernetes Service by using Azure Backup - Azure Backup</a>)</p>
+<h3 id="22122-separate-protection-from-application-availability">22.12.2 Separate protection from application availability</h3>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Mechanism</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Keep service running during a node failure</td>
+<td>Kubernetes workload resilience</td>
+</tr>
+<tr>
+<td>Keep service running during a zone failure</td>
+<td>Multi-zone architecture</td>
+</tr>
+<tr>
+<td>Keep service running during a regional failure</td>
+<td>Multi-region architecture and traffic failover</td>
+</tr>
+<tr>
+<td>Recover deleted Kubernetes objects</td>
+<td>AKS Backup or GitOps reconstruction</td>
+</tr>
+<tr>
+<td>Recover persistent volume data</td>
+<td>Supported volume snapshots and backup</td>
+</tr>
+<tr>
+<td>Recover corrupted database data</td>
+<td>Database point-in-time recovery</td>
+</tr>
+<tr>
+<td>Recover deleted container images</td>
+<td>Registry protection and artifact recovery</td>
+</tr>
+<tr>
+<td>Recover Terraform state</td>
+<td>Remote state versioning and backup</td>
+</tr>
+</tbody>
+</table>
+<p>A complete recovery design combines these mechanisms. No single Azure service covers every layer.</p>
+<hr />
+<h2 id="2213-restore-strategies-for-common-failure-scenarios">22.13 Restore Strategies for Common Failure Scenarios</h2>
+<p>Different incidents require different recovery approaches. Restoring an entire cluster for every incident is usually inefficient and can introduce additional risk.</p>
+<h3 id="22131-scenario-a-accidental-namespace-deletion">22.13.1 Scenario A — Accidental namespace deletion</h3>
+<p><strong>Situation:</strong> An engineer accidentally deletes the <code>payments</code> namespace.</p>
+<p>Recommended recovery:</p>
+<ol>
+<li>Determine whether the namespace and its resources are managed by GitOps.</li>
+<li>Recreate the namespace and declarative resources from the approved Git revision.</li>
+<li>Restore any missing persistent data if required.</li>
+<li>Re-establish identity and secret access.</li>
+<li>Validate application dependencies.</li>
+<li>Run business transaction tests.</li>
+</ol>
+<p>If the required configuration was not preserved in Git, use a supported item-level backup restore where available.</p>
+<h3 id="22132-scenario-b-faulty-application-deployment">22.13.2 Scenario B — Faulty application deployment</h3>
+<p><strong>Situation:</strong> A new release causes application failures.</p>
+<p>Recommended recovery:</p>
+<ol>
+<li>Stop further deployment promotion.</li>
+<li>Identify the last known-good release.</li>
+<li>Roll back using the approved deployment mechanism.</li>
+<li>Validate application health.</li>
+<li>Confirm database schema compatibility.</li>
+<li>Review whether data written by the failed release needs remediation.</li>
+</ol>
+<p>A Kubernetes deployment rollback does not automatically reverse database schema changes or restore corrupted data.</p>
+<h3 id="22133-scenario-c-persistent-volume-data-loss">22.13.3 Scenario C — Persistent volume data loss</h3>
+<p><strong>Situation:</strong> A production PVC or its underlying data becomes unavailable.</p>
+<p>Recommended recovery:</p>
+<ol>
+<li>Identify the storage driver and underlying storage resource.</li>
+<li>Identify the most recent valid recovery point.</li>
+<li>Confirm the target cluster and storage prerequisites.</li>
+<li>Restore the volume or use the supported snapshot recovery path.</li>
+<li>Recreate or rebind the PVC as appropriate.</li>
+<li>Attach the restored volume.</li>
+<li>Validate application data and filesystem consistency.</li>
+</ol>
+<h3 id="22134-scenario-d-database-corruption">22.13.4 Scenario D — Database corruption</h3>
+<p><strong>Situation:</strong> An application migration corrupts production records.</p>
+<p>Recommended recovery:</p>
+<ol>
+<li>Stop writes or isolate the affected application path.</li>
+<li>Identify the last known-good recovery timestamp.</li>
+<li>Restore the database to a separate server.</li>
+<li>Validate schema and records.</li>
+<li>Identify whether transactions after the recovery point need reconstruction.</li>
+<li>Update application connection configuration.</li>
+<li>Run business validation before restoring normal traffic.</li>
+</ol>
+<h3 id="22135-scenario-e-regional-outage">22.13.5 Scenario E — Regional outage</h3>
+<p><strong>Situation:</strong> The primary Azure region becomes unavailable.</p>
+<p>Recommended recovery:</p>
+<ol>
+<li>Declare a regional disaster according to the incident process.</li>
+<li>Validate secondary AKS infrastructure and regional dependencies.</li>
+<li>Restore or promote the database using the approved strategy.</li>
+<li>Confirm Key Vault, identity, networking, and container image access.</li>
+<li>Deploy or reconcile application workloads.</li>
+<li>Validate critical business transactions.</li>
+<li>Switch global traffic to the recovery region.</li>
+<li>Monitor service health and data consistency.</li>
+</ol>
+<p>This scenario is the most complex because it combines infrastructure, application, network, identity, data, and operational recovery.</p>
+<hr />
+<h2 id="2214-automating-backup-and-recovery-with-azure-devops">22.14 Automating Backup and Recovery with Azure DevOps</h2>
+<p>Backup and recovery should be part of the infrastructure delivery lifecycle rather than an isolated manual activity.</p>
+<p>Azure DevOps pipelines can automate backup configuration validation, recovery tests, and infrastructure reconstruction.</p>
+<h3 id="22141-suggested-pipeline-architecture">22.14.1 Suggested pipeline architecture</h3>
+<pre class="mermaid"><code>flowchart TB
+    TRIGGER["Scheduled or Manual Trigger"]
+    CHECK["Validate Backup Configuration"]
+    STATUS["Check Latest Recovery Points"]
+    TEST["Restore to Isolated Test Environment"]
+    VALIDATE["Validate Kubernetes and Application"]
+    REPORT["Publish Recovery Report"]
+
+    TRIGGER --&gt; CHECK --&gt; STATUS --&gt; TEST --&gt; VALIDATE --&gt; REPORT
+
+    REPORT --&gt; DECISION{"Recovery successful?"}
+    DECISION --&gt;|"Yes"| PASS["Record Successful Test"]
+    DECISION --&gt;|"No"| ALERT["Create Incident / Alert"]
+
+    classDef pipeline fill:#517BC833,stroke:#517BC8
+    classDef test fill:#FFC71A33,stroke:#FFC71A
+    classDef success fill:#81C65333,stroke:#81C653
+    classDef failure fill:#ED792C33,stroke:#ED792C
+
+    class TRIGGER,CHECK,STATUS pipeline
+    class TEST,VALIDATE test
+    class PASS success
+    class ALERT failure</code></pre>
+<h3 id="22142-pipeline-stages">22.14.2 Pipeline stages</h3>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Automation</th>
+<th>Expected output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Validate</td>
+<td>Check backup policy and extension</td>
+<td>Configuration status</td>
+</tr>
+<tr>
+<td>Monitor</td>
+<td>Check last successful recovery point</td>
+<td>Backup freshness</td>
+</tr>
+<tr>
+<td>Restore</td>
+<td>Restore selected resources to test cluster</td>
+<td>Recovery job</td>
+</tr>
+<tr>
+<td>Validate infrastructure</td>
+<td>Check nodes, pods, storage, and networking</td>
+<td>Platform health</td>
+</tr>
+<tr>
+<td>Validate application</td>
+<td>Run smoke and transaction tests</td>
+<td>Application health</td>
+</tr>
+<tr>
+<td>Report</td>
+<td>Publish test results and recovery duration</td>
+<td>Evidence of recovery capability</td>
+</tr>
+</tbody>
+</table>
+<h3 id="22143-example-validation-script">22.14.3 Example validation script</h3>
+<p>A simple pipeline check can inspect AKS backup extension status and Kubernetes health.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="ch">#!/usr/bin/env bash</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="nb">set</span><span class="w"> </span>-euo<span class="w"> </span>pipefail
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="nv">CLUSTER</span><span class="o">=</span><span class="s2">"aks-prod-east"</span>
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="nv">RESOURCE_GROUP</span><span class="o">=</span><span class="s2">"rg-platform-prod-east"</span>
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
+</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Checking AKS backup extension..."</span>
+</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>
+</span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>az<span class="w"> </span>k8s-extension<span class="w"> </span>show<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-8-11"><a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="w">  </span>--name<span class="w"> </span>azure-aks-backup<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-8-12"><a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="w">  </span>--cluster-type<span class="w"> </span>managedClusters<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-8-13"><a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="w">  </span>--cluster-name<span class="w"> </span><span class="s2">"</span><span class="nv">$CLUSTER</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-8-14"><a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a><span class="w">  </span>--resource-group<span class="w"> </span><span class="s2">"</span><span class="nv">$RESOURCE_GROUP</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-8-15"><a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="w">  </span>--output<span class="w"> </span>json
+</span><span id="__span-8-16"><a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>
+</span><span id="__span-8-17"><a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Checking Kubernetes node health..."</span>
+</span><span id="__span-8-18"><a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>
+</span><span id="__span-8-19"><a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>kubectl<span class="w"> </span>get<span class="w"> </span>nodes
+</span><span id="__span-8-20"><a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>
+</span><span id="__span-8-21"><a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Checking production workloads..."</span>
+</span><span id="__span-8-22"><a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a>
+</span><span id="__span-8-23"><a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a>kubectl<span class="w"> </span>get<span class="w"> </span>deployments<span class="w"> </span>-n<span class="w"> </span>production
+</span><span id="__span-8-24"><a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a>kubectl<span class="w"> </span>get<span class="w"> </span>pods<span class="w"> </span>-n<span class="w"> </span>production
+</span><span id="__span-8-25"><a id="__codelineno-8-25" name="__codelineno-8-25" href="#__codelineno-8-25"></a>
+</span><span id="__span-8-26"><a id="__codelineno-8-26" name="__codelineno-8-26" href="#__codelineno-8-26"></a><span class="nb">echo</span><span class="w"> </span><span class="s2">"Validation commands completed."</span>
+</span></code></pre></div>
+<p>This is an initial health check, not a full backup verification. A production recovery pipeline must also query backup-job and recovery-point status, execute a controlled restore, and validate restored data.</p>
+<h3 id="22144-separate-recovery-environments">22.14.4 Separate recovery environments</h3>
+<p>Restore testing should use an isolated environment whenever possible.</p>
+<p>For example:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>production
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>   |
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>   | Protected backup
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>   v
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>backup vault
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>   |
+</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>   | Restore operation
+</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>   v
+</span><span id="__span-9-9"><a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>recovery-test cluster
+</span><span id="__span-9-10"><a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>   |
+</span><span id="__span-9-11"><a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>   +-- Validate Kubernetes objects
+</span><span id="__span-9-12"><a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>   +-- Validate persistent volumes
+</span><span id="__span-9-13"><a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>   +-- Validate database connectivity
+</span><span id="__span-9-14"><a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>   +-- Run application tests
+</span><span id="__span-9-15"><a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>   +-- Publish recovery report
+</span></code></pre></div>
+<p>This avoids overwriting production data while still validating that the backup is usable.</p>
+<hr />
+<h2 id="2215-backup-security-and-governance">22.15 Backup Security and Governance</h2>
+<p>Backups contain valuable information and can become a high-value target during a security incident.</p>
+<p>A backup that an attacker can easily delete or modify does not provide strong protection.</p>
+<h3 id="22151-security-controls">22.15.1 Security controls</h3>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Least-privilege RBAC</td>
+<td>Restrict backup administration</td>
+</tr>
+<tr>
+<td>Separate backup administration</td>
+<td>Reduce common administrative failure</td>
+</tr>
+<tr>
+<td>Immutable retention</td>
+<td>Prevent modification or deletion during the protected period</td>
+</tr>
+<tr>
+<td>Geo-redundant storage</td>
+<td>Protect against selected regional failures</td>
+</tr>
+<tr>
+<td>Encryption at rest and in transit</td>
+<td>Protect backup confidentiality</td>
+</tr>
+<tr>
+<td>Private connectivity</td>
+<td>Reduce public exposure where supported</td>
+</tr>
+<tr>
+<td>Audit logging</td>
+<td>Record backup and restore operations</td>
+</tr>
+<tr>
+<td>Recovery testing</td>
+<td>Verify that protected data is usable</td>
+</tr>
+</tbody>
+</table>
+<h3 id="22152-separate-backup-administration">22.15.2 Separate backup administration</h3>
+<p>Avoid giving application deployment identities permission to delete backup vaults or modify retention policies.</p>
+<p>A useful separation of responsibilities is:</p>
+<ul>
+<li>Application teams manage application deployment.</li>
+<li>Platform teams manage AKS infrastructure.</li>
+<li>Backup administrators manage protection policies and recovery operations.</li>
+<li>Security teams monitor access, audit logs, and retention compliance.</li>
+</ul>
+<p>For critical workloads, use a separately governed backup subscription or administrative boundary where the architecture and service capabilities support it.</p>
+<h3 id="22153-protect-against-accidental-deletion-and-ransomware">22.15.3 Protect against accidental deletion and ransomware</h3>
+<p>A mature strategy should include:</p>
+<ul>
+<li>Immutable backup retention where appropriate.</li>
+<li>Protected backup administration.</li>
+<li>Strong authentication and privileged-access controls.</li>
+<li>Monitoring of backup-policy changes.</li>
+<li>Alerts for backup deletion and unexpected retention changes.</li>
+<li>Recovery copies outside the application's normal administrative boundary.</li>
+<li>Periodic recovery tests.</li>
+</ul>
+<p>Remember that a backup is only useful if an authorized recovery process can still access it during an incident.</p>
+<hr />
+<h2 id="2216-recovery-testing-and-business-continuity-exercises">22.16 Recovery Testing and Business Continuity Exercises</h2>
+<p>The existence of a successful backup job does not prove that the application can be recovered.</p>
+<p>A recovery test must verify that the restored resources are complete, consistent, and usable.</p>
+<h3 id="22161-types-of-recovery-tests">22.16.1 Types of recovery tests</h3>
+<table>
+<thead>
+<tr>
+<th>Test type</th>
+<th>Description</th>
+<th>Frequency example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Backup verification</td>
+<td>Confirm backup jobs and recovery points are successful</td>
+<td>Daily</td>
+</tr>
+<tr>
+<td>Item-level restore</td>
+<td>Restore selected Kubernetes resources</td>
+<td>Monthly</td>
+</tr>
+<tr>
+<td>Volume recovery</td>
+<td>Restore supported persistent data</td>
+<td>Quarterly</td>
+</tr>
+<tr>
+<td>Database recovery</td>
+<td>Restore to a separate server and validate data</td>
+<td>Quarterly</td>
+</tr>
+<tr>
+<td>Full application recovery</td>
+<td>Recover application and dependencies in an isolated environment</td>
+<td>Quarterly or semiannually</td>
+</tr>
+<tr>
+<td>Regional DR exercise</td>
+<td>Recover service in another region</td>
+<td>At least annually, based on business risk</td>
+</tr>
+</tbody>
+</table>
+<p>The schedule is illustrative. Critical workloads may require more frequent testing.</p>
+<h3 id="22162-recovery-test-evidence">22.16.2 Recovery test evidence</h3>
+<p>Every recovery exercise should capture:</p>
+<ul>
+<li>Test date and environment.</li>
+<li>Backup recovery point used.</li>
+<li>Data recovery timestamp.</li>
+<li>Start and completion times.</li>
+<li>Actual RTO.</li>
+<li>Actual RPO.</li>
+<li>Infrastructure recovery status.</li>
+<li>Application validation results.</li>
+<li>Data-integrity results.</li>
+<li>Failed steps and remediation actions.</li>
+<li>Approval and sign-off.</li>
+</ul>
+<h3 id="22163-example-recovery-test-report">22.16.3 Example recovery test report</h3>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p><strong>AKS recovery exercise — Example</strong></p>
+  <span class="ak-fig__badge ak-fig--green">Illustrative successful test</span>
+  <div class="ak-fig__grid ak-fig__grid--2 ak-fig--g3">
+    <div class="ak-fig__cell">
+      <p class="ak-fig__text ak-fig__t--xs ak-fig__t--muted">Target RTO</p>
+      <p class="ak-fig__title ak-fig__title--lg">60 min</p>
+    </div>
+    <div class="ak-fig__cell">
+      <p class="ak-fig__text ak-fig__t--xs ak-fig__t--muted">Actual recovery time</p>
+      <p class="ak-fig__title ak-fig__title--lg">42 min</p>
+    </div>
+    <div class="ak-fig__cell">
+      <p class="ak-fig__text ak-fig__t--xs ak-fig__t--muted">Target RPO</p>
+      <p class="ak-fig__title ak-fig__title--lg">4 hr</p>
+    </div>
+    <div class="ak-fig__cell">
+      <p class="ak-fig__text ak-fig__t--xs ak-fig__t--muted">Recovered point age</p>
+      <p class="ak-fig__title ak-fig__title--lg">2 hr</p>
+    </div>
+  </div>
+  <hr class="ak-fig__hr">
+  <p><strong>Validation results</strong></p>
+  <ul><li>Kubernetes resources restored</li><li>Persistent volume restored</li><li>Database connection validated</li><li>Application smoke tests passed</li><li>Business transaction test passed</li><li>Recovery evidence recorded</li></ul>
+  <p class="ak-fig__text ak-fig__t--xs ak-fig__t--muted">All values are fictional examples for illustrating a recovery report.</p>
+</div>
+
+<h3 id="22164-continuous-improvement">22.16.4 Continuous improvement</h3>
+<p>After every recovery exercise:</p>
+<ol>
+<li>Compare actual RTO and RPO against the approved objectives.</li>
+<li>Identify manual steps that could be automated.</li>
+<li>Investigate missing backup coverage.</li>
+<li>Review permission and network dependencies.</li>
+<li>Update recovery runbooks.</li>
+<li>Assign owners and deadlines for corrective actions.</li>
+<li>Retest important fixes.</li>
+</ol>
+<p>The purpose of recovery testing is not merely to demonstrate that a procedure exists. It is to improve the organization's actual ability to recover.</p>
+<hr />
+<h2 id="2217-enterprise-backup-and-recovery-reference-architecture">22.17 Enterprise Backup and Recovery Reference Architecture</h2>
+<p>The following architecture brings together the protection mechanisms discussed throughout this chapter.</p>
+<pre class="mermaid"><code>flowchart TB
+    subgraph SOURCE["Production Environment"]
+      AKS["AKS Workloads"]
+      DB["Managed Databases"]
+      PV["Persistent Volumes"]
+      BLOB["Application Storage"]
+      ACR["Container Registry"]
+      TF["Terraform State"]
+      GIT["Git Repositories"]
+
+      AKS --&gt; PV
+      AKS --&gt; DB
+      AKS --&gt; BLOB
+    end
+
+    subgraph PROTECTION["Protection Services"]
+      AB["Azure Backup for AKS"]
+      DBB["Database Backup / PITR"]
+      SB["Storage Protection"]
+      REG["Registry Replication"]
+      STATE["State Versioning"]
+      REPO["Repository Protection"]
+    end
+
+    AKS --&gt; AB
+    PV --&gt; AB
+    DB --&gt; DBB
+    BLOB --&gt; SB
+    ACR --&gt; REG
+    TF --&gt; STATE
+    GIT --&gt; REPO
+
+    subgraph RECOVERY["Recovery Environment"]
+      RAKS["Recovery AKS"]
+      RDB["Recovered Database"]
+      RPV["Recovered Volumes"]
+      RAPP["Validated Application"]
+    end
+
+    AB --&gt; RAKS
+    DBB --&gt; RDB
+    SB --&gt; RPV
+    REG --&gt; RAKS
+    STATE --&gt; RAKS
+    REPO --&gt; RAKS
+
+    RAKS --&gt; RAPP
+    RDB --&gt; RAPP
+    RPV --&gt; RAPP
+
+    classDef source fill:#517BC833,stroke:#517BC8
+    classDef protect fill:#FFC71A33,stroke:#FFC71A
+    classDef recovery fill:#81C65333,stroke:#81C653
+
+    class AKS,DB,PV,BLOB,ACR,TF,GIT source
+    class AB,DBB,SB,REG,STATE,REPO protect
+    class RAKS,RDB,RPV,RAPP recovery</code></pre>
+<p>The architecture has three major responsibilities:</p>
+<ol>
+<li><strong>Production:</strong> Operate the application and its dependencies.</li>
+<li><strong>Protection:</strong> Maintain recoverable copies of application resources, data, infrastructure definitions, and artifacts.</li>
+<li><strong>Recovery:</strong> Reconstruct the environment, restore data, validate the application, and resume business operations.</li>
+</ol>
+<p>A recovery environment does not necessarily need to be fully running at all times. Its readiness and capacity should match the workload's RTO.</p>
+<hr />
+<h2 id="2218-production-backup-and-recovery-checklist">22.18 Production Backup and Recovery Checklist</h2>
+<p>Use this checklist during architecture reviews and operational readiness assessments.</p>
+<p><strong>Backup readiness assessment</strong></p>
+<p><strong>Kubernetes protection</strong></p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Critical namespaces and Kubernetes resources are protected through GitOps or backup.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> AKS Backup extension and Trusted Access are configured where required.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Backup support for all persistent volume types has been validated.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Backup policies and retention periods meet approved requirements.</li>
+</ul>
+<p><strong>Persistent data</strong></p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Persistent volumes have documented recovery procedures.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Database-aware and application-consistent backups are configured where needed.</li>
+</ul>
+<p><strong>Database</strong></p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Point-in-time recovery has been tested.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Database geo-recovery or replication meets the regional recovery requirement.</li>
+</ul>
+<p><strong>Storage</strong></p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Blob and file data have appropriate backup and retention protection.</li>
+</ul>
+<p><strong>Artifacts</strong></p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Container images and Helm charts are recoverable in the target region.</li>
+</ul>
+<p><strong>Security</strong></p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Secrets, certificates, identities, and Key Vault access can be reconstructed.</li>
+</ul>
+<p><strong>Infrastructure</strong></p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Terraform code and remote state are protected.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Backup administration is separated from normal application deployment access.</li>
+</ul>
+<p><strong>Regional recovery</strong></p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Cross-region recovery capabilities and service limitations have been validated.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Recovery cluster networking and capacity are available.</li>
+</ul>
+<p><strong>Operations</strong></p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> RTO and RPO are approved by application owners.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Recovery runbooks exist and have named owners.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Restore tests are performed and actual recovery times recorded.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Recovery evidence and remediation actions are retained.</li>
+</ul>
+<hr />
+<h2 id="2219-chapter-summary">22.19 Chapter Summary</h2>
+<p>Backup and recovery are essential components of operating production Kubernetes infrastructure.</p>
+<p>The key principles are:</p>
+<ol>
+<li><strong>Protect more than Kubernetes manifests.</strong> Application data, databases, storage, images, secrets, and Terraform state must all be considered.</li>
+<li><strong>Use the appropriate protection mechanism for each resource.</strong> Azure Backup for AKS, database-native recovery, storage protection, Git, and Terraform state protection serve different purposes.</li>
+<li><strong>Understand service limitations.</strong> AKS Backup does not support every storage type or every cross-region recovery scenario.</li>
+<li><strong>Separate high availability from backup.</strong> Replication and availability zones help maintain service; backups help recover historical data.</li>
+<li><strong>Protect against logical corruption.</strong> Replication alone does not protect against accidental deletion or malicious modification.</li>
+<li><strong>Automate recovery validation.</strong> Scheduled backup jobs are not enough; restore operations must be tested.</li>
+<li><strong>Measure actual RTO and RPO.</strong> Recovery objectives must be demonstrated through practical exercises.</li>
+<li><strong>Include security and governance.</strong> Backups need access controls, retention protection, and independent administrative oversight.</li>
+</ol>
+<p>The central principle is:</p>
+<p><strong>A backup strategy is only successful when the organization can reliably restore the application, its data, and its business operations within the required recovery objectives.</strong></p>
+<h2 id="2220-official-references">22.20 Official References</h2>
+<ol>
+<li><a href="https://learn.microsoft.com/en-us/azure/backup/azure-kubernetes-service-backup-overview">What is Azure Kubernetes Service Backup?</a> — Microsoft Learn.</li>
+<li><a href="https://learn.microsoft.com/en-us/azure/backup/azure-kubernetes-service-cluster-backup">Back up AKS using Azure Backup</a> — Microsoft Learn.</li>
+<li><a href="https://learn.microsoft.com/en-us/azure/backup/azure-kubernetes-service-cluster-restore">Restore AKS using Azure Backup</a> — Microsoft Learn.</li>
+<li><a href="https://learn.microsoft.com/en-us/azure/backup/azure-kubernetes-service-cluster-backup-support-matrix">AKS Backup Support Matrix</a> — Microsoft Learn.</li>
+<li><a href="https://learn.microsoft.com/en-us/azure/architecture/operator-guides/aks/aks-backup-and-recovery">AKS Backup and Recovery Architecture Guide</a> — Azure Architecture Center.</li>
+<li><a href="https://learn.microsoft.com/en-us/azure/postgresql/backup-restore/concepts-backup-restore">Backup and Restore in Azure Database for PostgreSQL</a> — Microsoft Learn.</li>
+<li><a href="https://learn.microsoft.com/en-us/azure/reliability/reliability-database-postgresql">Reliability in Azure Database for PostgreSQL</a> — Microsoft Learn.</li>
+<li><a href="https://learn.microsoft.com/en-us/azure/backup/azure-kubernetes-service-cluster-manage-backups">Manage AKS Backups using Azure Backup</a> — Microsoft Learn.</li>
+<li><a href="https://learn.microsoft.com/en-us/azure/backup/aks-backup-faq">Frequently Asked Questions about AKS Backup</a> — Microsoft Learn.</li>
+<li><a href="https://learn.microsoft.com/en-us/azure/backup/quick-backup-aks">Configure AKS Backup — Quickstart</a> — Microsoft Learn.</li>
+</ol>
+<hr />
+<p>This chapter will cover Kubernetes version upgrades, node image upgrades, maintenance windows, cluster patching, node-pool rotation, upgrade automation with Terraform and Azure DevOps, and production-safe upgrade strategies.</p>
+
+
+
+
+
+
+
+
+
+  
+
+
+
+
+                
+  
+
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../21-high-availability-disaster-recovery/" class="md-footer__link md-footer__link--prev" aria-label="Previous: High Availability and Disaster Recovery for AKS">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                High Availability and Disaster Recovery for AKS
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../23-upgrades-maintenance-lifecycle/" class="md-footer__link md-footer__link--next" aria-label="Next: AKS Upgrades, Maintenance, and Lifecycle Management">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                AKS Upgrades, Maintenance, and Lifecycle Management
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      &copy; Copyright 2018–2026 <a href="https://anjikeesari.com/"  target="_blank" rel="noopener">Anji Keesari</a> - All Rights Reserved
+
+    </div>
+  
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/akeesari" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M202.1 328.7c0 20.9-10.9 55.1-36.7 55.1s-36.7-34.2-36.7-55.1 10.9-55.1 36.7-55.1 36.7 34.2 36.7 55.1M496 278.2c0 31.9-3.2 65.7-17.5 95-37.9 76.6-142.1 74.8-216.7 74.8-75.8 0-186.2 2.7-225.6-74.8-14.6-29-20.2-63.1-20.2-95 0-41.9 13.9-81.5 41.5-113.6-5.2-15.8-7.7-32.4-7.7-48.8 0-21.5 4.9-32.3 14.6-51.8 45.3 0 74.3 9 108.8 36 29-6.9 58.8-10 88.7-10 27 0 54.2 2.9 80.4 9.2 34-26.7 63-35.2 107.8-35.2 9.8 19.5 14.6 30.3 14.6 51.8 0 16.4-2.6 32.7-7.7 48.2 27.5 32.4 39 72.3 39 114.2m-64.3 50.5c0-43.9-26.7-82.6-73.5-82.6-18.9 0-37 3.4-56 6-14.9 2.3-29.8 3.2-45.1 3.2-15.2 0-30.1-.9-45.1-3.2-18.7-2.6-37-6-56-6-46.8 0-73.5 38.7-73.5 82.6 0 87.8 80.4 101.3 150.4 101.3h48.2c70.3 0 150.6-13.4 150.6-101.3m-82.6-55.1c-25.8 0-36.7 34.2-36.7 55.1s10.9 55.1 36.7 55.1 36.7-34.2 36.7-55.1-10.9-55.1-36.7-55.1"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/in/anjikeesari" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://medium.com/@anjkeesari" target="_blank" rel="noopener" title="medium.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M369.4 32c43.4 0 78.6 35.2 78.6 78.6v83.8c-1.9-.1-3.8-.2-5.7-.2h-.4c-10 0-22.3 2.4-31.1 6.8-10 4.6-18.7 11.5-26 20.6-11.8 14.6-18.9 34.3-20.6 56.4-.1.7-.1 1.3-.2 2s-.1 1.2-.1 1.9c-.1 1.2-.1 2.4-.1 3.6 0 1.9-.1 3.8 0 5.8 1.2 50.1 28.2 90.2 76.3 90.2 2.7 0 5.3-.1 7.9-.4v20.4c0 43.4-35.2 78.6-78.6 78.6L78.6 480C35.2 480 0 444.8 0 401.4V110.6C0 67.2 35.2 32 78.6 32zM82.3 138.9l.3.1c13.2 3 19.8 7.4 19.8 23.4v187.2c0 16-6.7 20.4-19.9 23.4l-.3.1v2.8H135v-2.8l-.3-.1c-13.2-3-19.9-7.4-19.9-23.4V173.3l86.1 202.5h4.9l88.6-208.2v186.6c-1.1 12.6-7.8 16.5-19.7 19.2l-.3.1v2.7h91.9v-2.7l-.3-.1c-11.9-2.7-18.7-6.6-19.9-19.2l-.1-191.8h.1c0-16 6.7-20.4 19.9-23.4l.3-.1v-2.7h-72.2l-67 157.4-67-157.4H82.3zM448 340.3c-25.1-7.4-43-35.1-41.2-67.8h41.1v67.8zm-6.4-135.6c2.3 0 4.4.3 6.4.9V263h-40.2c1.5-33.6 13.6-57.9 33.8-58.3"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.youtube.com/@anji.keesari" target="_blank" rel="noopener" title="www.youtube.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M549.7 124.1c-6.2-23.7-24.8-42.3-48.3-48.6C458.9 64 288.1 64 288.1 64S117.3 64 74.7 75.5c-23.5 6.3-42 24.9-48.3 48.6C15 167 15 256.4 15 256.4s0 89.4 11.4 132.3c6.3 23.6 24.8 41.5 48.3 47.8C117.3 448 288.1 448 288.1 448s170.8 0 213.4-11.5c23.5-6.3 42-24.2 48.3-47.8 11.4-42.9 11.4-132.3 11.4-132.3s0-89.4-11.4-132.3zM232.2 337.6V175.2l142.7 81.2z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://twitter.com" target="_blank" rel="noopener" title="twitter.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M459.4 151.7c.3 4.5.3 9.1.3 13.6 0 138.7-105.6 298.6-298.6 298.6-59.5 0-114.7-17.2-161.1-47.1 8.4 1 16.6 1.3 25.3 1.3 49.1 0 94.2-16.6 130.3-44.8-46.1-1-84.8-31.2-98.1-72.8 6.5 1 13 1.6 19.8 1.6 9.4 0 18.8-1.3 27.6-3.6-48.1-9.7-84.1-52-84.1-103v-1.3c14 7.8 30.2 12.7 47.4 13.3-28.3-18.8-46.8-51-46.8-87.4 0-19.5 5.2-37.4 14.3-53C87.4 130.8 165 172.4 252.1 176.9c-1.6-7.8-2.6-15.9-2.6-24C249.5 95.1 296.3 48 354.4 48c30.2 0 57.5 12.7 76.7 33.1 23.7-4.5 46.5-13.3 66.6-25.3-7.8 24.4-24.4 44.8-46.1 57.8 21.1-2.3 41.6-8.1 60.4-16.2-14.3 20.8-32.2 39.3-52.6 54.3"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["content.code.copy", "content.code.annotate", "navigation.indexes", "navigation.footer", "content.tooltips", "navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "navigation.instant", "navigation.tracking", "header.autohide", "search.highlight", "search.share", "search.suggest", "toc.follow"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.c21346df.min.js"></script>
+      
+        <script src="../../../javascripts/extra.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

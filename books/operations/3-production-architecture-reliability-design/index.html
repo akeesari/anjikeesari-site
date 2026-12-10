@@ -1,0 +1,5904 @@
+<!-- Elements added to main will be displayed on all pages -->
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Portfolio and technical blog of Anji Keesari, Cloud Architect: articles on Azure, Kubernetes, DevOps, Terraform and software architecture.">
+      
+      
+        <meta name="author" content="Anji Keesari">
+      
+      
+        <link rel="canonical" href="https://anjikeesari.com/books/operations/3-production-architecture-reliability-design/">
+      
+      
+        <link rel="prev" href="../2-site-reliability-engineering-principles/">
+      
+      
+        <link rel="next" href="../4-observability-architecture/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/ak-logo.ico">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+    
+    
+      
+        <title>Production Architecture and Reliability Design - Anji Keesari</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+  
+
+
+  
+  
+
+<script id="__analytics">function __md_analytics(){function e(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],e("js",new Date),e("config","G-LJDPP0N88G"),document.addEventListener("DOMContentLoaded",(function(){document.forms.search&&document.forms.search.query.addEventListener("blur",(function(){this.value&&e("event","search",{search_term:this.value})}));document$.subscribe((function(){var t=document.forms.feedback;if(void 0!==t)for(var a of t.querySelectorAll("[type=submit]"))a.addEventListener("click",(function(a){a.preventDefault();var n=document.location.pathname,d=this.getAttribute("data-md-value");e("event","feedback",{page:n,data:d}),t.firstElementChild.disabled=!0;var r=t.querySelector(".md-feedback__note [data-md-value='"+d+"']");r&&(r.hidden=!1)})),t.hidden=!1})),location$.subscribe((function(t){e("config","G-LJDPP0N88G",{page_path:t.pathname})}))}));var t=document.createElement("script");t.async=!0,t.src="https://www.googletagmanager.com/gtag/js?id=G-LJDPP0N88G",document.getElementById("__analytics").insertAdjacentElement("afterEnd",t)}</script>
+  
+    <script>"undefined"!=typeof __md_analytics&&__md_analytics()</script>
+  
+
+    
+    
+  
+  
+  
+  <script>try{var s=JSON.parse(localStorage.getItem("ak-reader")||"{}"),d=document.documentElement;["font","tone","width","focus"].forEach(function(k){if(s[k])d.setAttribute("data-ak-"+k,s[k])});if(s.size)d.style.setProperty("--ak-read-size",s.size+"px")}catch(e){}</script>
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chapter-3-production-architecture-and-reliability-design" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="Anji Keesari" class="md-header__button md-logo" aria-label="Anji Keesari" data-md-component="logo">
+      
+  <img src="../../../assets/images/ak-logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Anji Keesari
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Production Architecture and Reliability Design
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="blue"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="blue"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6m0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4M7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../about/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  About
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../research/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Research
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Books
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../awards/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Awards
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../articles/1-article-collection/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Articles
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../developertools/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Tools
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../resources/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Resources
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../contact/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Contact
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Anji Keesari" class="md-nav__button md-logo" aria-label="Anji Keesari" data-md-component="logo">
+      
+  <img src="../../../assets/images/ak-logo.png" alt="logo">
+
+    </a>
+    Anji Keesari
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Home
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../about/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    About
+    
+  </span>
+  
+
+              
+            </a>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            About
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../research/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Research
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            Research
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../research/publications/algo-trading/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Published
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            Published
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../research/publications/messaging-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    High-Throughput Cloud-Native Messaging
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../research/publications/ai-agent-microservices-integration/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    In Progress
+    
+  </span>
+  
+
+              
+            </a>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            In Progress
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../" class="md-nav__link ">
+              
+                <span class="md-ellipsis">← All books</span>
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            Books
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+                  
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_6" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Operating and Scaling Microservices in Production
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_6" id="__nav_4_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_6">
+            <span class="md-nav__icon md-icon"></span>
+            Operating and Scaling Microservices in Production
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_6_2" id="__nav_4_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Getting started
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            Getting started
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../toc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Table of Contents
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_6_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4_6_3" id="__nav_4_6_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Chapters
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_6_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_6_3">
+            <span class="md-nav__icon md-icon"></span>
+            Chapters
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../1-introduction-production-operations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Introduction to Production Microservices Operations
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2-site-reliability-engineering-principles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Site Reliability Engineering Principles
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    Production Architecture and Reliability Design
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    Production Architecture and Reliability Design
+    
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#31-introduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 Introduction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#32-production-architecture-fundamentals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Production Architecture Fundamentals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#33-high-availability-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 High Availability Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#34-failure-domains-and-isolation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 Failure Domains and Isolation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#35-redundancy-and-fault-tolerance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.5 Redundancy and Fault Tolerance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#36-availability-zones-and-multi-region-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.6 Availability Zones and Multi-Region Design
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#37-stateless-and-stateful-microservices" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.7 Stateless and Stateful Microservices
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#38-resilience-patterns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.8 Resilience Patterns
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#39-production-architecture-review" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.9 Production Architecture Review
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#310-enterprise-reference-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.10 Enterprise Reference Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#311-practical-implementation-exercise" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.11 Practical Implementation Exercise
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#312-common-production-architecture-mistakes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.12 Common Production Architecture Mistakes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#313-chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.13 Chapter Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#314-review-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.14 Review Questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#315-further-reading-and-references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.15 Further Reading and References
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-chapter-chapter-4-observability-architecture-for-microservices" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Next Chapter — Chapter 4: Observability Architecture for Microservices
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../4-observability-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Observability Architecture for Microservices
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../5-slis-slos-error-budgets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Service Level Indicators, Service Level Objectives, and Error Budgets
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../6-incident-management-production-troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Incident Management and Production Troubleshooting
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../7-disaster-recovery-business-continuity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Disaster Recovery and Business Continuity
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../8-security-operations-production-governance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Security Operations and Production Governance
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9-performance-engineering-capacity-management/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Performance Engineering and Capacity Management
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-cloud-cost-optimization-finops/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Cloud Cost Optimization and FinOps for Microservices
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-operational-automation-aiops/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Operational Automation and AIOps for Microservices
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12-production-readiness-operational-excellence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Production Readiness, Operational Excellence, and Continuous Improvement
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../conclusion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Book Conclusion
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../awards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Awards
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Articles
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Articles
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/1-article-collection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Articles
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20261120.1-aks-github-actions-runners/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Self-Hosted GitHub Runners on AKS with ARC
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20251113.1-aks-workload-identity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Pod Connection to PostgreSQL
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240325.1-cronjob/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Kubernetes CronJob
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240323.1-redis-connection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Connecting to Azure Cache for Redis
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240302.1-alerts-cpu-memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Setup Azure Monitor Alerts for CPU & Memory Spikes
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240218.1-build-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Running Azure DevOps Private Agents in AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/mkdocs-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Create Website using Material for MkDocs
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/app-availability-alert/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Application Availability Alerts Setup
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/azure-log-alerts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Log Alerts Setup
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/keycloak/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Getting Started with Keycloak
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/drupal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Getting Started with Drupal
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/docker-fundamentals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Exploring Docker Fundamentals
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/dev-containers-introduction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    What are Development Containers?
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/dev-containers-local-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Developing Applications inside a Dev Containers
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/pv-pvc-stuck/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Delete PV and PVC stuck in terminating state
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/namespace-stuck/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Kubernetes Namespace Stuck
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/git-reset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Undoing changes with git reset
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/hide-full-path/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Hiding the Full path in VSCode Terminal
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/app-service-publishing-profile/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Interacting with Azure App Service
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/single-sign-on/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Single Sign-On - Introduction
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/oatuh2.0-flows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Single Sign-On - OAuth 2.0 flows
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/mac-terminal-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Setting up Mac Terminal with Oh-My-Zsh
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/windows-terminal-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Setting up Windows Terminal with Oh-My-Posh
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../developertools/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Tools
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Tools
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_2" id="__nav_7_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Setup Guides
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_2">
+            <span class="md-nav__icon md-icon"></span>
+            Setup Guides
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/software/workstation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Workstation
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/software/windows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Windows
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/software/mac/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    macOS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/tools/network-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Network Tools
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_4" id="__nav_7_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    AI Engineering
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_4">
+            <span class="md-nav__icon md-icon"></span>
+            AI Engineering
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/ai-engineering/ai-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Concepts
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/ai-engineering/ai-learning-roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Learning Roadmap
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/ai-engineering/ai-technology-stack/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Tech Stack
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_5" id="__nav_7_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Cheat Sheets
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_5">
+            <span class="md-nav__icon md-icon"></span>
+            Cheat Sheets
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/git-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Git
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/dotnet-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    .NET CLI
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/dockerfile-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Dockerfile
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/docker-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Docker
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/docker-compose-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Docker Compose
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/kubectl-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Kubectl
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/helm-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Helm
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/argocd-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    ArgoCD
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/terraform-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Terraform
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/az-cli-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure CLI
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/az-acr-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure ACR
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/postgresql-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    PostgreSQL
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/redis-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Redis
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/dig-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Dig
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/cloud-compare-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Cloud Compare
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../resources/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Resources
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Resources
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_8_2" id="__nav_8_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Video Tutorials
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_2">
+            <span class="md-nav__icon md-icon"></span>
+            Video Tutorials
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../resources/azure-cloud/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Reference Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../resources/webapi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    .NET Core Web API
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../contact/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Contact
+    
+  </span>
+  
+
+              
+            </a>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            Contact
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#31-introduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 Introduction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#32-production-architecture-fundamentals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Production Architecture Fundamentals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#33-high-availability-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 High Availability Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#34-failure-domains-and-isolation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 Failure Domains and Isolation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#35-redundancy-and-fault-tolerance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.5 Redundancy and Fault Tolerance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#36-availability-zones-and-multi-region-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.6 Availability Zones and Multi-Region Design
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#37-stateless-and-stateful-microservices" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.7 Stateless and Stateful Microservices
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#38-resilience-patterns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.8 Resilience Patterns
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#39-production-architecture-review" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.9 Production Architecture Review
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#310-enterprise-reference-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.10 Enterprise Reference Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#311-practical-implementation-exercise" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.11 Practical Implementation Exercise
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#312-common-production-architecture-mistakes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.12 Common Production Architecture Mistakes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#313-chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.13 Chapter Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#314-review-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.14 Review Questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#315-further-reading-and-references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.15 Further Reading and References
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-chapter-chapter-4-observability-architecture-for-microservices" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Next Chapter — Chapter 4: Observability Architecture for Microservices
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+  
+    
+    <span class="ak-reading" hidden
+      
+      ></span>
+    
+<div class="ak-progress" aria-hidden="true"><span></span></div>
+<div class="ak-reader" data-ak-reader>
+  <div class="ak-reader__panel" id="ak-reader-panel" role="dialog" aria-label="Reading settings" hidden>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Text size</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-act="smaller" aria-label="Smaller text">A&minus;</button>
+        <button type="button" data-act="larger" aria-label="Larger text" class="ak-reader__big">A+</button>
+      </div>
+    </div>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Font</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-set="font" data-val="" class="ak-reader__serif">Serif</button>
+        <button type="button" data-set="font" data-val="sans">Sans</button>
+      </div>
+    </div>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Page</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-set="tone" data-val="light">Light</button>
+        <button type="button" data-set="tone" data-val="sepia">Sepia</button>
+        <button type="button" data-set="tone" data-val="dark">Dark</button>
+      </div>
+    </div>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Width</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-set="width" data-val="narrow">Narrow</button>
+        <button type="button" data-set="width" data-val="medium">Medium</button>
+        <button type="button" data-set="width" data-val="">Wide</button>
+      </div>
+    </div>
+    <button type="button" data-act="reset" class="ak-reader__reset">Reset to default</button>
+  </div>
+  
+  <button type="button" class="ak-reader__btn" data-act="listen" aria-pressed="false" title="Listen to this chapter" aria-label="Listen to this chapter" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 1c-5 0-9 4-9 9v7a3 3 0 0 0 3 3h3v-8H5v-2a7 7 0 0 1 7-7 7 7 0 0 1 7 7v2h-4v8h3a3 3 0 0 0 3-3v-7c0-5-4.03-9-9-9"/></svg></button>
+  <button type="button" class="ak-reader__btn" data-act="panel" aria-expanded="false" aria-controls="ak-reader-panel" title="Reading settings">Aa</button>
+  <button type="button" class="ak-reader__btn" data-act="focus" aria-pressed="false" title="Focus mode (Esc to leave)">
+    <span class="ak-reader__on"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 5h5v2H7v3H5zm9 0h5v5h-2V7h-3zm3 9h2v5h-5v-2h3zm-7 3v2H5v-5h2v3z"/></svg></span>
+    <span class="ak-reader__off"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14 14h5v2h-3v3h-2zm-9 0h5v5H8v-3H5zm3-9h2v5H5V8h3zm11 3v2h-5V5h2v3z"/></svg></span>
+  </button>
+</div>
+  
+  
+  
+    
+                  
+
+
+
+<h1 id="chapter-3-production-architecture-and-reliability-design">Chapter 3 — Production Architecture and Reliability Design</h1>
+<p><em>Book 4: Operating and Scaling Microservices in Production</em></p>
+<p><strong>Designing Highly Available, Fault-Tolerant, and Resilient Microservices Platforms</strong></p>
+<hr />
+<h2 id="31-introduction">3.1 Introduction</h2>
+<p>A microservices architecture may work perfectly in a development environment but behave very differently under real production conditions.</p>
+<p>Production systems must handle:</p>
+<ul>
+<li>Infrastructure failures.</li>
+<li>Application crashes.</li>
+<li>Network interruptions.</li>
+<li>Database outages.</li>
+<li>Traffic spikes.</li>
+<li>Deployment failures.</li>
+<li>Regional disruptions.</li>
+<li>Dependency failures.</li>
+<li>Security incidents.</li>
+<li>Unexpected increases in resource consumption.</li>
+</ul>
+<p>The goal of production architecture is not to eliminate every possible failure. That is practically impossible.</p>
+<p>The goal is to design systems that can <strong>withstand failures, limit their impact, recover quickly, and maintain acceptable business functionality</strong>.</p>
+<p>This chapter explores the architectural principles and engineering practices required to design reliable production microservices platforms.</p>
+<p>We will use a cloud-native application deployed on Microsoft Azure Kubernetes Service (AKS) as a recurring enterprise example.</p>
+<h3 id="learning-objectives">Learning objectives</h3>
+<p>By the end of this chapter, readers should understand how to:</p>
+<ol>
+<li>Design highly available microservices architectures.</li>
+<li>Identify and isolate infrastructure and application failure domains.</li>
+<li>Apply redundancy and fault-tolerance patterns.</li>
+<li>Design applications across availability zones and regions.</li>
+<li>Understand stateless and stateful service reliability.</li>
+<li>Design graceful degradation and failure isolation.</li>
+<li>Evaluate architectural reliability through production reviews.</li>
+<li>Establish reliability requirements before deploying applications.</li>
+</ol>
+<h3 id="chapter-structure">Chapter structure</h3>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Topic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3.1</td>
+<td>Introduction</td>
+</tr>
+<tr>
+<td>3.2</td>
+<td>Production architecture fundamentals</td>
+</tr>
+<tr>
+<td>3.3</td>
+<td>High availability architecture</td>
+</tr>
+<tr>
+<td>3.4</td>
+<td>Failure domains and isolation</td>
+</tr>
+<tr>
+<td>3.5</td>
+<td>Redundancy and fault tolerance</td>
+</tr>
+<tr>
+<td>3.6</td>
+<td>Availability zones and multi-region design</td>
+</tr>
+<tr>
+<td>3.7</td>
+<td>Stateless and stateful microservices</td>
+</tr>
+<tr>
+<td>3.8</td>
+<td>Resilience patterns</td>
+</tr>
+<tr>
+<td>3.9</td>
+<td>Production architecture review</td>
+</tr>
+<tr>
+<td>3.10</td>
+<td>Enterprise reference architecture</td>
+</tr>
+<tr>
+<td>3.11</td>
+<td>Summary and review questions</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="32-production-architecture-fundamentals">3.2 Production Architecture Fundamentals</h2>
+<p>Production architecture is the design of an application and its supporting infrastructure to meet business requirements under normal and abnormal operating conditions.</p>
+<p>A production-ready architecture must consider more than whether an application can start successfully.</p>
+<p>It must answer questions such as:</p>
+<ul>
+<li>What happens when an application instance crashes?</li>
+<li>What happens when an entire Kubernetes node becomes unavailable?</li>
+<li>Can the application continue operating if a database replica fails?</li>
+<li>How does traffic move when a service becomes unhealthy?</li>
+<li>Can the platform recover after a regional outage?</li>
+<li>How long can the business tolerate an outage?</li>
+<li>How much data can the business afford to lose?</li>
+</ul>
+<p>These questions should influence architectural decisions before the application reaches production.</p>
+<h3 id="321-production-architecture-layers">3.2.1 Production architecture layers</h3>
+<p>A typical cloud-native microservices platform consists of several architectural layers.</p>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g3">
+  <p class="ak-fig__title">Figure 3.1 — Production microservices architecture layers</p>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Client and external consumers</strong></p>
+    <p class="ak-fig__text ak-fig__t--sm ak-fig--blue ak-fig__ink">Web applications · Mobile applications · External APIs</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Edge and traffic management</strong></p>
+    <p class="ak-fig__text ak-fig__t--sm ak-fig--blue ak-fig__ink">DNS · Azure Front Door · Web Application Firewall · API Gateway</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--g2">
+    <p><strong>Application and service layer</strong></p>
+    <div class="ak-fig__grid ak-fig__grid--3 ak-fig--g2">
+      <div class="ak-fig__cell">
+        <div class="ak-fig__box ak-fig--paper ak-fig--p2 ak-fig--center">
+          <p class="ak-fig__text ak-fig__t--strong ak-fig--green ak-fig__ink">Service A</p>
+          <p class="ak-fig__caption">API</p>
+        </div>
+      </div>
+      <div class="ak-fig__cell">
+        <div class="ak-fig__box ak-fig--paper ak-fig--p2 ak-fig--center">
+          <p class="ak-fig__text ak-fig__t--strong ak-fig--green ak-fig__ink">Service B</p>
+          <p class="ak-fig__caption">Worker</p>
+        </div>
+      </div>
+      <div class="ak-fig__cell">
+        <div class="ak-fig__box ak-fig--paper ak-fig--p2 ak-fig--center">
+          <p class="ak-fig__text ak-fig__t--strong ak-fig--green ak-fig__ink">Service C</p>
+          <p class="ak-fig__caption">API</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Data and messaging layer</strong></p>
+    <p class="ak-fig__text ak-fig__t--sm ak-fig--amber ak-fig__ink">Databases · Caches · Message brokers · Object storage</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--purple ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Platform and infrastructure layer</strong></p>
+    <p class="ak-fig__text ak-fig__t--sm ak-fig--purple ak-fig__ink">AKS · Virtual networks · Load balancers · Key Vault · Storage</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Operations and reliability capabilities</strong></p>
+    <p class="ak-fig__text ak-fig__t--sm ak-fig--blue ak-fig__ink">Monitoring · Logging · Tracing · Alerting · Automation · Backup · DR</p>
+  </div>
+  <p class="ak-fig__caption">Each layer contributes to the overall availability and reliability of the application.</p>
+</div>
+
+<p>A failure in any critical layer can affect the complete application.</p>
+<p>For example, an application may have multiple healthy Kubernetes replicas but still become unavailable because its database is unreachable.</p>
+<p>This is why production architecture must evaluate the complete dependency chain rather than focusing only on application replicas.</p>
+<h3 id="322-reliability-must-be-designed-end-to-end">3.2.2 Reliability must be designed end to end</h3>
+<p>Consider an application with the following dependencies:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Customer
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>   |
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>   v
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>Azure Front Door
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>   |
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>   v
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>Application Gateway
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>   |
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>   v
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>AKS Ingress
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>   |
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>   v
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>Order Service
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>   |
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>   +------&gt; Customer Service
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>   |
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>   +------&gt; Payment Service
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>   |
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>   +------&gt; Order Database
+</span></code></pre></div>
+<p>Even if the Order Service is available, the customer-facing operation may fail if the Payment Service or database is unavailable.</p>
+<p>A reliable architecture must identify:</p>
+<ol>
+<li>Critical dependencies.</li>
+<li>Dependency availability requirements.</li>
+<li>Failure propagation paths.</li>
+<li>Recovery mechanisms.</li>
+<li>Business impact of partial failures.</li>
+</ol>
+<p><strong>Key principle:</strong> The reliability of a business transaction depends on the availability and behavior of the components required to complete that transaction.</p>
+<hr />
+<h2 id="33-high-availability-architecture">3.3 High Availability Architecture</h2>
+<p>High availability (HA) is the ability of a system to remain accessible and operational for an agreed percentage of time.</p>
+<p>High availability is typically achieved through redundancy, health monitoring, automatic failover, and elimination of single points of failure.</p>
+<h3 id="331-single-instance-architecture">3.3.1 Single-instance architecture</h3>
+<p>Consider a basic application deployment with one application instance.</p>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p class="ak-fig__title">Figure 3.2 — Single-instance architecture</p>
+  <div class="ak-fig__box ak-fig--gray ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Incoming traffic</strong></p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--border ak-fig--red ak-fig--line ak-fig--p3 ak-fig--center">
+    <span class="ak-fig__badge ak-fig--red">Single point of failure</span>
+    <p><strong>Application instance A</strong></p>
+    <p class="ak-fig__caption">One running instance</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--gray ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Database</strong></p>
+  </div>
+</div>
+
+<p>If the application instance fails, the application becomes unavailable.</p>
+<p>The same risk exists if the database is deployed as a single instance without a suitable availability or recovery strategy.</p>
+<p>This architecture may be acceptable for development or experimental environments, but it is generally insufficient for critical production workloads.</p>
+<h3 id="332-redundant-application-architecture">3.3.2 Redundant application architecture</h3>
+<p>A more reliable design deploys multiple application instances behind a load balancer.</p>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p class="ak-fig__title">Figure 3.3 — Redundant application architecture</p>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Incoming traffic</strong></p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Load balancer</strong></p>
+    <p class="ak-fig__caption">Distributes traffic across healthy instances</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__grid ak-fig__grid--2 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--border ak-fig--green ak-fig--line ak-fig--p3 ak-fig--center">
+        <span class="ak-fig__badge ak-fig--green">Healthy</span>
+        <p><strong>Application A</strong></p>
+        <p class="ak-fig__caption">Instance 1</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--border ak-fig--green ak-fig--line ak-fig--p3 ak-fig--center">
+        <span class="ak-fig__badge ak-fig--green">Healthy</span>
+        <p><strong>Application B</strong></p>
+        <p class="ak-fig__caption">Instance 2</p>
+      </div>
+    </div>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Highly available data service</strong></p>
+  </div>
+</div>
+
+<p>If one application instance fails, the load balancer can route traffic to the remaining healthy instance.</p>
+<p>This improves application availability, but it does not automatically eliminate every failure scenario.</p>
+<p>For example:</p>
+<ul>
+<li>Both instances may run on the same physical node.</li>
+<li>Both instances may be deployed in the same availability zone.</li>
+<li>The load balancer itself may become unavailable.</li>
+<li>The database may remain a single point of failure.</li>
+<li>A faulty release may affect all application instances simultaneously.</li>
+</ul>
+<p>Redundancy must therefore be applied across the appropriate infrastructure and application failure boundaries.</p>
+<h3 id="333-availability-calculations">3.3.3 Availability calculations</h3>
+<p>Availability is commonly expressed as a percentage.</p>
+<div class="arithmatex">\[
+Availability =
+\frac{Total\ Time-Downtime}{Total\ Time}
+\times 100
+\]</div>
+<p>The following table illustrates approximate monthly downtime for different availability targets using a 30-day month.</p>
+<table>
+<thead>
+<tr>
+<th>Availability</th>
+<th style="text-align: right;">Approximate monthly downtime</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>99%</td>
+<td style="text-align: right;">7 hours 12 minutes</td>
+</tr>
+<tr>
+<td>99.9%</td>
+<td style="text-align: right;">43 minutes 12 seconds</td>
+</tr>
+<tr>
+<td>99.95%</td>
+<td style="text-align: right;">21 minutes 36 seconds</td>
+</tr>
+<tr>
+<td>99.99%</td>
+<td style="text-align: right;">4 minutes 19 seconds</td>
+</tr>
+<tr>
+<td>99.999%</td>
+<td style="text-align: right;">26 seconds</td>
+</tr>
+</tbody>
+</table>
+<p>Higher availability requirements generally require more engineering investment.</p>
+<p>For example, moving from 99.9% to 99.99% availability may require:</p>
+<ul>
+<li>Redundant infrastructure.</li>
+<li>Multi-zone deployment.</li>
+<li>Database high availability.</li>
+<li>Automated failover.</li>
+<li>Improved monitoring and alerting.</li>
+<li>Faster incident response.</li>
+<li>Tested recovery procedures.</li>
+</ul>
+<p>The business must determine whether the additional investment is justified by the impact of downtime.</p>
+<h3 id="334-high-availability-is-not-simply-multiple-replicas">3.3.4 High availability is not simply multiple replicas</h3>
+<p>A common architectural mistake is assuming that increasing Kubernetes replicas automatically makes an application highly available.</p>
+<p>Consider this configuration:</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">apps/v1</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Deployment</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nt">metadata</span><span class="p">:</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">order-service</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="nt">spec</span><span class="p">:</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span><span class="nt">replicas</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span><span class="nt">selector</span><span class="p">:</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">    </span><span class="nt">matchLabels</span><span class="p">:</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">      </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">order-service</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">  </span><span class="nt">template</span><span class="p">:</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">    </span><span class="nt">metadata</span><span class="p">:</span>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">      </span><span class="nt">labels</span><span class="p">:</span>
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">        </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">order-service</span>
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">    </span><span class="nt">spec</span><span class="p">:</span>
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">      </span><span class="nt">containers</span><span class="p">:</span>
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">order-service</span>
+</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">          </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">example/order-service:v1</span>
+</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">          </span><span class="nt">ports</span><span class="p">:</span>
+</span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="w">            </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">containerPort</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8080</span>
+</span></code></pre></div>
+<p>This creates three replicas, but it does not guarantee that Kubernetes will distribute them across different nodes or availability zones.</p>
+<p>Production deployments should also consider:</p>
+<ul>
+<li>Pod topology spread constraints.</li>
+<li>Pod anti-affinity.</li>
+<li>Pod disruption budgets.</li>
+<li>Node pool redundancy.</li>
+<li>Zone-aware storage.</li>
+<li>Readiness and liveness probes.</li>
+<li>Capacity available during node maintenance.</li>
+</ul>
+<p>These mechanisms are explored in more implementation detail in Book 2.</p>
+<hr />
+<h2 id="34-failure-domains-and-isolation">3.4 Failure Domains and Isolation</h2>
+<p>A failure domain is a boundary within which a failure can occur and potentially affect multiple components.</p>
+<p>Understanding failure domains is essential when designing resilient distributed systems.</p>
+<p>A failure that affects one application process is different from a failure that affects an entire node, availability zone, or cloud region.</p>
+<h3 id="341-common-failure-domains">3.4.1 Common failure domains</h3>
+<table>
+<thead>
+<tr>
+<th>Failure domain</th>
+<th>Example</th>
+<th>Potential impact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Process</td>
+<td>Application crash</td>
+<td>One instance unavailable</td>
+</tr>
+<tr>
+<td>Container</td>
+<td>Container failure</td>
+<td>Container restart</td>
+</tr>
+<tr>
+<td>Pod</td>
+<td>Pod termination</td>
+<td>Temporary service capacity reduction</td>
+</tr>
+<tr>
+<td>Node</td>
+<td>VM or host failure</td>
+<td>Multiple pods affected</td>
+</tr>
+<tr>
+<td>Node pool</td>
+<td>Configuration or capacity issue</td>
+<td>Multiple workloads affected</td>
+</tr>
+<tr>
+<td>Availability zone</td>
+<td>Zone-level disruption</td>
+<td>Multiple nodes and services affected</td>
+</tr>
+<tr>
+<td>Region</td>
+<td>Regional cloud outage</td>
+<td>Entire regional application unavailable</td>
+</tr>
+<tr>
+<td>External dependency</td>
+<td>Third-party API outage</td>
+<td>Dependent operations fail</td>
+</tr>
+</tbody>
+</table>
+<h3 id="342-failure-domain-architecture">3.4.2 Failure domain architecture</h3>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g3">
+  <p class="ak-fig__title">Figure 3.4 — Layered infrastructure failure domains</p>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--g2">
+    <p><strong>Azure region</strong></p>
+    <div class="ak-fig__grid ak-fig__grid--2 ak-fig--g2">
+      <div class="ak-fig__cell">
+        <div class="ak-fig__box ak-fig--paper ak-fig--p2 ak-fig--g2">
+          <p><strong>Availability Zone 1</strong></p>
+          <div class="ak-fig__box ak-fig--border ak-fig--p2">
+            <p><strong>Node A</strong></p>
+            <p class="ak-fig__caption">Pods A1, A2</p>
+          </div>
+          <div class="ak-fig__box ak-fig--border ak-fig--p2">
+            <p><strong>Node B</strong></p>
+            <p class="ak-fig__caption">Pods B1, B2</p>
+          </div>
+        </div>
+      </div>
+      <div class="ak-fig__cell">
+        <div class="ak-fig__box ak-fig--paper ak-fig--p2 ak-fig--g2">
+          <p><strong>Availability Zone 2</strong></p>
+          <div class="ak-fig__box ak-fig--border ak-fig--p2">
+            <p><strong>Node C</strong></p>
+            <p class="ak-fig__caption">Pods C1, C2</p>
+          </div>
+          <div class="ak-fig__box ak-fig--border ak-fig--p2">
+            <p><strong>Node D</strong></p>
+            <p class="ak-fig__caption">Pods D1, D2</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ak-fig__box ak-fig--purple ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Secondary Azure region</strong></p>
+    <p class="ak-fig__caption">Independent recovery or traffic destination</p>
+  </div>
+  <p class="ak-fig__caption">Distributing workloads across failure domains reduces the likelihood that one localized failure takes down the entire application.</p>
+</div>
+
+<h3 id="343-failure-isolation">3.4.3 Failure isolation</h3>
+<p>Failure isolation prevents one component's failure from spreading unnecessarily to other components.</p>
+<p>For example, consider an application with three services:</p>
+<ul>
+<li>Order Service</li>
+<li>Payment Service</li>
+<li>Notification Service</li>
+</ul>
+<p>If the Notification Service becomes unavailable, the Order Service should ideally continue accepting orders.</p>
+<p>The application can queue notification requests and process them later when the Notification Service recovers.</p>
+<p>Without isolation, a noncritical notification failure might cause the entire order transaction to fail.</p>
+<h3 id="344-dependency-mapping">3.4.4 Dependency mapping</h3>
+<p>Every production application should maintain a dependency map.</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Dependency</th>
+<th>Criticality</th>
+<th>Failure behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Order Service</td>
+<td>Customer Service</td>
+<td>High</td>
+<td>Reject or retry affected operation</td>
+</tr>
+<tr>
+<td>Order Service</td>
+<td>Payment Service</td>
+<td>Critical</td>
+<td>Do not confirm unpaid order</td>
+</tr>
+<tr>
+<td>Order Service</td>
+<td>Notification Service</td>
+<td>Low</td>
+<td>Queue notification</td>
+</tr>
+<tr>
+<td>Order Service</td>
+<td>Order Database</td>
+<td>Critical</td>
+<td>Stop writes; preserve data integrity</td>
+</tr>
+<tr>
+<td>Payment Service</td>
+<td>External payment provider</td>
+<td>Critical</td>
+<td>Apply timeout and controlled retry</td>
+</tr>
+</tbody>
+</table>
+<p>This dependency map helps teams identify:</p>
+<ul>
+<li>Critical dependencies.</li>
+<li>Optional dependencies.</li>
+<li>Shared infrastructure.</li>
+<li>Potential cascading failures.</li>
+<li>Opportunities for graceful degradation.</li>
+</ul>
+<hr />
+<h2 id="35-redundancy-and-fault-tolerance">3.5 Redundancy and Fault Tolerance</h2>
+<p>Redundancy is the practice of providing additional resources or components so that the system can continue operating when one component fails.</p>
+<p>Fault tolerance is the ability to continue providing an acceptable level of service despite failures.</p>
+<p>Redundancy is one way to achieve fault tolerance, but it is not sufficient by itself.</p>
+<h3 id="351-types-of-redundancy">3.5.1 Types of redundancy</h3>
+<table>
+<thead>
+<tr>
+<th>Redundancy type</th>
+<th>Description</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Application</td>
+<td>Multiple application instances</td>
+<td>Three Order Service replicas</td>
+</tr>
+<tr>
+<td>Compute</td>
+<td>Multiple worker nodes</td>
+<td>AKS node pools</td>
+</tr>
+<tr>
+<td>Network</td>
+<td>Multiple network paths</td>
+<td>Redundant connectivity</td>
+</tr>
+<tr>
+<td>Data</td>
+<td>Replicated data</td>
+<td>Database replicas</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td>Redundant storage</td>
+<td>Zone-redundant storage</td>
+</tr>
+<tr>
+<td>Regional</td>
+<td>Secondary deployment</td>
+<td>DR region</td>
+</tr>
+</tbody>
+</table>
+<h3 id="352-active-active-architecture">3.5.2 Active-active architecture</h3>
+<p>In an active-active design, multiple application instances or deployment locations serve traffic simultaneously.</p>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p class="ak-fig__title">Figure 3.5 — Active-active architecture</p>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Global traffic manager</strong></p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__grid ak-fig__grid--2 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--border ak-fig--green ak-fig--line ak-fig--p3 ak-fig--g2">
+        <span class="ak-fig__badge ak-fig--green">Active</span>
+        <p><strong>Region A</strong></p>
+        <div class="ak-fig__box ak-fig--gray ak-fig--tint ak-fig--p2 ak-fig--center">
+          <p>AKS Cluster A</p>
+        </div>
+        <div class="ak-fig__box ak-fig--gray ak-fig--tint ak-fig--p2 ak-fig--center">
+          <p>Application Services</p>
+        </div>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--border ak-fig--green ak-fig--line ak-fig--p3 ak-fig--g2">
+        <span class="ak-fig__badge ak-fig--green">Active</span>
+        <p><strong>Region B</strong></p>
+        <div class="ak-fig__box ak-fig--gray ak-fig--tint ak-fig--p2 ak-fig--center">
+          <p>AKS Cluster B</p>
+        </div>
+        <div class="ak-fig__box ak-fig--gray ak-fig--tint ak-fig--p2 ak-fig--center">
+          <p>Application Services</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Data replication and consistency strategy</strong></p>
+  </div>
+</div>
+
+<p>Advantages:</p>
+<ul>
+<li>Both regions process production traffic.</li>
+<li>Traffic can be distributed geographically.</li>
+<li>A regional failure may not require starting an inactive application environment.</li>
+<li>The secondary region already has operational capacity.</li>
+</ul>
+<p>Challenges:</p>
+<ul>
+<li>Data consistency across regions.</li>
+<li>Conflict resolution.</li>
+<li>Distributed transactions.</li>
+<li>Increased infrastructure cost.</li>
+<li>More complex deployment and operational processes.</li>
+</ul>
+<p>Active-active architecture should be selected when the business requirements justify its additional complexity.</p>
+<h3 id="353-active-passive-architecture">3.5.3 Active-passive architecture</h3>
+<p>In an active-passive design, one region serves production traffic while another region is maintained for recovery.</p>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p class="ak-fig__title">Figure 3.6 — Active-passive architecture</p>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Production traffic</strong></p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__grid ak-fig__grid--2 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--border ak-fig--green ak-fig--line ak-fig--p3 ak-fig--g2">
+        <span class="ak-fig__badge ak-fig--green">Primary</span>
+        <p><strong>Region A</strong></p>
+        <div class="ak-fig__box ak-fig--gray ak-fig--tint ak-fig--p2 ak-fig--center">
+          <p>Active AKS</p>
+        </div>
+        <div class="ak-fig__box ak-fig--gray ak-fig--tint ak-fig--p2 ak-fig--center">
+          <p>Production services</p>
+        </div>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--border ak-fig--amber ak-fig--line ak-fig--p3 ak-fig--g2">
+        <span class="ak-fig__badge ak-fig--amber">Recovery</span>
+        <p><strong>Region B</strong></p>
+        <div class="ak-fig__box ak-fig--gray ak-fig--tint ak-fig--p2 ak-fig--center">
+          <p>Standby capacity</p>
+        </div>
+        <div class="ak-fig__box ak-fig--gray ak-fig--tint ak-fig--p2 ak-fig--center">
+          <p>Replicated data</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ak-fig__box ak-fig--gray ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Failover process activates Region B</strong></p>
+  </div>
+</div>
+
+<p>Advantages:</p>
+<ul>
+<li>Lower operating cost than some active-active configurations.</li>
+<li>Simpler traffic management.</li>
+<li>Easier to control the primary write location.</li>
+<li>Clearer operational ownership.</li>
+</ul>
+<p>Challenges:</p>
+<ul>
+<li>Recovery takes time.</li>
+<li>Standby capacity must be sufficient.</li>
+<li>Replication lag may cause data loss.</li>
+<li>Failover procedures must be tested regularly.</li>
+</ul>
+<h3 id="354-choosing-between-active-active-and-active-passive">3.5.4 Choosing between active-active and active-passive</h3>
+<table>
+<thead>
+<tr>
+<th>Consideration</th>
+<th>Active-active</th>
+<th>Active-passive</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Traffic handling</td>
+<td>Multiple active locations</td>
+<td>Primary location</td>
+</tr>
+<tr>
+<td>Failover</td>
+<td>Traffic shifts from unhealthy location</td>
+<td>Standby is activated</td>
+</tr>
+<tr>
+<td>Data complexity</td>
+<td>Usually higher</td>
+<td>Depends on replication design</td>
+</tr>
+<tr>
+<td>Infrastructure cost</td>
+<td>Generally higher</td>
+<td>Can be lower</td>
+</tr>
+<tr>
+<td>Operational complexity</td>
+<td>High</td>
+<td>Moderate to high</td>
+</tr>
+<tr>
+<td>Typical use</td>
+<td>Very critical global services</td>
+<td>Enterprise DR workloads</td>
+</tr>
+</tbody>
+</table>
+<p>Neither approach is universally better. The correct choice depends on business continuity requirements, application architecture, data characteristics, and cost.</p>
+<hr />
+<h2 id="36-availability-zones-and-multi-region-design">3.6 Availability Zones and Multi-Region Design</h2>
+<p>Availability zones and regions provide different levels of infrastructure isolation.</p>
+<p>Understanding the distinction is important when defining high availability and disaster recovery strategies.</p>
+<h3 id="361-availability-zones">3.6.1 Availability zones</h3>
+<p>An availability zone is an isolated location within an Azure region.</p>
+<p>Azure regions that support availability zones provide separate physical infrastructure locations with independent power, cooling, and networking.</p>
+<p>A zone-aware application can continue operating when an individual zone experiences a disruption, provided sufficient healthy capacity remains elsewhere.</p>
+<!-- TODO: add a diagram here (ChatGPT image placeholder: Microsoft Azure availability zones architecture diagram region zone 1 zone 2 zone 3 official style) -->
+
+<p>Example:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Azure Region: West US 2
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>+----------------------+----------------------+
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>| Availability Zone 1  | Availability Zone 2  |
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>|                      |                      |
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>| AKS Worker Nodes     | AKS Worker Nodes     |
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>| Application Pods     | Application Pods     |
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>|                      |                      |
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>+----------------------+----------------------+
+</span></code></pre></div>
+<p>For AKS workloads, zone-aware design should consider:</p>
+<ul>
+<li>Zone-spanning node pools.</li>
+<li>Distribution of application replicas.</li>
+<li>Zone-aware persistent storage.</li>
+<li>Availability of dependent services.</li>
+<li>Capacity remaining after a zone failure.</li>
+</ul>
+<h3 id="362-multi-region-architecture">3.6.2 Multi-region architecture</h3>
+<p>A multi-region architecture deploys an application across separate Azure regions.</p>
+<p>It is typically used for regional disaster recovery or global application availability.</p>
+<!-- TODO: add a diagram here (ChatGPT image placeholder: Azure multi region disaster recovery architecture diagram primary secondary region Front Door AKS database replication) -->
+
+<p>Example:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>                    Customers
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>                        |
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>                        v
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>                Global Traffic Manager
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>                        |
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>             +----------+----------+
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>             |                     |
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>             v                     v
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>       Primary Region        Secondary Region
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>             |                     |
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>          AKS A                  AKS B
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>             |                     |
+</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>       Application            Application
+</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>             |                     |
+</span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>       Primary DB  &lt;------&gt;  Replicated DB
+</span></code></pre></div>
+<p>A multi-region design introduces additional considerations:</p>
+<ul>
+<li>Cross-region network latency.</li>
+<li>Data replication and consistency.</li>
+<li>DNS and traffic failover.</li>
+<li>Regional identity and secret dependencies.</li>
+<li>Backup and restore procedures.</li>
+<li>Infrastructure deployment consistency.</li>
+<li>Recovery testing.</li>
+</ul>
+<p>A secondary region should not be considered a complete disaster recovery solution simply because infrastructure has been provisioned there.</p>
+<p>The application, data, network, identity, secrets, and operational procedures must all be recoverable.</p>
+<h3 id="363-high-availability-versus-disaster-recovery">3.6.3 High availability versus disaster recovery</h3>
+<p>These concepts are related but serve different purposes.</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>High availability</th>
+<th>Disaster recovery</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Primary objective</td>
+<td>Reduce service interruptions</td>
+<td>Restore service after major disruption</td>
+</tr>
+<tr>
+<td>Typical failure</td>
+<td>Pod, node, zone</td>
+<td>Regional or major platform failure</td>
+</tr>
+<tr>
+<td>Recovery method</td>
+<td>Automatic failover or rescheduling</td>
+<td>Recovery or regional failover</td>
+</tr>
+<tr>
+<td>Recovery time</td>
+<td>Usually seconds to minutes</td>
+<td>Minutes to hours, depending on design</td>
+</tr>
+<tr>
+<td>Data strategy</td>
+<td>Replication and redundancy</td>
+<td>Backups and/or replication</td>
+</tr>
+<tr>
+<td>Validation</td>
+<td>Health checks and failover tests</td>
+<td>DR exercises and recovery tests</td>
+</tr>
+</tbody>
+</table>
+<h3 id="364-rto-and-rpo">3.6.4 RTO and RPO</h3>
+<p>Two important business continuity measurements are Recovery Time Objective (RTO) and Recovery Point Objective (RPO).</p>
+<p><strong>RTO</strong> defines the maximum acceptable time to restore a service after a disruption.</p>
+<p><strong>RPO</strong> defines the maximum acceptable amount of data loss, expressed as a time interval.</p>
+<p>For example:</p>
+<table>
+<thead>
+<tr>
+<th>Workload</th>
+<th style="text-align: right;">Target RTO</th>
+<th style="text-align: right;">Target RPO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Customer-facing payment service</td>
+<td style="text-align: right;">30 minutes</td>
+<td style="text-align: right;">5 minutes</td>
+</tr>
+<tr>
+<td>Internal reporting application</td>
+<td style="text-align: right;">8 hours</td>
+<td style="text-align: right;">4 hours</td>
+</tr>
+<tr>
+<td>Noncritical development platform</td>
+<td style="text-align: right;">24 hours</td>
+<td style="text-align: right;">24 hours</td>
+</tr>
+</tbody>
+</table>
+<p>These values are illustrative. Actual targets must be agreed upon with business owners.</p>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p class="ak-fig__title">Figure 3.7 — Understanding RTO and RPO</p>
+  <div class="ak-fig__box ak-fig--gray ak-fig--tint ak-fig--p3">
+    <p><strong>Service disruption</strong></p>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig__t--muted">Failure begins</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--red ak-fig--tint ak-fig--p3">
+    <p><strong>RTO window</strong></p>
+    <p class="ak-fig__text ak-fig__t--sm ak-fig--red ak-fig__ink">Maximum acceptable time until service restoration</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3">
+    <p><strong>Service restored</strong></p>
+    <p class="ak-fig__text ak-fig__t--sm ak-fig--green ak-fig__ink">Application is operational again</p>
+  </div>
+  <hr class="ak-fig__hr">
+  <p><strong>RPO measures data recovery</strong></p>
+  <p class="ak-fig__text ak-fig__t--sm ak-fig__t--muted">The time interval between the last recoverable data point and the disruption.</p>
+</div>
+
+<p>A system can meet its RTO but fail its RPO. For example, an application may be restored quickly using an older backup, but some recent transactions may be lost.</p>
+<p>Both requirements must be designed and tested.</p>
+<hr />
+<h2 id="37-stateless-and-stateful-microservices">3.7 Stateless and Stateful Microservices</h2>
+<p>One of the most important decisions in microservices architecture is how application state is managed.</p>
+<p>A stateless service does not depend on local instance memory or local disk to maintain information required for future requests.</p>
+<p>A stateful service maintains or directly manages information across requests.</p>
+<p>This distinction has significant implications for scalability, availability, and recovery.</p>
+<h3 id="371-stateless-services">3.7.1 Stateless services</h3>
+<p>Consider an Order API that receives requests and retrieves information from an external database.</p>
+<p>Each application instance can process requests independently.</p>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p class="ak-fig__title">Figure 3.8 — Stateless microservices architecture</p>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Incoming requests</strong></p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Load balancer</strong></p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__grid ak-fig__grid--3 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--border ak-fig--p2 ak-fig--center">
+        <p><strong>Pod A</strong></p>
+        <p class="ak-fig__caption">API</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--border ak-fig--p2 ak-fig--center">
+        <p><strong>Pod B</strong></p>
+        <p class="ak-fig__caption">API</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--border ak-fig--p2 ak-fig--center">
+        <p><strong>Pod C</strong></p>
+        <p class="ak-fig__caption">API</p>
+      </div>
+    </div>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Shared external database</strong></p>
+  </div>
+</div>
+
+<p>Benefits include:</p>
+<ul>
+<li>Easy horizontal scaling.</li>
+<li>Simple pod replacement.</li>
+<li>Flexible load balancing.</li>
+<li>Easier recovery after failures.</li>
+<li>Reduced dependency on individual instances.</li>
+</ul>
+<p>Statelessness is generally preferred for horizontally scalable application services.</p>
+<h3 id="372-stateful-services">3.7.2 Stateful services</h3>
+<p>A stateful application maintains information that must survive across requests or process restarts.</p>
+<p>Examples include:</p>
+<ul>
+<li>Databases.</li>
+<li>Message brokers.</li>
+<li>Stateful processing engines.</li>
+<li>Applications that require persistent local storage.</li>
+</ul>
+<p>Stateful workloads require additional design considerations:</p>
+<ul>
+<li>Persistent storage.</li>
+<li>Replication.</li>
+<li>Backup and restore.</li>
+<li>Data consistency.</li>
+<li>Leader election.</li>
+<li>Recovery after node or zone failure.</li>
+</ul>
+<h3 id="373-managing-session-state">3.7.3 Managing session state</h3>
+<p>An application may appear stateless while still storing session information in local memory.</p>
+<p>For example:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Customer request
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>       |
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>       v
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>Load balancer
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>       |
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>       +------&gt; Pod A: Session 123
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>       |
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>       +------&gt; Pod B: No Session 123
+</span></code></pre></div>
+<p>If the next request reaches Pod B, the application may not recognize the existing session.</p>
+<p>There are several ways to address this:</p>
+<table>
+<thead>
+<tr>
+<th>Strategy</th>
+<th>Description</th>
+<th>Considerations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Distributed cache</td>
+<td>Store session data externally</td>
+<td>Requires cache availability</td>
+</tr>
+<tr>
+<td>Token-based sessions</td>
+<td>Use signed tokens</td>
+<td>Token expiration and revocation</td>
+</tr>
+<tr>
+<td>Database-backed sessions</td>
+<td>Store sessions in a database</td>
+<td>Additional database traffic</td>
+</tr>
+<tr>
+<td>Sticky sessions</td>
+<td>Route a user to the same instance</td>
+<td>Reduces flexibility during failures</td>
+</tr>
+</tbody>
+</table>
+<p>For cloud-native microservices, externally managed session state or token-based approaches are often preferable to relying on local application memory.</p>
+<h3 id="374-stateful-workloads-on-kubernetes">3.7.4 Stateful workloads on Kubernetes</h3>
+<p>Kubernetes supports stateful applications through StatefulSets and persistent volumes.</p>
+<p>However, deploying a database in Kubernetes does not automatically provide production-grade data protection.</p>
+<p>The architecture must still define:</p>
+<ul>
+<li>Persistent volume availability.</li>
+<li>Storage replication.</li>
+<li>Backup schedules.</li>
+<li>Point-in-time recovery.</li>
+<li>Database clustering.</li>
+<li>Failover behavior.</li>
+<li>Data consistency.</li>
+<li>Recovery testing.</li>
+</ul>
+<p>For many enterprise applications, managed database services can reduce the operational burden associated with running databases directly on Kubernetes.</p>
+<p>The choice should be based on operational requirements, compliance, performance, cost, and application constraints.</p>
+<hr />
+<h2 id="38-resilience-patterns">3.8 Resilience Patterns</h2>
+<p>Resilience is the ability of a system to withstand failures and recover while maintaining acceptable functionality.</p>
+<p>Several well-established patterns help microservices achieve resilience.</p>
+<h3 id="381-timeout-pattern">3.8.1 Timeout pattern</h3>
+<p>A timeout defines how long a service should wait for a dependency before stopping the request.</p>
+<p>Without timeouts, a slow dependency can consume application threads, connections, and other resources.</p>
+<p>Example:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Order Service
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>     |
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>     | Request
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>     v
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>Payment Service
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>     |
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>     | No response
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>     |
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>     v
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>Timeout after configured duration
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>     |
+</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>     v
+</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>Return controlled failure
+</span></code></pre></div>
+<p>Timeouts should be defined for:</p>
+<ul>
+<li>HTTP calls.</li>
+<li>Database queries.</li>
+<li>Message processing.</li>
+<li>External APIs.</li>
+<li>Distributed transactions.</li>
+</ul>
+<p>The timeout should reflect the operation's expected latency and the overall request deadline.</p>
+<h3 id="382-retry-pattern">3.8.2 Retry pattern</h3>
+<p>Retries allow a service to attempt an operation again after a temporary failure.</p>
+<p>Example:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Attempt 1
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>   |
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>   v
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>Temporary network failure
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>   |
+</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>   v
+</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>Wait 1 second
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>   |
+</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>   v
+</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>Attempt 2
+</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>   |
+</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>   v
+</span><span id="__span-6-13"><a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>Temporary failure
+</span><span id="__span-6-14"><a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>   |
+</span><span id="__span-6-15"><a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>   v
+</span><span id="__span-6-16"><a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>Wait 2 seconds
+</span><span id="__span-6-17"><a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>   |
+</span><span id="__span-6-18"><a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>   v
+</span><span id="__span-6-19"><a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>Attempt 3
+</span><span id="__span-6-20"><a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>   |
+</span><span id="__span-6-21"><a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>   v
+</span><span id="__span-6-22"><a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a>Success or controlled failure
+</span></code></pre></div>
+<p>Retries should use exponential backoff and jitter where appropriate.</p>
+<p>They should also be limited.</p>
+<p>Uncontrolled retries can create a retry storm, increasing pressure on an already unhealthy dependency.</p>
+<p><strong>Important:</strong> Retrying a payment or other non-idempotent operation can create duplicate transactions. Such operations need idempotency controls.</p>
+<h3 id="383-circuit-breaker-pattern">3.8.3 Circuit breaker pattern</h3>
+<p>A circuit breaker temporarily stops requests to a failing dependency.</p>
+<p>It typically has three states:</p>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Closed</td>
+<td>Requests are allowed</td>
+</tr>
+<tr>
+<td>Open</td>
+<td>Requests are rejected or handled through fallback</td>
+</tr>
+<tr>
+<td>Half-open</td>
+<td>Limited test requests determine whether recovery occurred</td>
+</tr>
+</tbody>
+</table>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p class="ak-fig__title">Figure 3.9 — Circuit breaker behavior</p>
+  <div class="ak-fig__grid ak-fig__grid--3 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p2 ak-fig--center">
+        <p><strong>Closed</strong></p>
+        <p class="ak-fig__caption">Requests flow</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--red ak-fig--tint ak-fig--p2 ak-fig--center">
+        <p><strong>Open</strong></p>
+        <p class="ak-fig__caption">Requests blocked</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p2 ak-fig--center">
+        <p><strong>Half-open</strong></p>
+        <p class="ak-fig__caption">Test requests</p>
+      </div>
+    </div>
+  </div>
+  <p class="ak-fig__caption">The circuit breaker protects the calling service from repeatedly waiting on an unhealthy dependency.</p>
+</div>
+
+<h3 id="384-bulkhead-pattern">3.8.4 Bulkhead pattern</h3>
+<p>The bulkhead pattern isolates resources so that a failure in one area does not consume all available resources.</p>
+<p>For example, an application may use separate connection pools for:</p>
+<ul>
+<li>Payment operations.</li>
+<li>Customer lookups.</li>
+<li>Reporting operations.</li>
+</ul>
+<p>If reporting queries become slow, they should not consume all the database connections needed by payment processing.</p>
+<h3 id="385-graceful-degradation">3.8.5 Graceful degradation</h3>
+<p>Graceful degradation allows an application to continue providing critical functionality when optional capabilities are unavailable.</p>
+<p>Example:</p>
+<p>A shopping application depends on several services:</p>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Dependency failure behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Browse products</td>
+<td>Continue using cached product data</td>
+</tr>
+<tr>
+<td>View cart</td>
+<td>Continue if cart storage is available</td>
+</tr>
+<tr>
+<td>Complete payment</td>
+<td>Block if payment cannot be safely confirmed</td>
+</tr>
+<tr>
+<td>Send confirmation email</td>
+<td>Queue for later delivery</td>
+</tr>
+<tr>
+<td>Product recommendations</td>
+<td>Hide recommendations temporarily</td>
+</tr>
+</tbody>
+</table>
+<p>This approach protects essential business operations while reducing the impact of noncritical failures.</p>
+<h3 id="386-load-shedding-and-rate-limiting">3.8.6 Load shedding and rate limiting</h3>
+<p>When traffic exceeds available capacity, an application can protect itself by rejecting or delaying noncritical requests.</p>
+<p>Rate limiting controls how frequently a client can call an API.</p>
+<p>Load shedding selectively rejects lower-priority work when the system is under severe resource pressure.</p>
+<p>These techniques help prevent resource exhaustion and cascading failures.</p>
+<h3 id="387-pattern-selection">3.8.7 Pattern selection</h3>
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Primary purpose</th>
+<th>Typical use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Timeout</td>
+<td>Limit waiting time</td>
+<td>API and database calls</td>
+</tr>
+<tr>
+<td>Retry</td>
+<td>Recover temporary failures</td>
+<td>Transient network errors</td>
+</tr>
+<tr>
+<td>Circuit breaker</td>
+<td>Stop calls to failing dependencies</td>
+<td>External APIs</td>
+</tr>
+<tr>
+<td>Bulkhead</td>
+<td>Isolate resource consumption</td>
+<td>Connection pools</td>
+</tr>
+<tr>
+<td>Graceful degradation</td>
+<td>Preserve critical functionality</td>
+<td>Optional features</td>
+</tr>
+<tr>
+<td>Rate limiting</td>
+<td>Control request volume</td>
+<td>Public APIs</td>
+</tr>
+<tr>
+<td>Load shedding</td>
+<td>Protect overloaded services</td>
+<td>Traffic spikes</td>
+</tr>
+<tr>
+<td>Idempotency</td>
+<td>Prevent duplicate operations</td>
+<td>Payments and order creation</td>
+</tr>
+</tbody>
+</table>
+<p>These patterns should be implemented with care. Applying them indiscriminately can introduce unnecessary complexity or hide underlying failures.</p>
+<hr />
+<h2 id="39-production-architecture-review">3.9 Production Architecture Review</h2>
+<p>A production architecture review evaluates whether a system is ready to operate reliably under expected workloads and failure scenarios.</p>
+<p>It should be performed before production deployment and repeated when major architectural changes occur.</p>
+<h3 id="391-architecture-review-dimensions">3.9.1 Architecture review dimensions</h3>
+<p>A comprehensive review should cover the following areas:</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Review questions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Availability</td>
+<td>Are critical components redundant?</td>
+</tr>
+<tr>
+<td>Scalability</td>
+<td>Can the application scale with demand?</td>
+</tr>
+<tr>
+<td>Resilience</td>
+<td>Can failures be isolated?</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>Are identity and secrets handled securely?</td>
+</tr>
+<tr>
+<td>Data protection</td>
+<td>Are backup and recovery procedures defined?</td>
+</tr>
+<tr>
+<td>Networking</td>
+<td>Are critical network dependencies redundant?</td>
+</tr>
+<tr>
+<td>Observability</td>
+<td>Can teams detect and investigate failures?</td>
+</tr>
+<tr>
+<td>Deployment</td>
+<td>Can changes be deployed and rolled back safely?</td>
+</tr>
+<tr>
+<td>Disaster recovery</td>
+<td>Are RTO and RPO documented and tested?</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>Is the design operationally sustainable?</td>
+</tr>
+</tbody>
+</table>
+<h3 id="392-production-readiness-checklist">3.9.2 Production readiness checklist</h3>
+<p>The following checklist can be used during architecture reviews.</p>
+<p><strong>Production readiness assessment</strong></p>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Critical services have defined availability requirements.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Application replicas are distributed across appropriate failure domains.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Readiness and liveness probes are configured correctly.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Resource requests and limits are defined.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Autoscaling behavior has been evaluated.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Critical dependencies have timeout and failure-handling policies.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Database backup and restore procedures are documented.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> RTO and RPO targets are approved by business owners.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Monitoring, logging, tracing, and actionable alerts are configured.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Deployment rollback procedures are tested.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Secrets and certificates have lifecycle monitoring.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Disaster recovery procedures have been exercised.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Capacity and cost assumptions have been reviewed.</li>
+</ul>
+<p>This checklist is a starting point. Production approval should also consider workload-specific requirements, regulatory obligations, and business risk.</p>
+<h3 id="393-reliability-review-questions">3.9.3 Reliability review questions</h3>
+<p>Architecture reviewers should challenge assumptions rather than simply verify that infrastructure exists.</p>
+<p>Examples:</p>
+<ul>
+<li>If an availability zone becomes unavailable, how much capacity remains?</li>
+<li>Can the application operate with one service dependency unavailable?</li>
+<li>What happens if the database connection pool is exhausted?</li>
+<li>How does the platform detect an application that is running but unable to process requests?</li>
+<li>Can the application be restored without access to the original region?</li>
+<li>How is data integrity preserved during failover?</li>
+<li>Can the team identify the affected customers during an incident?</li>
+</ul>
+<p>A successful architecture review should produce documented risks, remediation actions, owners, and acceptance decisions.</p>
+<hr />
+<h2 id="310-enterprise-reference-architecture">3.10 Enterprise Reference Architecture</h2>
+<p>This section combines the concepts discussed throughout the chapter into an enterprise microservices architecture.</p>
+<h3 id="3101-scenario">3.10.1 Scenario</h3>
+<p>Consider an enterprise application platform hosted on Azure.</p>
+<p>The platform supports:</p>
+<ul>
+<li>Customer-facing web applications.</li>
+<li>Multiple microservices.</li>
+<li>Internal APIs.</li>
+<li>Background processing.</li>
+<li>Relational databases.</li>
+<li>Message-based communication.</li>
+<li>Centralized monitoring.</li>
+<li>Regional disaster recovery.</li>
+</ul>
+<p>The primary application environment runs on AKS across availability zones.</p>
+<p>A secondary region provides disaster recovery capability.</p>
+<h3 id="3102-reference-architecture">3.10.2 Reference architecture</h3>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g3">
+  <p class="ak-fig__title">Figure 3.10 — Enterprise production microservices reference architecture</p>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>External consumers</strong></p>
+    <p class="ak-fig__caption">Customers · Partners · Internal applications</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Azure Front Door and WAF</strong></p>
+    <p class="ak-fig__caption">Global routing · Edge protection</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--g2">
+    <p><strong>Primary Azure region</strong></p>
+    <div class="ak-fig__grid ak-fig__grid--2 ak-fig--g2">
+      <div class="ak-fig__cell">
+        <div class="ak-fig__box ak-fig--paper ak-fig--p2 ak-fig--g2">
+          <p><strong>Availability Zone 1</strong></p>
+          <div class="ak-fig__box ak-fig--border ak-fig--p2 ak-fig--center">
+            <p><strong>AKS nodes</strong></p>
+            <p class="ak-fig__caption">Order · Customer</p>
+          </div>
+          <div class="ak-fig__box ak-fig--border ak-fig--p2 ak-fig--center">
+            <p><strong>AKS nodes</strong></p>
+            <p class="ak-fig__caption">Payment · Worker</p>
+          </div>
+        </div>
+      </div>
+      <div class="ak-fig__cell">
+        <div class="ak-fig__box ak-fig--paper ak-fig--p2 ak-fig--g2">
+          <p><strong>Availability Zone 2</strong></p>
+          <div class="ak-fig__box ak-fig--border ak-fig--p2 ak-fig--center">
+            <p><strong>AKS nodes</strong></p>
+            <p class="ak-fig__caption">Order · Customer</p>
+          </div>
+          <div class="ak-fig__box ak-fig--border ak-fig--p2 ak-fig--center">
+            <p><strong>AKS nodes</strong></p>
+            <p class="ak-fig__caption">Payment · Worker</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ak-fig__box ak-fig--paper ak-fig--p2 ak-fig--center">
+      <p><strong>Managed data services</strong></p>
+      <p class="ak-fig__caption">Database · Cache · Messaging · Storage</p>
+    </div>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↕</div>
+  <div class="ak-fig__box ak-fig--purple ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Secondary Azure region</strong></p>
+    <p class="ak-fig__caption">Recovery environment · Replicated data · DR automation</p>
+  </div>
+  <hr class="ak-fig__hr">
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--g2">
+    <p><strong>Shared enterprise operations</strong></p>
+    <div class="ak-fig__grid ak-fig__grid--2 ak-fig--g2">
+      <div class="ak-fig__cell">
+        <div class="ak-fig__box ak-fig--paper ak-fig--p2 ak-fig--center">
+          <p>Monitoring and alerting</p>
+        </div>
+      </div>
+      <div class="ak-fig__cell">
+        <div class="ak-fig__box ak-fig--paper ak-fig--p2 ak-fig--center">
+          <p>Centralized logging</p>
+        </div>
+      </div>
+      <div class="ak-fig__cell">
+        <div class="ak-fig__box ak-fig--paper ak-fig--p2 ak-fig--center">
+          <p>Distributed tracing</p>
+        </div>
+      </div>
+      <div class="ak-fig__cell">
+        <div class="ak-fig__box ak-fig--paper ak-fig--p2 ak-fig--center">
+          <p>Backup and recovery</p>
+        </div>
+      </div>
+      <div class="ak-fig__cell">
+        <div class="ak-fig__box ak-fig--paper ak-fig--p2 ak-fig--center">
+          <p>Security and identity</p>
+        </div>
+      </div>
+      <div class="ak-fig__cell">
+        <div class="ak-fig__box ak-fig--paper ak-fig--p2 ak-fig--center">
+          <p>Automation and governance</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3 id="3103-architectural-design-decisions">3.10.3 Architectural design decisions</h3>
+<p>The architecture should have documented decisions for each major capability.</p>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Recommended design consideration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Global traffic</td>
+<td>Health-aware routing and regional failover</td>
+</tr>
+<tr>
+<td>Application hosting</td>
+<td>Zone-aware AKS deployment</td>
+</tr>
+<tr>
+<td>Service availability</td>
+<td>Multiple replicas with failure-domain distribution</td>
+</tr>
+<tr>
+<td>Application communication</td>
+<td>Explicit timeouts and controlled retries</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>Managed HA configuration and recovery strategy</td>
+</tr>
+<tr>
+<td>Messaging</td>
+<td>Durable queues and controlled redelivery</td>
+</tr>
+<tr>
+<td>Secrets</td>
+<td>Centralized secret management</td>
+</tr>
+<tr>
+<td>Observability</td>
+<td>Centralized metrics, logs, and traces</td>
+</tr>
+<tr>
+<td>Deployment</td>
+<td>Automated CI/CD with controlled promotion</td>
+</tr>
+<tr>
+<td>DR</td>
+<td>Defined RTO/RPO and tested recovery procedures</td>
+</tr>
+</tbody>
+</table>
+<h3 id="3104-operational-failure-scenarios">3.10.4 Operational failure scenarios</h3>
+<p>The architecture should be evaluated against realistic failure scenarios.</p>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Expected system behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Application pod crashes</td>
+<td>Kubernetes replaces the pod</td>
+</tr>
+<tr>
+<td>Worker node fails</td>
+<td>Workloads are rescheduled onto healthy capacity</td>
+</tr>
+<tr>
+<td>Availability zone disruption</td>
+<td>Remaining zones continue serving traffic if capacity permits</td>
+</tr>
+<tr>
+<td>Database replica fails</td>
+<td>Database HA mechanism handles the failure</td>
+</tr>
+<tr>
+<td>External API becomes unavailable</td>
+<td>Timeout, circuit breaker, and fallback behavior apply</td>
+</tr>
+<tr>
+<td>Traffic increases sharply</td>
+<td>Autoscaling and capacity controls respond</td>
+</tr>
+<tr>
+<td>Primary region becomes unavailable</td>
+<td>DR process activates the secondary region</td>
+</tr>
+<tr>
+<td>Deployment introduces a defect</td>
+<td>Rollback or forward-fix process restores service</td>
+</tr>
+</tbody>
+</table>
+<p>These are intended behaviors, not automatic guarantees. Each must be validated through testing and operational exercises.</p>
+<hr />
+<h2 id="311-practical-implementation-exercise">3.11 Practical Implementation Exercise</h2>
+<h3 id="exercise-design-a-resilient-order-processing-platform">Exercise: Design a resilient order-processing platform</h3>
+<p>Assume an organization is building an order-processing platform with the following components:</p>
+<ul>
+<li>Web application.</li>
+<li>API Gateway.</li>
+<li>Order Service.</li>
+<li>Customer Service.</li>
+<li>Payment Service.</li>
+<li>Notification Service.</li>
+<li>Order Database.</li>
+<li>Message Broker.</li>
+</ul>
+<p>Your task is to design a production architecture that can tolerate individual application and infrastructure failures.</p>
+<p><strong>Requirements:</strong></p>
+<ol>
+<li>The platform must support multiple application replicas.</li>
+<li>Critical services should be distributed across availability zones.</li>
+<li>Payment processing must protect against duplicate transactions.</li>
+<li>Notification failures must not prevent successful order creation.</li>
+<li>Database recovery must be documented.</li>
+<li>The platform must support regional disaster recovery.</li>
+<li>Monitoring and alerting must identify critical failures.</li>
+<li>Recovery procedures must be tested.</li>
+</ol>
+<h3 id="suggested-design">Suggested design</h3>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p class="ak-fig__title">Figure 3.11 — Resilient order-processing workflow</p>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Customer submits order</strong></p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Order Service</strong></p>
+    <p class="ak-fig__caption">Validates request and creates order</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Payment Service</strong></p>
+    <p class="ak-fig__caption">Idempotency key and controlled retries</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Order Database</strong></p>
+    <p class="ak-fig__caption">Persist transaction state</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--purple ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Message Broker</strong></p>
+    <p class="ak-fig__caption">Publish order-created event</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--border ak-fig--p3 ak-fig--center">
+    <p><strong>Notification Service</strong></p>
+    <p class="ak-fig__caption">Asynchronous email and customer notifications</p>
+  </div>
+</div>
+
+<p>The implementation should also consider the transactional outbox pattern so that an order database update and the corresponding event publication can be coordinated reliably.</p>
+<p>The exercise demonstrates an important architectural principle: business-critical operations should be separated from optional downstream activities.</p>
+<hr />
+<h2 id="312-common-production-architecture-mistakes">3.12 Common Production Architecture Mistakes</h2>
+<p>The following mistakes frequently undermine production reliability.</p>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>Consequence</th>
+<th>Recommended approach</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Deploying all replicas in one failure domain</td>
+<td>Shared infrastructure failure affects all replicas</td>
+<td>Distribute workloads</td>
+</tr>
+<tr>
+<td>Treating replicas as complete HA</td>
+<td>Dependencies may remain single points of failure</td>
+<td>Review the entire dependency chain</td>
+</tr>
+<tr>
+<td>No request timeouts</td>
+<td>Threads and connections can become exhausted</td>
+<td>Define bounded timeouts</td>
+</tr>
+<tr>
+<td>Unlimited retries</td>
+<td>Retry storms and cascading failures</td>
+<td>Use bounded retries with backoff</td>
+</tr>
+<tr>
+<td>Local session state</td>
+<td>Requests fail when routed to another instance</td>
+<td>Externalize session state</td>
+</tr>
+<tr>
+<td>No database recovery testing</td>
+<td>Backups may be unusable</td>
+<td>Perform restore exercises</td>
+</tr>
+<tr>
+<td>No DR validation</td>
+<td>Recovery assumptions remain unproven</td>
+<td>Conduct DR tests</td>
+</tr>
+<tr>
+<td>Excessive active-active complexity</td>
+<td>Operational and data consistency risks</td>
+<td>Match design to business requirements</td>
+</tr>
+<tr>
+<td>No graceful degradation</td>
+<td>Optional dependency failure affects core functions</td>
+<td>Define critical and optional capabilities</td>
+</tr>
+<tr>
+<td>No capacity planning</td>
+<td>Failover may overload remaining resources</td>
+<td>Test failure capacity</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="313-chapter-summary">3.13 Chapter Summary</h2>
+<p>Production architecture is the foundation of reliable microservices operations.</p>
+<p>A production-ready platform must be designed to handle failures across application, infrastructure, network, data, and regional boundaries.</p>
+<p>The most important concepts covered in this chapter are:</p>
+<ol>
+<li><strong>End-to-end reliability:</strong> Reliability depends on the complete application dependency chain, not just individual services.</li>
+<li><strong>High availability:</strong> Redundancy, health monitoring, and failover reduce service interruptions.</li>
+<li><strong>Failure domains:</strong> Isolating workloads across processes, nodes, zones, and regions limits the impact of failures.</li>
+<li><strong>Fault tolerance:</strong> Multiple components and controlled failure behavior help services continue operating.</li>
+<li><strong>Multi-region architecture:</strong> Regional deployment strategies support business continuity and disaster recovery.</li>
+<li><strong>RTO and RPO:</strong> Business recovery requirements determine the appropriate recovery architecture.</li>
+<li><strong>Stateless services:</strong> Externalizing state improves horizontal scalability and simplifies recovery.</li>
+<li><strong>Resilience patterns:</strong> Timeouts, retries, circuit breakers, bulkheads, and graceful degradation help prevent cascading failures.</li>
+<li><strong>Architecture reviews:</strong> Reliability requirements should be evaluated before production deployment and throughout the application's lifecycle.</li>
+</ol>
+<p>The central lesson is that reliability cannot be added to an application as an afterthought. It must be part of the original architecture and continuously validated through testing and operations.</p>
+<hr />
+<h2 id="314-review-questions">3.14 Review Questions</h2>
+<ol>
+<li>What is the difference between high availability and fault tolerance?</li>
+<li>Why does deploying multiple Kubernetes replicas not automatically guarantee high availability?</li>
+<li>What is a failure domain?</li>
+<li>How does failure isolation prevent cascading failures?</li>
+<li>What are the differences between active-active and active-passive architectures?</li>
+<li>What is the difference between availability zones and Azure regions?</li>
+<li>Explain the relationship between RTO and RPO.</li>
+<li>Why are stateless services easier to scale and recover?</li>
+<li>What is the purpose of the circuit breaker pattern?</li>
+<li>How does the bulkhead pattern protect critical application functionality?</li>
+<li>Why should notification processing be separated from order creation?</li>
+<li>What should be included in a production architecture review?</li>
+</ol>
+<h2 id="315-further-reading-and-references">3.15 Further Reading and References</h2>
+<ul>
+<li><a href="https://learn.microsoft.com/en-us/azure/well-architected/">Microsoft Azure Well-Architected Framework</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/reliability/">Azure Reliability Documentation</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/aks/">Azure Kubernetes Service Documentation</a></li>
+<li><a href="https://sre.google/sre-book/table-of-contents/">Google SRE Book</a></li>
+<li><a href="https://sre.google/workbook/table-of-contents/">Google SRE Workbook</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/architecture/">Azure Architecture Center</a></li>
+</ul>
+<hr />
+<h2 id="next-chapter-chapter-4-observability-architecture-for-microservices">Next Chapter — Chapter 4: Observability Architecture for Microservices</h2>
+<p>The next chapter moves from designing reliable systems to understanding what is happening inside them.</p>
+<p>It will cover:</p>
+<ul>
+<li>Observability fundamentals and the three pillars.</li>
+<li>Metrics, logs, and distributed traces.</li>
+<li>OpenTelemetry architecture and instrumentation.</li>
+<li>Centralized observability platforms.</li>
+<li>Azure Monitor, Log Analytics, and Application Insights.</li>
+<li>Kubernetes and microservices monitoring.</li>
+<li>Correlation IDs and end-to-end request tracing.</li>
+<li>Designing enterprise observability standards.</li>
+<li>Building actionable dashboards and alerts.</li>
+</ul>
+<p>This chapter will establish the observability foundation needed for the SLI, SLO, incident management, and production troubleshooting chapters that follow.</p>
+
+
+
+
+
+
+
+
+
+  
+
+
+
+
+                
+  
+
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../2-site-reliability-engineering-principles/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Site Reliability Engineering Principles">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Site Reliability Engineering Principles
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../4-observability-architecture/" class="md-footer__link md-footer__link--next" aria-label="Next: Observability Architecture for Microservices">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Observability Architecture for Microservices
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      &copy; Copyright 2018–2026 <a href="https://anjikeesari.com/"  target="_blank" rel="noopener">Anji Keesari</a> - All Rights Reserved
+
+    </div>
+  
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/akeesari" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M202.1 328.7c0 20.9-10.9 55.1-36.7 55.1s-36.7-34.2-36.7-55.1 10.9-55.1 36.7-55.1 36.7 34.2 36.7 55.1M496 278.2c0 31.9-3.2 65.7-17.5 95-37.9 76.6-142.1 74.8-216.7 74.8-75.8 0-186.2 2.7-225.6-74.8-14.6-29-20.2-63.1-20.2-95 0-41.9 13.9-81.5 41.5-113.6-5.2-15.8-7.7-32.4-7.7-48.8 0-21.5 4.9-32.3 14.6-51.8 45.3 0 74.3 9 108.8 36 29-6.9 58.8-10 88.7-10 27 0 54.2 2.9 80.4 9.2 34-26.7 63-35.2 107.8-35.2 9.8 19.5 14.6 30.3 14.6 51.8 0 16.4-2.6 32.7-7.7 48.2 27.5 32.4 39 72.3 39 114.2m-64.3 50.5c0-43.9-26.7-82.6-73.5-82.6-18.9 0-37 3.4-56 6-14.9 2.3-29.8 3.2-45.1 3.2-15.2 0-30.1-.9-45.1-3.2-18.7-2.6-37-6-56-6-46.8 0-73.5 38.7-73.5 82.6 0 87.8 80.4 101.3 150.4 101.3h48.2c70.3 0 150.6-13.4 150.6-101.3m-82.6-55.1c-25.8 0-36.7 34.2-36.7 55.1s10.9 55.1 36.7 55.1 36.7-34.2 36.7-55.1-10.9-55.1-36.7-55.1"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/in/anjikeesari" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://medium.com/@anjkeesari" target="_blank" rel="noopener" title="medium.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M369.4 32c43.4 0 78.6 35.2 78.6 78.6v83.8c-1.9-.1-3.8-.2-5.7-.2h-.4c-10 0-22.3 2.4-31.1 6.8-10 4.6-18.7 11.5-26 20.6-11.8 14.6-18.9 34.3-20.6 56.4-.1.7-.1 1.3-.2 2s-.1 1.2-.1 1.9c-.1 1.2-.1 2.4-.1 3.6 0 1.9-.1 3.8 0 5.8 1.2 50.1 28.2 90.2 76.3 90.2 2.7 0 5.3-.1 7.9-.4v20.4c0 43.4-35.2 78.6-78.6 78.6L78.6 480C35.2 480 0 444.8 0 401.4V110.6C0 67.2 35.2 32 78.6 32zM82.3 138.9l.3.1c13.2 3 19.8 7.4 19.8 23.4v187.2c0 16-6.7 20.4-19.9 23.4l-.3.1v2.8H135v-2.8l-.3-.1c-13.2-3-19.9-7.4-19.9-23.4V173.3l86.1 202.5h4.9l88.6-208.2v186.6c-1.1 12.6-7.8 16.5-19.7 19.2l-.3.1v2.7h91.9v-2.7l-.3-.1c-11.9-2.7-18.7-6.6-19.9-19.2l-.1-191.8h.1c0-16 6.7-20.4 19.9-23.4l.3-.1v-2.7h-72.2l-67 157.4-67-157.4H82.3zM448 340.3c-25.1-7.4-43-35.1-41.2-67.8h41.1v67.8zm-6.4-135.6c2.3 0 4.4.3 6.4.9V263h-40.2c1.5-33.6 13.6-57.9 33.8-58.3"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.youtube.com/@anji.keesari" target="_blank" rel="noopener" title="www.youtube.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M549.7 124.1c-6.2-23.7-24.8-42.3-48.3-48.6C458.9 64 288.1 64 288.1 64S117.3 64 74.7 75.5c-23.5 6.3-42 24.9-48.3 48.6C15 167 15 256.4 15 256.4s0 89.4 11.4 132.3c6.3 23.6 24.8 41.5 48.3 47.8C117.3 448 288.1 448 288.1 448s170.8 0 213.4-11.5c23.5-6.3 42-24.2 48.3-47.8 11.4-42.9 11.4-132.3 11.4-132.3s0-89.4-11.4-132.3zM232.2 337.6V175.2l142.7 81.2z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://twitter.com" target="_blank" rel="noopener" title="twitter.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M459.4 151.7c.3 4.5.3 9.1.3 13.6 0 138.7-105.6 298.6-298.6 298.6-59.5 0-114.7-17.2-161.1-47.1 8.4 1 16.6 1.3 25.3 1.3 49.1 0 94.2-16.6 130.3-44.8-46.1-1-84.8-31.2-98.1-72.8 6.5 1 13 1.6 19.8 1.6 9.4 0 18.8-1.3 27.6-3.6-48.1-9.7-84.1-52-84.1-103v-1.3c14 7.8 30.2 12.7 47.4 13.3-28.3-18.8-46.8-51-46.8-87.4 0-19.5 5.2-37.4 14.3-53C87.4 130.8 165 172.4 252.1 176.9c-1.6-7.8-2.6-15.9-2.6-24C249.5 95.1 296.3 48 354.4 48c30.2 0 57.5 12.7 76.7 33.1 23.7-4.5 46.5-13.3 66.6-25.3-7.8 24.4-24.4 44.8-46.1 57.8 21.1-2.3 41.6-8.1 60.4-16.2-14.3 20.8-32.2 39.3-52.6 54.3"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["content.code.copy", "content.code.annotate", "navigation.indexes", "navigation.footer", "content.tooltips", "navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "navigation.instant", "navigation.tracking", "header.autohide", "search.highlight", "search.share", "search.suggest", "toc.follow"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.c21346df.min.js"></script>
+      
+        <script src="../../../javascripts/extra.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,6086 @@
+<!-- Elements added to main will be displayed on all pages -->
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Portfolio and technical blog of Anji Keesari, Cloud Architect: articles on Azure, Kubernetes, DevOps, Terraform and software architecture.">
+      
+      
+        <meta name="author" content="Anji Keesari">
+      
+      
+        <link rel="canonical" href="https://anjikeesari.com/books/infrastructure/10-enterprise-aks-design/">
+      
+      
+        <link rel="prev" href="../9-kubernetes-aks-architecture/">
+      
+      
+        <link rel="next" href="../11-provisioning-aks-terraform/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/ak-logo.ico">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+    
+    
+      
+        <title>Designing Enterprise AKS Infrastructure - Anji Keesari</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+  
+
+
+  
+  
+
+<script id="__analytics">function __md_analytics(){function e(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],e("js",new Date),e("config","G-LJDPP0N88G"),document.addEventListener("DOMContentLoaded",(function(){document.forms.search&&document.forms.search.query.addEventListener("blur",(function(){this.value&&e("event","search",{search_term:this.value})}));document$.subscribe((function(){var t=document.forms.feedback;if(void 0!==t)for(var a of t.querySelectorAll("[type=submit]"))a.addEventListener("click",(function(a){a.preventDefault();var n=document.location.pathname,d=this.getAttribute("data-md-value");e("event","feedback",{page:n,data:d}),t.firstElementChild.disabled=!0;var r=t.querySelector(".md-feedback__note [data-md-value='"+d+"']");r&&(r.hidden=!1)})),t.hidden=!1})),location$.subscribe((function(t){e("config","G-LJDPP0N88G",{page_path:t.pathname})}))}));var t=document.createElement("script");t.async=!0,t.src="https://www.googletagmanager.com/gtag/js?id=G-LJDPP0N88G",document.getElementById("__analytics").insertAdjacentElement("afterEnd",t)}</script>
+  
+    <script>"undefined"!=typeof __md_analytics&&__md_analytics()</script>
+  
+
+    
+    
+  
+  
+  
+  <script>try{var s=JSON.parse(localStorage.getItem("ak-reader")||"{}"),d=document.documentElement;["font","tone","width","focus"].forEach(function(k){if(s[k])d.setAttribute("data-ak-"+k,s[k])});if(s.size)d.style.setProperty("--ak-read-size",s.size+"px")}catch(e){}</script>
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chapter-10-designing-enterprise-aks-infrastructure" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="Anji Keesari" class="md-header__button md-logo" aria-label="Anji Keesari" data-md-component="logo">
+      
+  <img src="../../../assets/images/ak-logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Anji Keesari
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Designing Enterprise AKS Infrastructure
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="blue"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="blue"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6m0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4M7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../about/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  About
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../research/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Research
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Books
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../awards/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Awards
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../articles/1-article-collection/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Articles
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../developertools/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Tools
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../resources/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Resources
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../contact/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Contact
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Anji Keesari" class="md-nav__button md-logo" aria-label="Anji Keesari" data-md-component="logo">
+      
+  <img src="../../../assets/images/ak-logo.png" alt="logo">
+
+    </a>
+    Anji Keesari
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Home
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../about/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    About
+    
+  </span>
+  
+
+              
+            </a>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            About
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../research/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Research
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            Research
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../research/publications/algo-trading/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Published
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            Published
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../research/publications/messaging-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    High-Throughput Cloud-Native Messaging
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../research/publications/ai-agent-microservices-integration/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    In Progress
+    
+  </span>
+  
+
+              
+            </a>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            In Progress
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../" class="md-nav__link ">
+              
+                <span class="md-ellipsis">← All books</span>
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            Books
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+                  
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Building Scalable Kubernetes Infrastructure
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_4" id="__nav_4_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            Building Scalable Kubernetes Infrastructure
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_4_2" id="__nav_4_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Getting started
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            Getting started
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../toc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Table of Contents
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4_4_3" id="__nav_4_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Chapters
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_4_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            Chapters
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../1-enterprise-microservices-infrastructure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Introduction to Enterprise Microservices Infrastructure
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2-azure-landing-zones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Architecture and Enterprise Landing Zones
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../3-azure-networking/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Networking Architecture for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../4-identity-security-governance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Enterprise Identity, Security, and Governance Foundations
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../5-terraform-fundamentals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Terraform Fundamentals for Azure Infrastructure
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../6-terraform-modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Enterprise Terraform Module Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../7-terraform-state/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Terraform State Management and Environment Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../8-terraform-cicd-governance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Terraform CI/CD and Infrastructure Governance
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9-kubernetes-aks-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Kubernetes and Azure Kubernetes Service Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    Designing Enterprise AKS Infrastructure
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    Designing Enterprise AKS Infrastructure
+    
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#101-introduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.1 Introduction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#102-enterprise-aks-design-principles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.2 Enterprise AKS Design Principles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#103-single-cluster-vs-multi-cluster-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.3 Single-Cluster vs. Multi-Cluster Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#104-azure-subscription-and-resource-group-organization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.4 Azure Subscription and Resource Group Organization
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#105-hub-and-spoke-network-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.5 Hub-and-Spoke Network Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#106-aks-subnet-and-ip-address-planning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.6 AKS Subnet and IP Address Planning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#107-private-aks-cluster-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.7 Private AKS Cluster Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#108-system-and-user-node-pool-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.8 System and User Node Pool Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#109-availability-zones-and-regional-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.9 Availability Zones and Regional Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1010-capacity-planning-and-workload-sizing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.10 Capacity Planning and Workload Sizing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1011-workload-isolation-and-resource-governance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.11 Workload Isolation and Resource Governance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1012-production-aks-reference-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.12 Production AKS Reference Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1013-infrastructure-provisioning-strategy-with-terraform" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.13 Infrastructure Provisioning Strategy with Terraform
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1014-common-enterprise-aks-design-mistakes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.14 Common Enterprise AKS Design Mistakes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1015-enterprise-aks-design-checklist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.15 Enterprise AKS Design Checklist
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1016-chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.16 Chapter Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#official-references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Official References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-provisioning-aks-terraform/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Provisioning AKS with Terraform
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12-aks-networking-traffic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Networking and Traffic Management
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13-aks-traffic-ingress/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Application Traffic and Ingress Infrastructure
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../14-aks-security-identity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Security and Identity Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../15-aks-platform-extensions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Platform Extensions and Cluster Configuration
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../16-container-registry-images/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Container Registry and Image Management for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../17-storage-databases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Storage, Databases, and Persistent Data for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../18-observability-monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Observability and Monitoring for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../19-secrets-configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Secrets Management and Configuration for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../20-autoscaling-performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Autoscaling and Performance Optimization for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../21-high-availability-disaster-recovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    High Availability and Disaster Recovery for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../22-backup-recovery-continuity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Backup, Recovery, and Business Continuity for AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../23-upgrades-maintenance-lifecycle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Upgrades, Maintenance, and Lifecycle Management
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../24-troubleshooting-production-support/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Troubleshooting and Production Support
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../25-cost-optimization-finops/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Cost Optimization and FinOps
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../26-platform-engineering-reference-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Enterprise AKS Platform Engineering and Reference Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../awards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Awards
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Articles
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Articles
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/1-article-collection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Articles
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20261120.1-aks-github-actions-runners/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Self-Hosted GitHub Runners on AKS with ARC
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20251113.1-aks-workload-identity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Pod Connection to PostgreSQL
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240325.1-cronjob/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Kubernetes CronJob
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240323.1-redis-connection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Connecting to Azure Cache for Redis
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240302.1-alerts-cpu-memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Setup Azure Monitor Alerts for CPU & Memory Spikes
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240218.1-build-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Running Azure DevOps Private Agents in AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/mkdocs-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Create Website using Material for MkDocs
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/app-availability-alert/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Application Availability Alerts Setup
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/azure-log-alerts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Log Alerts Setup
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/keycloak/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Getting Started with Keycloak
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/drupal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Getting Started with Drupal
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/docker-fundamentals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Exploring Docker Fundamentals
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/dev-containers-introduction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    What are Development Containers?
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/dev-containers-local-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Developing Applications inside a Dev Containers
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/pv-pvc-stuck/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Delete PV and PVC stuck in terminating state
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/namespace-stuck/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Kubernetes Namespace Stuck
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/git-reset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Undoing changes with git reset
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/hide-full-path/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Hiding the Full path in VSCode Terminal
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/app-service-publishing-profile/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Interacting with Azure App Service
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/single-sign-on/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Single Sign-On - Introduction
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/oatuh2.0-flows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Single Sign-On - OAuth 2.0 flows
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/mac-terminal-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Setting up Mac Terminal with Oh-My-Zsh
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/windows-terminal-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Setting up Windows Terminal with Oh-My-Posh
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../developertools/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Tools
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Tools
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_2" id="__nav_7_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Setup Guides
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_2">
+            <span class="md-nav__icon md-icon"></span>
+            Setup Guides
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/software/workstation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Workstation
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/software/windows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Windows
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/software/mac/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    macOS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/tools/network-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Network Tools
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_4" id="__nav_7_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    AI Engineering
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_4">
+            <span class="md-nav__icon md-icon"></span>
+            AI Engineering
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/ai-engineering/ai-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Concepts
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/ai-engineering/ai-learning-roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Learning Roadmap
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/ai-engineering/ai-technology-stack/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Tech Stack
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_5" id="__nav_7_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Cheat Sheets
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_5">
+            <span class="md-nav__icon md-icon"></span>
+            Cheat Sheets
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/git-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Git
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/dotnet-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    .NET CLI
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/dockerfile-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Dockerfile
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/docker-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Docker
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/docker-compose-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Docker Compose
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/kubectl-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Kubectl
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/helm-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Helm
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/argocd-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    ArgoCD
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/terraform-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Terraform
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/az-cli-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure CLI
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/az-acr-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure ACR
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/postgresql-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    PostgreSQL
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/redis-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Redis
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/dig-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Dig
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/cloud-compare-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Cloud Compare
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../resources/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Resources
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Resources
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_8_2" id="__nav_8_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Video Tutorials
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_2">
+            <span class="md-nav__icon md-icon"></span>
+            Video Tutorials
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../resources/azure-cloud/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Reference Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../resources/webapi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    .NET Core Web API
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../contact/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Contact
+    
+  </span>
+  
+
+              
+            </a>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            Contact
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#101-introduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.1 Introduction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#102-enterprise-aks-design-principles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.2 Enterprise AKS Design Principles
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#103-single-cluster-vs-multi-cluster-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.3 Single-Cluster vs. Multi-Cluster Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#104-azure-subscription-and-resource-group-organization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.4 Azure Subscription and Resource Group Organization
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#105-hub-and-spoke-network-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.5 Hub-and-Spoke Network Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#106-aks-subnet-and-ip-address-planning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.6 AKS Subnet and IP Address Planning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#107-private-aks-cluster-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.7 Private AKS Cluster Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#108-system-and-user-node-pool-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.8 System and User Node Pool Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#109-availability-zones-and-regional-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.9 Availability Zones and Regional Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1010-capacity-planning-and-workload-sizing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.10 Capacity Planning and Workload Sizing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1011-workload-isolation-and-resource-governance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.11 Workload Isolation and Resource Governance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1012-production-aks-reference-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.12 Production AKS Reference Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1013-infrastructure-provisioning-strategy-with-terraform" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.13 Infrastructure Provisioning Strategy with Terraform
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1014-common-enterprise-aks-design-mistakes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.14 Common Enterprise AKS Design Mistakes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1015-enterprise-aks-design-checklist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.15 Enterprise AKS Design Checklist
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1016-chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.16 Chapter Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#official-references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Official References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+  
+    
+    <span class="ak-reading" hidden
+      
+      ></span>
+    
+<div class="ak-progress" aria-hidden="true"><span></span></div>
+<div class="ak-reader" data-ak-reader>
+  <div class="ak-reader__panel" id="ak-reader-panel" role="dialog" aria-label="Reading settings" hidden>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Text size</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-act="smaller" aria-label="Smaller text">A&minus;</button>
+        <button type="button" data-act="larger" aria-label="Larger text" class="ak-reader__big">A+</button>
+      </div>
+    </div>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Font</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-set="font" data-val="" class="ak-reader__serif">Serif</button>
+        <button type="button" data-set="font" data-val="sans">Sans</button>
+      </div>
+    </div>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Page</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-set="tone" data-val="light">Light</button>
+        <button type="button" data-set="tone" data-val="sepia">Sepia</button>
+        <button type="button" data-set="tone" data-val="dark">Dark</button>
+      </div>
+    </div>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Width</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-set="width" data-val="narrow">Narrow</button>
+        <button type="button" data-set="width" data-val="medium">Medium</button>
+        <button type="button" data-set="width" data-val="">Wide</button>
+      </div>
+    </div>
+    <button type="button" data-act="reset" class="ak-reader__reset">Reset to default</button>
+  </div>
+  
+  <button type="button" class="ak-reader__btn" data-act="listen" aria-pressed="false" title="Listen to this chapter" aria-label="Listen to this chapter" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 1c-5 0-9 4-9 9v7a3 3 0 0 0 3 3h3v-8H5v-2a7 7 0 0 1 7-7 7 7 0 0 1 7 7v2h-4v8h3a3 3 0 0 0 3-3v-7c0-5-4.03-9-9-9"/></svg></button>
+  <button type="button" class="ak-reader__btn" data-act="panel" aria-expanded="false" aria-controls="ak-reader-panel" title="Reading settings">Aa</button>
+  <button type="button" class="ak-reader__btn" data-act="focus" aria-pressed="false" title="Focus mode (Esc to leave)">
+    <span class="ak-reader__on"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 5h5v2H7v3H5zm9 0h5v5h-2V7h-3zm3 9h2v5h-5v-2h3zm-7 3v2H5v-5h2v3z"/></svg></span>
+    <span class="ak-reader__off"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14 14h5v2h-3v3h-2zm-9 0h5v5H8v-3H5zm3-9h2v5H5V8h3zm11 3v2h-5V5h2v3z"/></svg></span>
+  </button>
+</div>
+  
+  
+  
+    
+                  
+
+
+
+<h1 id="chapter-10-designing-enterprise-aks-infrastructure">Chapter-10: Designing Enterprise AKS Infrastructure</h1>
+<p><em>An Enterprise Guide to Cluster Topology, Network Architecture, Capacity Planning, Availability, and Production-Ready AKS Design</em></p>
+<h2 id="101-introduction">10.1 Introduction</h2>
+<p>Deploying an Azure Kubernetes Service (AKS) cluster is relatively straightforward. Designing an enterprise-grade Kubernetes platform that can reliably support hundreds of microservices, multiple development teams, strict security requirements, and production workloads is considerably more complex.</p>
+<p>An enterprise AKS platform must address more than cluster provisioning. It must establish a foundation for:</p>
+<ul>
+<li>Application isolation and workload placement.</li>
+<li>Network connectivity and traffic management.</li>
+<li>High availability and disaster recovery.</li>
+<li>Identity and access management.</li>
+<li>Resource capacity and scaling.</li>
+<li>Security boundaries and governance.</li>
+<li>Operational consistency across environments.</li>
+<li>Infrastructure automation and lifecycle management.</li>
+</ul>
+<p>A poorly designed AKS environment can become difficult to operate as the number of applications and development teams increases. Common problems include IP address exhaustion, insufficient node capacity, overly permissive network access, unpredictable scaling, and complicated cluster upgrades.</p>
+<p>This chapter develops a systematic approach to designing enterprise AKS infrastructure on Azure.</p>
+<h2 id="102-enterprise-aks-design-principles">10.2 Enterprise AKS Design Principles</h2>
+<p>Before provisioning infrastructure, establish the architectural principles that will guide cluster design.</p>
+<table>
+<thead>
+<tr>
+<th>Principle</th>
+<th>Architectural objective</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Isolation</td>
+<td>Separate workloads according to security and operational requirements</td>
+<td>Dedicated production clusters</td>
+</tr>
+<tr>
+<td>Scalability</td>
+<td>Support increasing application and infrastructure demand</td>
+<td>Multiple node pools and autoscaling</td>
+</tr>
+<tr>
+<td>Availability</td>
+<td>Minimize service interruptions</td>
+<td>Availability zones and redundant replicas</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>Protect workloads, identities, and network boundaries</td>
+<td>Private clusters and workload identity</td>
+</tr>
+<tr>
+<td>Automation</td>
+<td>Standardize infrastructure provisioning</td>
+<td>Terraform modules</td>
+</tr>
+<tr>
+<td>Observability</td>
+<td>Provide centralized operational visibility</td>
+<td>Azure Monitor and managed Prometheus</td>
+</tr>
+<tr>
+<td>Governance</td>
+<td>Enforce organizational policies</td>
+<td>Azure Policy and resource tagging</td>
+</tr>
+<tr>
+<td>Recoverability</td>
+<td>Restore services following regional failures</td>
+<td>Multi-region architecture</td>
+</tr>
+</tbody>
+</table>
+<p>These principles should be applied consistently across development, testing, staging, and production environments.</p>
+<h3 id="1021-separate-platform-and-application-responsibilities">10.2.1 Separate Platform and Application Responsibilities</h3>
+<p>An enterprise Kubernetes platform generally has two operational responsibilities.</p>
+<p><strong>Platform engineering responsibilities:</strong>
+- Provision and maintain AKS clusters.
+- Configure networking and identity.
+- Manage node pools and cluster upgrades.
+- Provide ingress, DNS, certificates, and observability integrations.
+- Define security policies and platform standards.
+- Maintain reusable infrastructure modules.</p>
+<p><strong>Application engineering responsibilities:</strong>
+- Develop and package microservices.
+- Maintain application container images.
+- Define Kubernetes Deployments, Services, and configuration.
+- Configure application health checks and resource requests.
+- Manage application releases through CI/CD and GitOps.</p>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g3">
+  <p><strong>Figure 10.1 — Separation of platform and application responsibilities</strong></p>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Platform Engineering</strong></p>
+    <p class="ak-fig__text ak-fig__t--sm ak-fig__t--center ak-fig--blue ak-fig__ink">AKS infrastructure · Networking · Identity · Security · Observability · Node pools</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↕</div>
+  <div class="ak-fig__grid ak-fig__grid--2 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--center">
+        <p><strong>Application Team A</strong></p>
+        <p class="ak-fig__text ak-fig__t--sm ak-fig__t--center ak-fig--green ak-fig__ink">Microservices · APIs · Deployments · Configuration</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p3 ak-fig--center">
+        <p><strong>Application Team B</strong></p>
+        <p class="ak-fig__text ak-fig__t--sm ak-fig__t--center ak-fig--amber ak-fig__ink">Microservices · APIs · Deployments · Configuration</p>
+      </div>
+    </div>
+  </div>
+  <div class="ak-fig__box ak-fig--gray ak-fig--tint ak-fig--p2">
+    <p class="ak-fig__text ak-fig__t--xs ak-fig__t--center ak-fig__t--muted">Shared Kubernetes platform with controlled workload isolation and delegated application ownership.</p>
+  </div>
+</div>
+
+<p>This separation allows application teams to deploy independently without requiring direct control over the underlying Azure infrastructure.</p>
+<h2 id="103-single-cluster-vs-multi-cluster-architecture">10.3 Single-Cluster vs. Multi-Cluster Architecture</h2>
+<p>One of the most important enterprise AKS decisions is determining how many clusters an organization should operate.</p>
+<p>There is no universal answer. The correct design depends on security boundaries, workload criticality, regional requirements, operational complexity, and cost.</p>
+<h3 id="1031-single-cluster-architecture">10.3.1 Single-Cluster Architecture</h3>
+<p>A single AKS cluster can host multiple applications and teams using Kubernetes namespaces, node pools, resource quotas, network policies, and role-based access control.</p>
+<pre class="mermaid"><code>flowchart TB
+    Gov["Resource quotas, network policies,&lt;br/&gt;role-based access control"]:::purple
+    subgraph Cluster["Single AKS cluster"]
+        subgraph NsA["Namespace: Team A"]
+            WA["Application workloads"]:::green
+        end
+        subgraph NsB["Namespace: Team B"]
+            WB["Application workloads"]:::green
+        end
+        subgraph NsC["Namespace: Team C"]
+            WC["Application workloads"]:::green
+        end
+        Shared["Shared platform components"]:::blue
+        Pools["Shared node pools"]:::orange
+    end
+    Gov -.-&gt; NsA
+    Gov -.-&gt; NsB
+    Gov -.-&gt; NsC
+    WA --&gt; Pools
+    WB --&gt; Pools
+    WC --&gt; Pools
+    Shared --&gt; Pools
+    classDef blue fill:#2D69EC33,stroke:#2D69EC
+    classDef green fill:#3BDD7533,stroke:#3BDD75
+    classDef orange fill:#DD833B33,stroke:#DD833B
+    classDef purple fill:#7E3DDB33,stroke:#7E3DDB
+    classDef gray fill:#5382C633,stroke:#5382C6</code></pre>
+<p><strong>Advantages:</strong>
+- Lower infrastructure cost.
+- Centralized cluster management.
+- Shared platform components.
+- Simplified monitoring and upgrades.
+- Efficient utilization of node capacity.</p>
+<p><strong>Disadvantages:</strong>
+- Shared control-plane and cluster-level failure domain.
+- Greater impact from cluster-wide configuration mistakes.
+- More complex governance as teams increase.
+- Potential resource contention between workloads.</p>
+<p>A single cluster is often appropriate for development environments, smaller organizations, or workloads with compatible security and availability requirements.</p>
+<h3 id="1032-multi-cluster-architecture">10.3.2 Multi-Cluster Architecture</h3>
+<p>A multi-cluster architecture uses separate AKS clusters for different environments, applications, business units, or regions.</p>
+<pre class="mermaid"><code>flowchart LR
+    Team["Platform team&lt;br/&gt;cluster lifecycle, governance, monitoring"]:::purple
+    Dev["AKS Development&lt;br/&gt;developer testing"]:::gray
+    NonProd["AKS Non-Production&lt;br/&gt;integration and QA"]:::blue
+    Prod["AKS Production&lt;br/&gt;business-critical applications"]:::green
+    Shared["AKS Shared Services&lt;br/&gt;platform services"]:::orange
+    Team --&gt; Dev
+    Team --&gt; NonProd
+    Team --&gt; Prod
+    Team --&gt; Shared
+    classDef blue fill:#2D69EC33,stroke:#2D69EC
+    classDef green fill:#3BDD7533,stroke:#3BDD75
+    classDef orange fill:#DD833B33,stroke:#DD833B
+    classDef purple fill:#7E3DDB33,stroke:#7E3DDB
+    classDef gray fill:#5382C633,stroke:#5382C6</code></pre>
+<p>For example:</p>
+<table>
+<thead>
+<tr>
+<th>Cluster</th>
+<th>Purpose</th>
+<th>Workload characteristics</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AKS Development</td>
+<td>Developer testing</td>
+<td>Flexible, lower availability requirements</td>
+</tr>
+<tr>
+<td>AKS Non-Production</td>
+<td>Integration and QA</td>
+<td>Production-like configuration</td>
+</tr>
+<tr>
+<td>AKS Production</td>
+<td>Business-critical applications</td>
+<td>Strict security and availability</td>
+</tr>
+<tr>
+<td>AKS Shared Services</td>
+<td>Platform services</td>
+<td>Internal tooling and shared capabilities</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Advantages:</strong>
+- Stronger cluster-level isolation.
+- Independent upgrades and maintenance.
+- Different security and compliance configurations.
+- Separate scaling and capacity decisions.
+- Reduced blast radius between environments.</p>
+<p><strong>Disadvantages:</strong>
+- Higher infrastructure and operational costs.
+- More complex cluster lifecycle management.
+- Additional networking and identity configuration.
+- Greater monitoring and governance requirements.</p>
+<h3 id="1033-cluster-topology-decision-matrix">10.3.3 Cluster Topology Decision Matrix</h3>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Single cluster</th>
+<th>Multiple clusters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Low operational overhead</td>
+<td>Strong fit</td>
+<td>More complex</td>
+</tr>
+<tr>
+<td>Strict environment isolation</td>
+<td>Limited</td>
+<td>Strong fit</td>
+</tr>
+<tr>
+<td>Independent upgrades</td>
+<td>Limited</td>
+<td>Strong fit</td>
+</tr>
+<tr>
+<td>Lower infrastructure cost</td>
+<td>Strong fit</td>
+<td>Higher cost</td>
+</tr>
+<tr>
+<td>Regional disaster recovery</td>
+<td>Requires additional design</td>
+<td>Strong fit</td>
+</tr>
+<tr>
+<td>Different compliance boundaries</td>
+<td>May be unsuitable</td>
+<td>Strong fit</td>
+</tr>
+<tr>
+<td>Large number of independent teams</td>
+<td>Requires careful governance</td>
+<td>Often preferable</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Enterprise recommendation:</strong> Separate production and non-production environments when their security, availability, or operational requirements differ materially. Consider additional clusters for workloads that require independent failure domains or regulatory boundaries.</p>
+<p>Do not create a separate cluster for every application by default. Excessive cluster fragmentation increases cost and operational complexity.</p>
+<h2 id="104-azure-subscription-and-resource-group-organization">10.4 Azure Subscription and Resource Group Organization</h2>
+<p>Enterprise AKS design must align with Azure's resource hierarchy.</p>
+<p>Azure provides several organizational layers:</p>
+<ol>
+<li>Management groups.</li>
+<li>Subscriptions.</li>
+<li>Resource groups.</li>
+<li>Individual Azure resources.</li>
+</ol>
+<p>These layers support policy enforcement, access control, billing, and infrastructure ownership.</p>
+<h3 id="1041-example-enterprise-resource-organization">10.4.1 Example Enterprise Resource Organization</h3>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Azure Management Group</strong></p>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Enterprise governance and policy</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__grid ak-fig__grid--2 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p2 ak-fig--center">
+        <p><strong>Production Subscription</strong></p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--green ak-fig__ink">Production workloads</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p2 ak-fig--center">
+        <p><strong>Non-Production Subscription</strong></p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--amber ak-fig__ink">Development and testing</p>
+      </div>
+    </div>
+  </div>
+  <div class="ak-fig__grid ak-fig__grid--2 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--border ak-fig--p2">
+        <p><strong>Production resource groups</strong></p>
+        <ul><li>AKS cluster</li><li>Node resources</li><li>Monitoring</li><li>Supporting services</li></ul>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--border ak-fig--p2">
+        <p><strong>Non-production resource groups</strong></p>
+        <ul><li>AKS cluster</li><li>Node resources</li><li>Monitoring</li><li>Supporting services</li></ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3 id="1042-resource-group-design">10.4.2 Resource Group Design</h3>
+<p>A possible resource group organization is:</p>
+<table>
+<thead>
+<tr>
+<th>Resource group</th>
+<th>Example resources</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rg-aks-prod-westus2</code></td>
+<td>AKS cluster and cluster-related resources</td>
+</tr>
+<tr>
+<td><code>rg-network-prod-westus2</code></td>
+<td>VNet, subnets, route tables</td>
+</tr>
+<tr>
+<td><code>rg-monitoring-prod</code></td>
+<td>Monitoring resources</td>
+</tr>
+<tr>
+<td><code>rg-security-prod</code></td>
+<td>Key Vault and security services</td>
+</tr>
+<tr>
+<td><code>rg-acr-prod</code></td>
+<td>Container registry</td>
+</tr>
+</tbody>
+</table>
+<p>The actual placement depends on organizational ownership, resource lifecycle, and Azure service requirements.</p>
+<p>AKS also creates or uses a node resource group for infrastructure resources associated with the cluster. This is separate from the resource group containing the AKS resource itself. Avoid manually modifying AKS-managed resources in the node resource group unless explicitly supported by the AKS documentation.</p>
+<p><strong>Important design consideration:</strong> Resource groups are management and lifecycle boundaries, not network security boundaries. Network isolation must be implemented through VNets, subnet design, routing, firewalls, and network security controls.</p>
+<h2 id="105-hub-and-spoke-network-architecture">10.5 Hub-and-Spoke Network Architecture</h2>
+<p>Enterprise AKS environments commonly use a hub-and-spoke network topology.</p>
+<p>The hub network provides shared connectivity and centralized network services. Spoke networks host application workloads, including AKS clusters.</p>
+<h3 id="1051-hub-and-spoke-overview">10.5.1 Hub-and-Spoke Overview</h3>
+<pre class="mermaid"><code>flowchart LR
+    OnPrem["On-premises network"]:::gray
+    subgraph Hub["Hub VNet: shared connectivity"]
+        Gw["VPN Gateway /&lt;br/&gt;ExpressRoute Gateway"]:::blue
+        Fw["Azure Firewall"]:::blue
+        Dns["DNS forwarding"]:::blue
+    end
+    subgraph Spoke["Spoke VNet: AKS"]
+        Nodes["AKS node subnet"]:::green
+        AppGw["Application Gateway subnet&lt;br/&gt;(if used)"]:::green
+        Pe["Private endpoint subnet"]:::green
+    end
+    OnPrem &lt;--&gt; Gw
+    Hub &lt;--&gt;|connected| Spoke
+    Nodes --&gt;|outbound traffic| Fw
+    classDef blue fill:#2D69EC33,stroke:#2D69EC
+    classDef green fill:#3BDD7533,stroke:#3BDD75
+    classDef orange fill:#DD833B33,stroke:#DD833B
+    classDef purple fill:#7E3DDB33,stroke:#7E3DDB
+    classDef gray fill:#5382C633,stroke:#5382C6</code></pre>
+<p>The hub may contain:</p>
+<ul>
+<li>Azure Firewall or another centralized network security appliance.</li>
+<li>VPN Gateway.</li>
+<li>ExpressRoute Gateway.</li>
+<li>DNS forwarding services.</li>
+<li>Shared connectivity infrastructure.</li>
+<li>Centralized network monitoring.</li>
+</ul>
+<p>The spoke VNet hosting AKS may contain:</p>
+<ul>
+<li>AKS node subnet.</li>
+<li>Application Gateway subnet, if used.</li>
+<li>Private endpoint subnet.</li>
+<li>Supporting application infrastructure.</li>
+</ul>
+<h3 id="1052-aks-in-a-spoke-network">10.5.2 AKS in a Spoke Network</h3>
+<p>The following is a simplified enterprise architecture:</p>
+<pre class="mermaid"><code>flowchart TB
+    Internet((Internet))
+    OnPrem["On-Premises Network"]
+
+    subgraph Hub["Azure Hub VNet"]
+        FW["Azure Firewall"]
+        GW["VPN / ExpressRoute Gateway"]
+        DNS["Private DNS / DNS Forwarding"]
+    end
+
+    subgraph Spoke["Azure AKS Spoke VNet"]
+        AGW["Application Gateway / Ingress"]
+        subgraph AKS["AKS Cluster"]
+            N1["System Node Pool"]
+            N2["User Node Pool"]
+            PODS["Microservice Pods"]
+        end
+        PE["Private Endpoints"]
+    end
+
+    Internet --&gt; FW
+    OnPrem --&gt; GW
+    FW --&gt; AGW
+    GW --&gt; FW
+    FW --&gt; DNS
+    AGW --&gt; N1
+    AGW --&gt; N2
+    N1 --&gt; PODS
+    N2 --&gt; PODS
+    PODS --&gt; PE
+
+    classDef external fill:#5382C633,stroke:#5382C6
+    classDef hub fill:#2D69EC33,stroke:#2D69EC
+    classDef spoke fill:#3BDD7533,stroke:#3BDD75
+    classDef cluster fill:#DD833B33,stroke:#DD833B
+
+    class Internet,OnPrem external
+    class FW,GW,DNS hub
+    class AGW,PE spoke
+    class N1,N2,PODS cluster</code></pre>
+<p><em>Figure 10.2 — Enterprise hub-and-spoke architecture for AKS.</em></p>
+<p>This design centralizes shared connectivity while allowing AKS workloads to operate inside dedicated spoke networks.</p>
+<p>The exact traffic path depends on the routing design, firewall rules, ingress technology, and whether traffic uses private or public endpoints.</p>
+<h3 id="1053-network-segmentation">10.5.3 Network Segmentation</h3>
+<p>Network segmentation should be designed around workload requirements.</p>
+<table>
+<thead>
+<tr>
+<th>Network component</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hub subnet</td>
+<td>Shared network services</td>
+</tr>
+<tr>
+<td>AKS node subnet</td>
+<td>Kubernetes worker nodes</td>
+</tr>
+<tr>
+<td>Ingress subnet</td>
+<td>Application ingress infrastructure, where applicable</td>
+</tr>
+<tr>
+<td>Private endpoint subnet</td>
+<td>Private connectivity to Azure services</td>
+</tr>
+<tr>
+<td>Management subnet</td>
+<td>Administrative services, where required</td>
+</tr>
+</tbody>
+</table>
+<p>Not every enterprise requires a separate subnet for each component. Avoid unnecessary subnet fragmentation.</p>
+<h2 id="106-aks-subnet-and-ip-address-planning">10.6 AKS Subnet and IP Address Planning</h2>
+<p>IP address planning is one of the most important aspects of AKS architecture.</p>
+<p>A Kubernetes cluster creates multiple network entities:</p>
+<ul>
+<li>Worker nodes.</li>
+<li>Pods.</li>
+<li>Kubernetes Services.</li>
+<li>Internal load balancers.</li>
+<li>Private endpoints.</li>
+<li>Other Azure network resources.</li>
+</ul>
+<p>Depending on the networking mode, these entities may consume addresses from different address ranges.</p>
+<p>Poor IP planning can cause cluster deployment failures, prevent node scaling, or create connectivity problems when the cluster grows.</p>
+<h3 id="1061-example-address-allocation">10.6.1 Example Address Allocation</h3>
+<p>Consider the following illustrative network design:</p>
+<table>
+<thead>
+<tr>
+<th>Network component</th>
+<th>CIDR range</th>
+<th>Example purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hub VNet</td>
+<td><code>10.0.0.0/16</code></td>
+<td>Shared connectivity</td>
+</tr>
+<tr>
+<td>AKS spoke VNet</td>
+<td><code>10.10.0.0/16</code></td>
+<td>AKS infrastructure</td>
+</tr>
+<tr>
+<td>AKS node subnet</td>
+<td><code>10.10.0.0/20</code></td>
+<td>Worker nodes</td>
+</tr>
+<tr>
+<td>Private endpoint subnet</td>
+<td><code>10.10.16.0/24</code></td>
+<td>Private endpoints</td>
+</tr>
+<tr>
+<td>Application subnet</td>
+<td><code>10.10.17.0/24</code></td>
+<td>Supporting services</td>
+</tr>
+<tr>
+<td>Kubernetes Service CIDR</td>
+<td><code>172.20.0.0/16</code></td>
+<td>Cluster virtual services</td>
+</tr>
+<tr>
+<td>Kubernetes DNS IP</td>
+<td><code>172.20.0.10</code></td>
+<td>Cluster DNS service</td>
+</tr>
+</tbody>
+</table>
+<p>These ranges are examples only. They must be checked against all connected networks, peered VNets, on-premises networks, and other cluster address ranges.</p>
+<h3 id="1062-azure-cni-networking-considerations">10.6.2 Azure CNI Networking Considerations</h3>
+<p>AKS networking modes have different address allocation behavior.</p>
+<table>
+<thead>
+<tr>
+<th>Networking mode</th>
+<th>Pod IP allocation</th>
+<th>Primary consideration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Azure CNI Node Subnet</td>
+<td>Pods receive VNet-routable IP addresses</td>
+<td>Plan sufficient subnet capacity</td>
+</tr>
+<tr>
+<td>Azure CNI Overlay</td>
+<td>Pods receive addresses from a separate overlay range</td>
+<td>Plan node subnet and overlay ranges</td>
+</tr>
+<tr>
+<td>kubenet</td>
+<td>Uses node addresses with network address translation for pod connectivity</td>
+<td>Understand its limitations and support status</td>
+</tr>
+</tbody>
+</table>
+<p>The exact subnet sizing requirements depend on the selected networking mode, maximum pods per node, node count, and AKS configuration.</p>
+<p>For Azure CNI Node Subnet, subnet sizing must account for pod addresses as well as node infrastructure and other applicable allocations.</p>
+<p>For Azure CNI Overlay, pod addresses are allocated from the overlay CIDR rather than directly consuming one VNet address per pod.</p>
+<h3 id="1063-capacity-planning-example">10.6.3 Capacity Planning Example</h3>
+<p>Suppose an AKS cluster has:</p>
+<ul>
+<li>5 worker nodes.</li>
+<li>Maximum 30 pods per node.</li>
+<li>Azure CNI Node Subnet networking.</li>
+</ul>
+<p>A simplified upper-bound estimate for pod IP capacity is:</p>
+<div class="arithmatex">\[
+5 \times 30 = 150 \text{ pod IPs}
+\]</div>
+<p>This is not the complete subnet requirement. Additional capacity must account for node IPs, Azure-reserved addresses, node pool scaling, and the networking mode's allocation behavior.</p>
+<p>For production, plan for future scale rather than sizing only for the initial deployment.</p>
+<p><strong>Recommended practice:</strong> Calculate address requirements before creating the cluster. Include the maximum expected node count and pod density, not just current workload numbers.</p>
+<h2 id="107-private-aks-cluster-architecture">10.7 Private AKS Cluster Architecture</h2>
+<p>A private AKS cluster restricts access to its Kubernetes API server through private networking rather than exposing a publicly reachable API endpoint.</p>
+<p>This is particularly useful for enterprise environments with strict security requirements.</p>
+<h3 id="1071-public-vs-private-aks">10.7.1 Public vs. Private AKS</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Public AKS API</th>
+<th>Private AKS API</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>API endpoint</td>
+<td>Publicly reachable, subject to configured restrictions</td>
+<td>Private endpoint connectivity</td>
+</tr>
+<tr>
+<td>Administrative access</td>
+<td>Internet or approved network access</td>
+<td>Connected private network</td>
+</tr>
+<tr>
+<td>DNS requirements</td>
+<td>Public endpoint resolution</td>
+<td>Private DNS configuration</td>
+</tr>
+<tr>
+<td>Network architecture</td>
+<td>Simpler</td>
+<td>More complex</td>
+</tr>
+<tr>
+<td>Enterprise security posture</td>
+<td>Requires careful restrictions</td>
+<td>Supports stronger network isolation</td>
+</tr>
+</tbody>
+</table>
+<p>A public API endpoint can still be restricted through authorized IP ranges and other access controls. Private clusters provide an additional network isolation boundary.</p>
+<h3 id="1072-private-aks-connectivity">10.7.2 Private AKS Connectivity</h3>
+<pre class="mermaid"><code>flowchart LR
+    Vm["Virtual machine&lt;br/&gt;in a connected VNet"]:::gray
+    Agent["Self-hosted&lt;br/&gt;Azure DevOps agent"]:::gray
+    Corp["Corporate network&lt;br/&gt;over VPN or ExpressRoute"]:::gray
+    Dns["Private DNS&lt;br/&gt;resolves the API server name"]:::purple
+    subgraph Cluster["Private AKS cluster"]
+        Api["API server&lt;br/&gt;private endpoint"]:::blue
+        Nodes["Node pools"]:::green
+    end
+    Vm --&gt; Dns
+    Agent --&gt; Dns
+    Corp --&gt; Dns
+    Dns --&gt; Api
+    Api --- Nodes
+    classDef blue fill:#2D69EC33,stroke:#2D69EC
+    classDef green fill:#3BDD7533,stroke:#3BDD75
+    classDef orange fill:#DD833B33,stroke:#DD833B
+    classDef purple fill:#7E3DDB33,stroke:#7E3DDB
+    classDef gray fill:#5382C633,stroke:#5382C6</code></pre>
+<p>Administrative access to a private AKS cluster typically comes from:</p>
+<ul>
+<li>A virtual machine inside a connected VNet.</li>
+<li>An approved self-hosted Azure DevOps agent.</li>
+<li>A network connected through VPN or ExpressRoute.</li>
+<li>A controlled administrative environment with private network access.</li>
+</ul>
+<p>A private cluster design must address DNS resolution, routing, firewall rules, and the network location of CI/CD agents.</p>
+<h3 id="1073-private-cluster-design-checklist">10.7.3 Private Cluster Design Checklist</h3>
+<ul class="task-list">
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Define how administrators will reach the Kubernetes API.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Configure private DNS resolution.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Validate hub-and-spoke connectivity.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Ensure CI/CD agents can access the private API.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Configure appropriate firewall and network security rules.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Document emergency administrative access.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Test cluster provisioning and upgrades from the intended network.</li>
+</ul>
+<p>A private API endpoint alone does not make every application or service inside the cluster private. Workload ingress and egress must be designed separately.</p>
+<h2 id="108-system-and-user-node-pool-architecture">10.8 System and User Node Pool Architecture</h2>
+<p>AKS node pools provide a mechanism for separating workloads according to their operational requirements.</p>
+<p>A production cluster should generally have a system node pool and one or more user node pools.</p>
+<h3 id="1081-system-node-pool">10.8.1 System Node Pool</h3>
+<p>The system node pool hosts critical Kubernetes and AKS-managed system workloads, such as core cluster services.</p>
+<p>Typical workloads include:</p>
+<ul>
+<li>CoreDNS.</li>
+<li>Metrics and cluster components.</li>
+<li>Other required system pods.</li>
+</ul>
+<p>System node pools should have sufficient capacity to support critical platform services during normal operation and node maintenance.</p>
+<h3 id="1082-user-node-pools">10.8.2 User Node Pools</h3>
+<p>User node pools host application workloads.</p>
+<p>For example:</p>
+<table>
+<thead>
+<tr>
+<th>Node pool</th>
+<th>Workload type</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>systempool</code></td>
+<td>Cluster services</td>
+<td>CoreDNS and system components</td>
+</tr>
+<tr>
+<td><code>generalpool</code></td>
+<td>General microservices</td>
+<td>REST APIs and backend services</td>
+</tr>
+<tr>
+<td><code>memorypool</code></td>
+<td>Memory-intensive services</td>
+<td>Caching and data processing</td>
+</tr>
+<tr>
+<td><code>compute-pool</code></td>
+<td>CPU-intensive workloads</td>
+<td>Background processing</td>
+</tr>
+<tr>
+<td><code>spotpool</code></td>
+<td>Interruptible workloads</td>
+<td>Fault-tolerant batch processing</td>
+</tr>
+</tbody>
+</table>
+<pre class="mermaid"><code>flowchart TB
+    subgraph Cluster["AKS cluster"]
+        Sys["systempool&lt;br/&gt;CoreDNS and system components"]:::blue
+        subgraph User["User node pools"]
+            Gen["generalpool&lt;br/&gt;REST APIs and backend services"]:::green
+            Mem["memorypool&lt;br/&gt;caching and data processing"]:::purple
+            Cpu["compute-pool&lt;br/&gt;background processing"]:::orange
+            Spot["spotpool&lt;br/&gt;fault-tolerant batch processing"]:::gray
+        end
+    end
+    classDef blue fill:#2D69EC33,stroke:#2D69EC
+    classDef green fill:#3BDD7533,stroke:#3BDD75
+    classDef orange fill:#DD833B33,stroke:#DD833B
+    classDef purple fill:#7E3DDB33,stroke:#7E3DDB
+    classDef gray fill:#5382C633,stroke:#5382C6</code></pre>
+<h3 id="1083-workload-placement">10.8.3 Workload Placement</h3>
+<p>Kubernetes provides several mechanisms for controlling where workloads run:</p>
+<ul>
+<li>Node selectors.</li>
+<li>Node affinity and anti-affinity.</li>
+<li>Taints and tolerations.</li>
+<li>Topology spread constraints.</li>
+</ul>
+<p>For example, a memory-intensive application can be scheduled onto a designated node pool using node labels and affinity rules.</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">apps/v1</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Deployment</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nt">metadata</span><span class="p">:</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">memory-intensive-api</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="nt">spec</span><span class="p">:</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="nt">replicas</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="nt">selector</span><span class="p">:</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span><span class="nt">matchLabels</span><span class="p">:</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">      </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">memory-intensive-api</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span><span class="nt">template</span><span class="p">:</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">    </span><span class="nt">metadata</span><span class="p">:</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">      </span><span class="nt">labels</span><span class="p">:</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">        </span><span class="nt">app</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">memory-intensive-api</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">    </span><span class="nt">spec</span><span class="p">:</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">      </span><span class="nt">nodeSelector</span><span class="p">:</span>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">        </span><span class="nt">workload-type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">memory-optimized</span>
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">      </span><span class="nt">containers</span><span class="p">:</span>
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">api</span>
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">          </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">example.azurecr.io/memory-api:v1</span>
+</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">          </span><span class="nt">resources</span><span class="p">:</span>
+</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">            </span><span class="nt">requests</span><span class="p">:</span>
+</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">              </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="s">"500m"</span>
+</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="w">              </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="s">"1Gi"</span>
+</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">            </span><span class="nt">limits</span><span class="p">:</span>
+</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="w">              </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="s">"2"</span>
+</span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="w">              </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="s">"4Gi"</span>
+</span></code></pre></div>
+<p>The node pool must have the corresponding label, and enough available resources to schedule the pods.</p>
+<p>Node selectors are useful for basic placement. More advanced scheduling requirements may need affinity, taints, tolerations, or topology spread constraints.</p>
+<h3 id="1084-node-pool-isolation">10.8.4 Node Pool Isolation</h3>
+<p>A production architecture should avoid allowing application workloads to consume all capacity required by system services.</p>
+<p>Recommended practices include:</p>
+<ol>
+<li>Keep system workloads on appropriately sized system node pools.</li>
+<li>Use user node pools for application workloads.</li>
+<li>Separate specialized workloads when resource requirements justify it.</li>
+<li>Use taints and tolerations where stronger scheduling separation is required.</li>
+<li>Configure autoscaling limits and monitor node utilization.</li>
+<li>Maintain sufficient capacity during upgrades and node replacement.</li>
+</ol>
+<h2 id="109-availability-zones-and-regional-architecture">10.9 Availability Zones and Regional Architecture</h2>
+<p>Production microservices require resilience against infrastructure failures.</p>
+<p>Azure Availability Zones provide physically separate datacenter locations within a supported Azure region.</p>
+<p>An AKS cluster can use zone-aware node pools to distribute worker nodes across availability zones.</p>
+<h3 id="1091-availability-zone-architecture">10.9.1 Availability Zone Architecture</h3>
+<p>A conceptual zone-aware architecture:</p>
+<pre class="mermaid"><code>flowchart TB
+    LB["Azure Load Balancer"]
+
+    subgraph AKS["AKS Cluster"]
+        subgraph Z1["Availability Zone 1"]
+            N1["Node A"]
+            P1["Microservice Pods"]
+        end
+        subgraph Z2["Availability Zone 2"]
+            N2["Node B"]
+            P2["Microservice Pods"]
+        end
+        subgraph Z3["Availability Zone 3"]
+            N3["Node C"]
+            P3["Microservice Pods"]
+        end
+    end
+
+    LB --&gt; P1
+    LB --&gt; P2
+    LB --&gt; P3
+
+    classDef lb fill:#2D69EC33,stroke:#2D69EC
+    classDef zone1 fill:#3BDD7533,stroke:#3BDD75
+    classDef zone2 fill:#DD833B33,stroke:#DD833B
+    classDef zone3 fill:#7E3DDB33,stroke:#7E3DDB
+
+    class LB lb
+    class N1,P1 zone1
+    class N2,P2 zone2
+    class N3,P3 zone3</code></pre>
+<p><em>Figure 10.3 — AKS worker nodes distributed across availability zones.</em></p>
+<p>This design improves resilience against a zone-level infrastructure failure, but it does not automatically make every application highly available.</p>
+<p>Applications must also have:</p>
+<ul>
+<li>Multiple replicas.</li>
+<li>Appropriate readiness and liveness probes.</li>
+<li>Zone-aware pod distribution where required.</li>
+<li>Sufficient capacity in surviving zones.</li>
+<li>Resilient storage and external dependencies.</li>
+<li>Graceful handling of service interruptions.</li>
+</ul>
+<h3 id="1092-availability-is-a-full-stack-responsibility">10.9.2 Availability Is a Full-Stack Responsibility</h3>
+<p>Consider an application with three replicas running in three different zones.</p>
+<p>If all replicas depend on a single-zone database, the application may still become unavailable when that database fails.</p>
+<p>Therefore, availability must be designed across the complete application dependency chain.</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Availability strategy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AKS nodes</td>
+<td>Multiple availability zones</td>
+</tr>
+<tr>
+<td>Kubernetes workloads</td>
+<td>Multiple replicas and topology spread</td>
+</tr>
+<tr>
+<td>Ingress</td>
+<td>Redundant ingress infrastructure</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>Zone redundancy or other supported HA configuration</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td>Appropriate redundancy and recovery strategy</td>
+</tr>
+<tr>
+<td>DNS</td>
+<td>Resilient DNS configuration</td>
+</tr>
+<tr>
+<td>External dependencies</td>
+<td>Timeouts, retries, and fallback behavior</td>
+</tr>
+</tbody>
+</table>
+<h3 id="1093-regional-disaster-recovery">10.9.3 Regional Disaster Recovery</h3>
+<p>Availability zones protect against certain failures within a region. They do not protect against a complete regional outage.</p>
+<p>For business-critical applications, a multi-region architecture may be required.</p>
+<pre class="mermaid"><code>flowchart TB
+    Users["Users"]:::gray
+    Gtm["Global traffic management"]:::purple
+    subgraph A["Region A: primary"]
+        AksA["AKS cluster"]:::green
+        DbA[("Database")]:::orange
+    end
+    subgraph B["Region B: secondary"]
+        AksB["AKS cluster"]:::blue
+        DbB[("Database replica&lt;br/&gt;or restored backup")]:::orange
+    end
+    Img["Container images,&lt;br/&gt;configuration and secrets&lt;br/&gt;available in both regions"]:::gray
+    Users --&gt; Gtm
+    Gtm --&gt; AksA
+    Gtm -. on failover .-&gt; AksB
+    AksA --&gt; DbA
+    AksB --&gt; DbB
+    DbA -. replication or backup .-&gt; DbB
+    Img --&gt; AksA
+    Img --&gt; AksB
+    classDef blue fill:#2D69EC33,stroke:#2D69EC
+    classDef green fill:#3BDD7533,stroke:#3BDD75
+    classDef orange fill:#DD833B33,stroke:#DD833B
+    classDef purple fill:#7E3DDB33,stroke:#7E3DDB
+    classDef gray fill:#5382C633,stroke:#5382C6</code></pre>
+<p>A typical architecture includes:</p>
+<ul>
+<li>Primary AKS cluster in Region A.</li>
+<li>Secondary AKS cluster in Region B.</li>
+<li>Container images available in both regions.</li>
+<li>Replicated application configuration and secrets.</li>
+<li>Database replication or backup recovery.</li>
+<li>Global traffic management.</li>
+<li>Automated deployment and recovery procedures.</li>
+</ul>
+<p>Multi-region architecture introduces additional complexity and cost. It should be driven by documented recovery objectives.</p>
+<h2 id="1010-capacity-planning-and-workload-sizing">10.10 Capacity Planning and Workload Sizing</h2>
+<p>Capacity planning ensures that AKS has sufficient resources to run workloads without unnecessary overprovisioning.</p>
+<p>Kubernetes schedules workloads based largely on resource requests, not simply the observed CPU or memory consumption.</p>
+<h3 id="10101-cpu-and-memory-requests">10.10.1 CPU and Memory Requests</h3>
+<p>Consider a microservice requiring:</p>
+<ul>
+<li>CPU request: 500 millicores.</li>
+<li>Memory request: 512 MiB.</li>
+<li>CPU limit: 1 core.</li>
+<li>Memory limit: 1 GiB.</li>
+</ul>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nt">resources</span><span class="p">:</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">requests</span><span class="p">:</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="s">"500m"</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="s">"512Mi"</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="nt">limits</span><span class="p">:</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="s">"1"</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="s">"1Gi"</span>
+</span></code></pre></div>
+<p>The scheduler uses resource requests when deciding whether a pod can fit on a node.</p>
+<p>Limits establish resource ceilings, with CPU and memory having different enforcement behavior. Memory limit violations can cause a container to be terminated due to an out-of-memory condition.</p>
+<h3 id="10102-example-capacity-calculation">10.10.2 Example Capacity Calculation</h3>
+<p>Assume an AKS user node pool has:</p>
+<ul>
+<li>4 nodes.</li>
+<li>8 vCPUs per node.</li>
+<li>32 GiB memory per node.</li>
+</ul>
+<p>Total theoretical capacity:</p>
+<div class="arithmatex">\[
+CPU = 4 \times 8 = 32 \text{ vCPUs}
+\]</div>
+<div class="arithmatex">\[
+Memory = 4 \times 32 = 128 \text{ GiB}
+\]</div>
+<p>This is not the actual allocatable capacity for application pods. Kubernetes system reservations, operating-system reservations, DaemonSets, and other workloads reduce the available resources.</p>
+<p>A more realistic calculation uses allocatable resources:</p>
+<div class="arithmatex">\[
+ApplicationCapacity =
+TotalAllocatable - SystemWorkloadRequests
+\]</div>
+<p>Capacity planning must also include temporary headroom for rolling deployments, node drains, and zone failures.</p>
+<h3 id="10103-horizontal-pod-autoscaler">10.10.3 Horizontal Pod Autoscaler</h3>
+<p>The Horizontal Pod Autoscaler adjusts the number of application replicas based on observed metrics.</p>
+<p>For example:</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">autoscaling/v2</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">HorizontalPodAutoscaler</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nt">metadata</span><span class="p">:</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">orders-api-hpa</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nt">spec</span><span class="p">:</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span><span class="nt">scaleTargetRef</span><span class="p">:</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">apps/v1</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">    </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Deployment</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">orders-api</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span><span class="nt">minReplicas</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span><span class="nt">maxReplicas</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">12</span>
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">  </span><span class="nt">metrics</span><span class="p">:</span>
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Resource</span>
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">      </span><span class="nt">resource</span><span class="p">:</span>
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">        </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cpu</span>
+</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">        </span><span class="nt">target</span><span class="p">:</span>
+</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">          </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Utilization</span>
+</span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">          </span><span class="nt">averageUtilization</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">70</span>
+</span></code></pre></div>
+<p>This configuration targets an average CPU utilization of 70% of the relevant CPU requests.</p>
+<p>HPA requires an appropriate metrics source. Production implementations should validate metric availability, scaling behavior, and interaction with application startup times.</p>
+<h3 id="10104-cluster-autoscaler">10.10.4 Cluster Autoscaler</h3>
+<p>The Cluster Autoscaler adjusts the number of nodes in a node pool when pods cannot be scheduled due to insufficient resources or when nodes are underutilized and can be safely removed.</p>
+<p>The relationship between autoscaling mechanisms is important:</p>
+<table>
+<thead>
+<tr>
+<th>Mechanism</th>
+<th>What it scales</th>
+<th>Primary purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HPA</td>
+<td>Pod replicas</td>
+<td>Application demand</td>
+</tr>
+<tr>
+<td>Cluster Autoscaler</td>
+<td>Worker nodes</td>
+<td>Cluster capacity</td>
+</tr>
+<tr>
+<td>VPA</td>
+<td>Pod resource requests and recommendations</td>
+<td>Workload sizing</td>
+</tr>
+</tbody>
+</table>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p><strong>Figure 10.4 — Kubernetes autoscaling relationship</strong></p>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Application demand increases</strong></p>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">More incoming requests or background work</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>HPA increases pod replicas</strong></p>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig--green ak-fig__ink">More application instances are requested</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Cluster Autoscaler evaluates node capacity</strong></p>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig--amber ak-fig__ink">Adds nodes if pending pods cannot be scheduled</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--gray ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Additional workloads become schedulable</strong></p>
+  </div>
+</div>
+
+<p>Autoscaling does not replace capacity planning. Node pool maximums, Azure quotas, subnet capacity, workload requests, and availability requirements all affect whether scaling can succeed.</p>
+<h2 id="1011-workload-isolation-and-resource-governance">10.11 Workload Isolation and Resource Governance</h2>
+<p>A shared AKS cluster must prevent one application or team from negatively affecting others.</p>
+<p>Kubernetes provides multiple mechanisms for workload governance.</p>
+<h3 id="10111-namespace-based-organization">10.11.1 Namespace-Based Organization</h3>
+<p>Namespaces provide logical separation inside a Kubernetes cluster.</p>
+<p>An example:</p>
+<table>
+<thead>
+<tr>
+<th>Namespace</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>platform-system</code></td>
+<td>Platform-managed components</td>
+</tr>
+<tr>
+<td><code>team-orders</code></td>
+<td>Orders microservices</td>
+</tr>
+<tr>
+<td><code>team-payments</code></td>
+<td>Payments microservices</td>
+</tr>
+<tr>
+<td><code>team-customer</code></td>
+<td>Customer microservices</td>
+</tr>
+<tr>
+<td><code>monitoring</code></td>
+<td>Monitoring components</td>
+</tr>
+</tbody>
+</table>
+<p>Namespaces alone do not guarantee security isolation. They should be combined with RBAC, network policies, quotas, admission controls, and appropriate secret management.</p>
+<h3 id="10112-resource-quotas">10.11.2 Resource Quotas</h3>
+<p>Resource quotas restrict the aggregate resource consumption of a namespace.</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ResourceQuota</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nt">metadata</span><span class="p">:</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">team-orders-quota</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">team-orders</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nt">spec</span><span class="p">:</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span><span class="nt">hard</span><span class="p">:</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">    </span><span class="nt">requests.cpu</span><span class="p">:</span><span class="w"> </span><span class="s">"10"</span>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">    </span><span class="nt">requests.memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20Gi</span>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">    </span><span class="nt">limits.cpu</span><span class="p">:</span><span class="w"> </span><span class="s">"20"</span>
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">    </span><span class="nt">limits.memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">40Gi</span>
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">    </span><span class="nt">pods</span><span class="p">:</span><span class="w"> </span><span class="s">"50"</span>
+</span></code></pre></div>
+<p>This helps prevent a single team from consuming unlimited resources in a shared cluster.</p>
+<h3 id="10113-limitrange">10.11.3 LimitRange</h3>
+<p>A LimitRange defines default or permitted resource requests and limits for individual containers or pods.</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nt">apiVersion</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">LimitRange</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nt">metadata</span><span class="p">:</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">team-orders-limits</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span><span class="nt">namespace</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">team-orders</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="nt">spec</span><span class="p">:</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span><span class="nt">limits</span><span class="p">:</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Container</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">      </span><span class="nt">default</span><span class="p">:</span>
+</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">        </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="s">"1"</span>
+</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">        </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="s">"1Gi"</span>
+</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">      </span><span class="nt">defaultRequest</span><span class="p">:</span>
+</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">        </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="s">"250m"</span>
+</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="w">        </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="s">"256Mi"</span>
+</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="w">      </span><span class="nt">max</span><span class="p">:</span>
+</span><span id="__span-4-16"><a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="w">        </span><span class="nt">cpu</span><span class="p">:</span><span class="w"> </span><span class="s">"4"</span>
+</span><span id="__span-4-17"><a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="w">        </span><span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="s">"8Gi"</span>
+</span></code></pre></div>
+<p>Resource quotas and LimitRanges should be designed together. Otherwise, workloads may be rejected or scheduled inefficiently.</p>
+<h3 id="10114-network-policies">10.11.4 Network Policies</h3>
+<p>Network policies control which pods can communicate with other pods or network endpoints, subject to the capabilities of the configured AKS networking implementation.</p>
+<p>For example, a payments namespace might restrict inbound traffic to approved application namespaces.</p>
+<p>Network policy design should explicitly address:</p>
+<ul>
+<li>Ingress rules.</li>
+<li>Egress rules.</li>
+<li>DNS access.</li>
+<li>Required Azure service connectivity.</li>
+<li>Monitoring and management traffic.</li>
+</ul>
+<p>A default-deny policy can strengthen isolation, but it must be introduced with carefully tested allow rules to avoid disrupting legitimate application dependencies.</p>
+<h2 id="1012-production-aks-reference-architecture">10.12 Production AKS Reference Architecture</h2>
+<p>The following architecture combines the key design decisions from this chapter.</p>
+<h3 id="10121-logical-architecture">10.12.1 Logical Architecture</h3>
+<pre class="mermaid"><code>flowchart TB
+    Users["External Users"]
+    Employees["Internal Users"]
+
+    subgraph Azure["Azure Cloud"]
+        subgraph Hub["Hub Network"]
+            Firewall["Azure Firewall"]
+            Gateway["VPN / ExpressRoute"]
+            DNS["Private DNS"]
+        end
+
+        subgraph Spoke["Production AKS Spoke"]
+            Ingress["Application Gateway / Ingress"]
+
+            subgraph AKS["Private AKS Cluster"]
+                System["System Node Pool"]
+                User1["General User Pool"]
+                User2["Specialized User Pool"]
+                Apps["Microservices"]
+            end
+
+            KV["Azure Key Vault"]
+            ACR["Azure Container Registry"]
+        end
+
+        Monitor["Azure Monitor"]
+        Prom["Managed Prometheus / Grafana"]
+    end
+
+    Users --&gt; Firewall
+    Employees --&gt; Gateway
+    Firewall --&gt; Ingress
+    Gateway --&gt; DNS
+    DNS --&gt; AKS
+    Ingress --&gt; Apps
+    System --&gt; Apps
+    User1 --&gt; Apps
+    User2 --&gt; Apps
+    Apps --&gt; KV
+    Apps --&gt; Monitor
+    Apps --&gt; Prom
+    ACR --&gt; AKS
+
+    classDef external fill:#5382C633,stroke:#5382C6
+    classDef hub fill:#2D69EC33,stroke:#2D69EC
+    classDef platform fill:#3BDD7533,stroke:#3BDD75
+    classDef services fill:#DD833B33,stroke:#DD833B
+
+    class Users,Employees external
+    class Firewall,Gateway,DNS hub
+    class Ingress,System,User1,User2,Apps platform
+    class KV,ACR,Monitor,Prom services</code></pre>
+<p><em>Figure 10.5 — Production-oriented AKS reference architecture.</em></p>
+<p>This is a logical architecture, not a complete network traffic specification. Actual connectivity must be defined through routing, DNS, firewall, private endpoint, and ingress configurations.</p>
+<h3 id="10122-architecture-component-responsibilities">10.12.2 Architecture Component Responsibilities</h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hub VNet</td>
+<td>Shared enterprise connectivity</td>
+</tr>
+<tr>
+<td>Azure Firewall</td>
+<td>Centralized network inspection and policy enforcement</td>
+</tr>
+<tr>
+<td>VPN / ExpressRoute</td>
+<td>Private connectivity to enterprise networks</td>
+</tr>
+<tr>
+<td>Private DNS</td>
+<td>Internal name resolution</td>
+</tr>
+<tr>
+<td>AKS</td>
+<td>Kubernetes workload orchestration</td>
+</tr>
+<tr>
+<td>System node pool</td>
+<td>Critical cluster services</td>
+</tr>
+<tr>
+<td>User node pools</td>
+<td>Application workloads</td>
+</tr>
+<tr>
+<td>Ingress</td>
+<td>Application traffic entry point</td>
+</tr>
+<tr>
+<td>ACR</td>
+<td>Container image storage</td>
+</tr>
+<tr>
+<td>Key Vault</td>
+<td>Secret and certificate management</td>
+</tr>
+<tr>
+<td>Azure Monitor</td>
+<td>Platform and application monitoring</td>
+</tr>
+<tr>
+<td>Managed Prometheus</td>
+<td>Kubernetes metrics collection</td>
+</tr>
+<tr>
+<td>Grafana</td>
+<td>Metrics visualization</td>
+</tr>
+</tbody>
+</table>
+<h3 id="10123-production-design-decisions">10.12.3 Production Design Decisions</h3>
+<p>Before implementing this architecture, document the following decisions:</p>
+<table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Example design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cluster topology</td>
+<td>Separate production and non-production clusters</td>
+</tr>
+<tr>
+<td>Region</td>
+<td>Primary Azure region selected based on requirements</td>
+</tr>
+<tr>
+<td>Network topology</td>
+<td>Hub-and-spoke</td>
+</tr>
+<tr>
+<td>AKS API access</td>
+<td>Private cluster</td>
+</tr>
+<tr>
+<td>Networking mode</td>
+<td>Azure CNI Overlay or another supported mode</td>
+</tr>
+<tr>
+<td>Node pool design</td>
+<td>System pool plus workload-specific user pools</td>
+</tr>
+<tr>
+<td>Availability</td>
+<td>Zone-aware node pools and workload distribution</td>
+</tr>
+<tr>
+<td>Scaling</td>
+<td>HPA and Cluster Autoscaler</td>
+</tr>
+<tr>
+<td>Container registry</td>
+<td>Azure Container Registry</td>
+</tr>
+<tr>
+<td>Secret management</td>
+<td>Key Vault integration</td>
+</tr>
+<tr>
+<td>Monitoring</td>
+<td>Azure Monitor and managed Prometheus</td>
+</tr>
+<tr>
+<td>Infrastructure provisioning</td>
+<td>Terraform</td>
+</tr>
+<tr>
+<td>Application deployment</td>
+<td>Helm and GitOps</td>
+</tr>
+</tbody>
+</table>
+<p>These are example decisions rather than universal defaults. Each should be validated against workload requirements, Azure region capabilities, quotas, and organizational standards.</p>
+<h2 id="1013-infrastructure-provisioning-strategy-with-terraform">10.13 Infrastructure Provisioning Strategy with Terraform</h2>
+<p>A well-designed AKS architecture should be reproducible through Infrastructure as Code.</p>
+<p>Terraform provides a consistent way to provision and manage:</p>
+<ul>
+<li>Resource groups.</li>
+<li>Virtual networks and subnets.</li>
+<li>Network security groups and route tables.</li>
+<li>Azure Firewall integration.</li>
+<li>AKS clusters and node pools.</li>
+<li>Azure Container Registry.</li>
+<li>Key Vault.</li>
+<li>Monitoring integrations.</li>
+<li>Managed identities and role assignments.</li>
+</ul>
+<p>A modular structure could look like this:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>terraform/
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>│
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>├── modules/
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>│   ├── resource-group/
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>│   ├── networking/
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>│   ├── firewall/
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>│   ├── aks/
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>│   ├── aks-node-pool/
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>│   ├── container-registry/
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>│   ├── key-vault/
+</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>│   └── monitoring/
+</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>│
+</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>├── environments/
+</span><span id="__span-5-14"><a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>│   ├── dev/
+</span><span id="__span-5-15"><a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>│   │   ├── main.tf
+</span><span id="__span-5-16"><a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>│   │   ├── variables.tf
+</span><span id="__span-5-17"><a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>│   │   └── terraform.tfvars
+</span><span id="__span-5-18"><a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>│   │
+</span><span id="__span-5-19"><a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>│   ├── test/
+</span><span id="__span-5-20"><a id="__codelineno-5-20" name="__codelineno-5-20" href="#__codelineno-5-20"></a>│   │   ├── main.tf
+</span><span id="__span-5-21"><a id="__codelineno-5-21" name="__codelineno-5-21" href="#__codelineno-5-21"></a>│   │   ├── variables.tf
+</span><span id="__span-5-22"><a id="__codelineno-5-22" name="__codelineno-5-22" href="#__codelineno-5-22"></a>│   │   └── terraform.tfvars
+</span><span id="__span-5-23"><a id="__codelineno-5-23" name="__codelineno-5-23" href="#__codelineno-5-23"></a>│   │
+</span><span id="__span-5-24"><a id="__codelineno-5-24" name="__codelineno-5-24" href="#__codelineno-5-24"></a>│   └── prod/
+</span><span id="__span-5-25"><a id="__codelineno-5-25" name="__codelineno-5-25" href="#__codelineno-5-25"></a>│       ├── main.tf
+</span><span id="__span-5-26"><a id="__codelineno-5-26" name="__codelineno-5-26" href="#__codelineno-5-26"></a>│       ├── variables.tf
+</span><span id="__span-5-27"><a id="__codelineno-5-27" name="__codelineno-5-27" href="#__codelineno-5-27"></a>│       └── terraform.tfvars
+</span><span id="__span-5-28"><a id="__codelineno-5-28" name="__codelineno-5-28" href="#__codelineno-5-28"></a>│
+</span><span id="__span-5-29"><a id="__codelineno-5-29" name="__codelineno-5-29" href="#__codelineno-5-29"></a>└── README.md
+</span></code></pre></div>
+<p>The environment configuration should control differences such as:</p>
+<ul>
+<li>Cluster size.</li>
+<li>Node pool VM sizes.</li>
+<li>Minimum and maximum node counts.</li>
+<li>Networking mode.</li>
+<li>Private cluster configuration.</li>
+<li>Availability zones.</li>
+<li>Monitoring settings.</li>
+<li>Security policies.</li>
+</ul>
+<p>Terraform should manage Azure infrastructure. Kubernetes manifests, Helm charts, and GitOps tools should manage application-level resources and releases.</p>
+<p>This separation reduces ownership conflicts between infrastructure provisioning and application deployment.</p>
+<h2 id="1014-common-enterprise-aks-design-mistakes">10.14 Common Enterprise AKS Design Mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>Potential impact</th>
+<th>Recommended approach</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No IP address planning</td>
+<td>Subnet exhaustion</td>
+<td>Calculate maximum node and pod requirements</td>
+</tr>
+<tr>
+<td>One cluster for every workload</td>
+<td>Operational complexity and cost</td>
+<td>Use clusters based on isolation requirements</td>
+</tr>
+<tr>
+<td>One shared production node pool</td>
+<td>Resource contention</td>
+<td>Separate system and user pools</td>
+</tr>
+<tr>
+<td>No zone-aware design</td>
+<td>Increased outage risk</td>
+<td>Distribute nodes and workloads appropriately</td>
+</tr>
+<tr>
+<td>Public API without restrictions</td>
+<td>Expanded attack surface</td>
+<td>Apply appropriate API access controls</td>
+</tr>
+<tr>
+<td>Namespaces treated as security boundaries</td>
+<td>Weak isolation</td>
+<td>Combine RBAC, policies, quotas, and network controls</td>
+</tr>
+<tr>
+<td>No scaling limits</td>
+<td>Unexpected resource consumption</td>
+<td>Define node pool and HPA limits</td>
+</tr>
+<tr>
+<td>No upgrade capacity</td>
+<td>Disruptive maintenance</td>
+<td>Plan surge capacity and disruption budgets</td>
+</tr>
+<tr>
+<td>No disaster recovery strategy</td>
+<td>Extended recovery time</td>
+<td>Define and test regional recovery</td>
+</tr>
+<tr>
+<td>Manual cluster configuration</td>
+<td>Configuration drift</td>
+<td>Use Terraform and declarative configuration</td>
+</tr>
+</tbody>
+</table>
+<h2 id="1015-enterprise-aks-design-checklist">10.15 Enterprise AKS Design Checklist</h2>
+<p>Use this checklist before provisioning a production AKS environment.</p>
+<p><strong>Cluster architecture</strong>
+- [ ] Define single-cluster or multi-cluster topology.
+- [ ] Establish production and non-production boundaries.
+- [ ] Define cluster ownership and operational responsibilities.
+- [ ] Identify workload isolation requirements.</p>
+<p><strong>Networking</strong>
+- [ ] Define hub-and-spoke topology.
+- [ ] Reserve non-overlapping CIDR ranges.
+- [ ] Calculate node and pod address requirements.
+- [ ] Select the AKS networking mode.
+- [ ] Define ingress and egress traffic paths.
+- [ ] Design private DNS and private endpoint connectivity.</p>
+<p><strong>Security</strong>
+- [ ] Decide between public and private API access.
+- [ ] Define Entra ID integration and Kubernetes RBAC.
+- [ ] Establish workload identity and secret management.
+- [ ] Define network policy requirements.
+- [ ] Establish governance and policy enforcement.</p>
+<p><strong>Capacity and availability</strong>
+- [ ] Define system and user node pools.
+- [ ] Select appropriate VM sizes.
+- [ ] Configure node pool scaling boundaries.
+- [ ] Design availability zone distribution.
+- [ ] Define pod replica and disruption requirements.
+- [ ] Plan capacity for upgrades and maintenance.</p>
+<p><strong>Operations</strong>
+- [ ] Configure centralized monitoring.
+- [ ] Define upgrade strategy.
+- [ ] Define backup and disaster recovery.
+- [ ] Establish infrastructure provisioning standards.
+- [ ] Document operational ownership.</p>
+<h2 id="1016-chapter-summary">10.16 Chapter Summary</h2>
+<p>Enterprise AKS architecture requires careful planning across cluster topology, networking, security, capacity, and availability.</p>
+<p>The most important architectural decisions include:</p>
+<ol>
+<li>Selecting an appropriate single-cluster or multi-cluster strategy.</li>
+<li>Organizing Azure subscriptions and resource groups around governance and ownership.</li>
+<li>Using hub-and-spoke networking where centralized enterprise connectivity is required.</li>
+<li>Planning IP address ranges before cluster provisioning.</li>
+<li>Selecting public or private API access based on security requirements.</li>
+<li>Separating system and application workloads through node pools.</li>
+<li>Designing availability across zones and application dependencies.</li>
+<li>Combining HPA and Cluster Autoscaler for workload and infrastructure scaling.</li>
+<li>Applying resource quotas, network policies, and RBAC for workload governance.</li>
+<li>Automating infrastructure provisioning through reusable Terraform modules.</li>
+</ol>
+<p>A successful AKS platform is not simply a Kubernetes cluster running in Azure. It is an engineered infrastructure foundation that supports application delivery, security, scalability, and reliable operations across an organization.</p>
+<hr />
+<h2 id="official-references">Official References</h2>
+<ol>
+<li><a href="https://learn.microsoft.com/en-us/azure/aks/concepts-clusters-workloads">Azure Kubernetes Service — Core concepts</a>.</li>
+<li><a href="https://learn.microsoft.com/en-us/azure/aks/concepts-network">AKS networking concepts</a>.</li>
+<li><a href="https://learn.microsoft.com/en-us/azure/aks/private-clusters">Private AKS clusters</a>.</li>
+<li><a href="https://learn.microsoft.com/en-us/azure/aks/availability-zones">AKS availability zones</a>.</li>
+<li><a href="https://learn.microsoft.com/en-us/azure/aks/cluster-autoscaler">AKS Cluster Autoscaler</a>.</li>
+<li><a href="https://learn.microsoft.com/en-us/azure/aks/concepts-scale">Scaling options in AKS</a>.</li>
+<li><a href="https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke">Azure hub-and-spoke network topology</a>.</li>
+<li><a href="https://developer.hashicorp.com/terraform/language">Terraform language documentation</a>.</li>
+</ol>
+
+
+
+
+
+
+
+
+
+  
+
+
+
+
+                
+  
+
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../9-kubernetes-aks-architecture/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Kubernetes and Azure Kubernetes Service Architecture">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Kubernetes and Azure Kubernetes Service Architecture
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../11-provisioning-aks-terraform/" class="md-footer__link md-footer__link--next" aria-label="Next: Provisioning AKS with Terraform">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Provisioning AKS with Terraform
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      &copy; Copyright 2018–2026 <a href="https://anjikeesari.com/"  target="_blank" rel="noopener">Anji Keesari</a> - All Rights Reserved
+
+    </div>
+  
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/akeesari" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M202.1 328.7c0 20.9-10.9 55.1-36.7 55.1s-36.7-34.2-36.7-55.1 10.9-55.1 36.7-55.1 36.7 34.2 36.7 55.1M496 278.2c0 31.9-3.2 65.7-17.5 95-37.9 76.6-142.1 74.8-216.7 74.8-75.8 0-186.2 2.7-225.6-74.8-14.6-29-20.2-63.1-20.2-95 0-41.9 13.9-81.5 41.5-113.6-5.2-15.8-7.7-32.4-7.7-48.8 0-21.5 4.9-32.3 14.6-51.8 45.3 0 74.3 9 108.8 36 29-6.9 58.8-10 88.7-10 27 0 54.2 2.9 80.4 9.2 34-26.7 63-35.2 107.8-35.2 9.8 19.5 14.6 30.3 14.6 51.8 0 16.4-2.6 32.7-7.7 48.2 27.5 32.4 39 72.3 39 114.2m-64.3 50.5c0-43.9-26.7-82.6-73.5-82.6-18.9 0-37 3.4-56 6-14.9 2.3-29.8 3.2-45.1 3.2-15.2 0-30.1-.9-45.1-3.2-18.7-2.6-37-6-56-6-46.8 0-73.5 38.7-73.5 82.6 0 87.8 80.4 101.3 150.4 101.3h48.2c70.3 0 150.6-13.4 150.6-101.3m-82.6-55.1c-25.8 0-36.7 34.2-36.7 55.1s10.9 55.1 36.7 55.1 36.7-34.2 36.7-55.1-10.9-55.1-36.7-55.1"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/in/anjikeesari" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://medium.com/@anjkeesari" target="_blank" rel="noopener" title="medium.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M369.4 32c43.4 0 78.6 35.2 78.6 78.6v83.8c-1.9-.1-3.8-.2-5.7-.2h-.4c-10 0-22.3 2.4-31.1 6.8-10 4.6-18.7 11.5-26 20.6-11.8 14.6-18.9 34.3-20.6 56.4-.1.7-.1 1.3-.2 2s-.1 1.2-.1 1.9c-.1 1.2-.1 2.4-.1 3.6 0 1.9-.1 3.8 0 5.8 1.2 50.1 28.2 90.2 76.3 90.2 2.7 0 5.3-.1 7.9-.4v20.4c0 43.4-35.2 78.6-78.6 78.6L78.6 480C35.2 480 0 444.8 0 401.4V110.6C0 67.2 35.2 32 78.6 32zM82.3 138.9l.3.1c13.2 3 19.8 7.4 19.8 23.4v187.2c0 16-6.7 20.4-19.9 23.4l-.3.1v2.8H135v-2.8l-.3-.1c-13.2-3-19.9-7.4-19.9-23.4V173.3l86.1 202.5h4.9l88.6-208.2v186.6c-1.1 12.6-7.8 16.5-19.7 19.2l-.3.1v2.7h91.9v-2.7l-.3-.1c-11.9-2.7-18.7-6.6-19.9-19.2l-.1-191.8h.1c0-16 6.7-20.4 19.9-23.4l.3-.1v-2.7h-72.2l-67 157.4-67-157.4H82.3zM448 340.3c-25.1-7.4-43-35.1-41.2-67.8h41.1v67.8zm-6.4-135.6c2.3 0 4.4.3 6.4.9V263h-40.2c1.5-33.6 13.6-57.9 33.8-58.3"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.youtube.com/@anji.keesari" target="_blank" rel="noopener" title="www.youtube.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M549.7 124.1c-6.2-23.7-24.8-42.3-48.3-48.6C458.9 64 288.1 64 288.1 64S117.3 64 74.7 75.5c-23.5 6.3-42 24.9-48.3 48.6C15 167 15 256.4 15 256.4s0 89.4 11.4 132.3c6.3 23.6 24.8 41.5 48.3 47.8C117.3 448 288.1 448 288.1 448s170.8 0 213.4-11.5c23.5-6.3 42-24.2 48.3-47.8 11.4-42.9 11.4-132.3 11.4-132.3s0-89.4-11.4-132.3zM232.2 337.6V175.2l142.7 81.2z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://twitter.com" target="_blank" rel="noopener" title="twitter.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M459.4 151.7c.3 4.5.3 9.1.3 13.6 0 138.7-105.6 298.6-298.6 298.6-59.5 0-114.7-17.2-161.1-47.1 8.4 1 16.6 1.3 25.3 1.3 49.1 0 94.2-16.6 130.3-44.8-46.1-1-84.8-31.2-98.1-72.8 6.5 1 13 1.6 19.8 1.6 9.4 0 18.8-1.3 27.6-3.6-48.1-9.7-84.1-52-84.1-103v-1.3c14 7.8 30.2 12.7 47.4 13.3-28.3-18.8-46.8-51-46.8-87.4 0-19.5 5.2-37.4 14.3-53C87.4 130.8 165 172.4 252.1 176.9c-1.6-7.8-2.6-15.9-2.6-24C249.5 95.1 296.3 48 354.4 48c30.2 0 57.5 12.7 76.7 33.1 23.7-4.5 46.5-13.3 66.6-25.3-7.8 24.4-24.4 44.8-46.1 57.8 21.1-2.3 41.6-8.1 60.4-16.2-14.3 20.8-32.2 39.3-52.6 54.3"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["content.code.copy", "content.code.annotate", "navigation.indexes", "navigation.footer", "content.tooltips", "navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "navigation.instant", "navigation.tracking", "header.autohide", "search.highlight", "search.share", "search.suggest", "toc.follow"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.c21346df.min.js"></script>
+      
+        <script src="../../../javascripts/extra.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

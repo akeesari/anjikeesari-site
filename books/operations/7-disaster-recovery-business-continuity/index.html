@@ -1,0 +1,6746 @@
+<!-- Elements added to main will be displayed on all pages -->
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Portfolio and technical blog of Anji Keesari, Cloud Architect: articles on Azure, Kubernetes, DevOps, Terraform and software architecture.">
+      
+      
+        <meta name="author" content="Anji Keesari">
+      
+      
+        <link rel="canonical" href="https://anjikeesari.com/books/operations/7-disaster-recovery-business-continuity/">
+      
+      
+        <link rel="prev" href="../6-incident-management-production-troubleshooting/">
+      
+      
+        <link rel="next" href="../8-security-operations-production-governance/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/ak-logo.ico">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+    
+    
+      
+        <title>Disaster Recovery and Business Continuity - Anji Keesari</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+  
+
+
+  
+  
+
+<script id="__analytics">function __md_analytics(){function e(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],e("js",new Date),e("config","G-LJDPP0N88G"),document.addEventListener("DOMContentLoaded",(function(){document.forms.search&&document.forms.search.query.addEventListener("blur",(function(){this.value&&e("event","search",{search_term:this.value})}));document$.subscribe((function(){var t=document.forms.feedback;if(void 0!==t)for(var a of t.querySelectorAll("[type=submit]"))a.addEventListener("click",(function(a){a.preventDefault();var n=document.location.pathname,d=this.getAttribute("data-md-value");e("event","feedback",{page:n,data:d}),t.firstElementChild.disabled=!0;var r=t.querySelector(".md-feedback__note [data-md-value='"+d+"']");r&&(r.hidden=!1)})),t.hidden=!1})),location$.subscribe((function(t){e("config","G-LJDPP0N88G",{page_path:t.pathname})}))}));var t=document.createElement("script");t.async=!0,t.src="https://www.googletagmanager.com/gtag/js?id=G-LJDPP0N88G",document.getElementById("__analytics").insertAdjacentElement("afterEnd",t)}</script>
+  
+    <script>"undefined"!=typeof __md_analytics&&__md_analytics()</script>
+  
+
+    
+    
+  
+  
+  
+  <script>try{var s=JSON.parse(localStorage.getItem("ak-reader")||"{}"),d=document.documentElement;["font","tone","width","focus"].forEach(function(k){if(s[k])d.setAttribute("data-ak-"+k,s[k])});if(s.size)d.style.setProperty("--ak-read-size",s.size+"px")}catch(e){}</script>
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#chapter-7-disaster-recovery-and-business-continuity" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="Anji Keesari" class="md-header__button md-logo" aria-label="Anji Keesari" data-md-component="logo">
+      
+  <img src="../../../assets/images/ak-logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Anji Keesari
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Disaster Recovery and Business Continuity
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="blue"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="blue"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6m0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4M7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../about/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  About
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../research/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Research
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Books
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../awards/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Awards
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../articles/1-article-collection/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Articles
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../developertools/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Tools
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../resources/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Resources
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../contact/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Contact
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Anji Keesari" class="md-nav__button md-logo" aria-label="Anji Keesari" data-md-component="logo">
+      
+  <img src="../../../assets/images/ak-logo.png" alt="logo">
+
+    </a>
+    Anji Keesari
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Home
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../about/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    About
+    
+  </span>
+  
+
+              
+            </a>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            About
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../research/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Research
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            Research
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../research/publications/algo-trading/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Published
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            Published
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../research/publications/messaging-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    High-Throughput Cloud-Native Messaging
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../research/publications/ai-agent-microservices-integration/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    In Progress
+    
+  </span>
+  
+
+              
+            </a>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            In Progress
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../" class="md-nav__link ">
+              
+                <span class="md-ellipsis">← All books</span>
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            Books
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+                  
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_6" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Operating and Scaling Microservices in Production
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_6" id="__nav_4_6_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_6">
+            <span class="md-nav__icon md-icon"></span>
+            Operating and Scaling Microservices in Production
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_6_2" id="__nav_4_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Getting started
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            Getting started
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../toc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Table of Contents
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_6_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4_6_3" id="__nav_4_6_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Chapters
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_6_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_6_3">
+            <span class="md-nav__icon md-icon"></span>
+            Chapters
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../1-introduction-production-operations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Introduction to Production Microservices Operations
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2-site-reliability-engineering-principles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Site Reliability Engineering Principles
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../3-production-architecture-reliability-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Production Architecture and Reliability Design
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../4-observability-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Observability Architecture for Microservices
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../5-slis-slos-error-budgets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Service Level Indicators, Service Level Objectives, and Error Budgets
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../6-incident-management-production-troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Incident Management and Production Troubleshooting
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    Disaster Recovery and Business Continuity
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    Disaster Recovery and Business Continuity
+    
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#71-introduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.1 Introduction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#72-understanding-disaster-recovery-and-business-continuity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.2 Understanding Disaster Recovery and Business Continuity
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#73-understanding-recovery-time-objective-and-recovery-point-objective" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.3 Understanding Recovery Time Objective and Recovery Point Objective
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#74-business-impact-analysis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.4 Business Impact Analysis
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#75-disaster-recovery-strategies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.5 Disaster Recovery Strategies
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#76-azure-disaster-recovery-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.6 Azure Disaster Recovery Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#77-aks-disaster-recovery-strategy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.7 AKS Disaster Recovery Strategy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#78-database-disaster-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.8 Database Disaster Recovery
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#79-storage-disaster-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.9 Storage Disaster Recovery
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#710-disaster-recovery-for-messaging-systems" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.10 Disaster Recovery for Messaging Systems
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#711-secrets-certificates-and-identity-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.11 Secrets, Certificates, and Identity Recovery
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#712-dns-and-traffic-failover" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.12 DNS and Traffic Failover
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#713-disaster-recovery-automation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.13 Disaster Recovery Automation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#714-disaster-recovery-runbooks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.14 Disaster Recovery Runbooks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#715-failover-and-failback" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.15 Failover and Failback
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#716-disaster-recovery-testing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.16 Disaster Recovery Testing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#717-security-and-disaster-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.17 Security and Disaster Recovery
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#718-observability-during-disaster-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.18 Observability During Disaster Recovery
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#719-enterprise-disaster-recovery-governance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.19 Enterprise Disaster Recovery Governance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#720-practical-enterprise-case-study-regional-aks-disaster-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.20 Practical Enterprise Case Study: Regional AKS Disaster Recovery
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#721-common-disaster-recovery-anti-patterns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.21 Common Disaster Recovery Anti-Patterns
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#722-practical-implementation-roadmap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.22 Practical Implementation Roadmap
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#723-chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.23 Chapter Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#724-review-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.24 Review Questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#725-practical-exercises" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.25 Practical Exercises
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#726-references-and-further-reading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.26 References and Further Reading
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../8-security-operations-production-governance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Security Operations and Production Governance
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9-performance-engineering-capacity-management/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Performance Engineering and Capacity Management
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-cloud-cost-optimization-finops/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Cloud Cost Optimization and FinOps for Microservices
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-operational-automation-aiops/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Operational Automation and AIOps for Microservices
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12-production-readiness-operational-excellence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Production Readiness, Operational Excellence, and Continuous Improvement
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../conclusion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Book Conclusion
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../awards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Awards
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Articles
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            Articles
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/1-article-collection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Articles
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20261120.1-aks-github-actions-runners/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Self-Hosted GitHub Runners on AKS with ARC
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20251113.1-aks-workload-identity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    AKS Pod Connection to PostgreSQL
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240325.1-cronjob/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Kubernetes CronJob
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240323.1-redis-connection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Connecting to Azure Cache for Redis
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240302.1-alerts-cpu-memory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Setup Azure Monitor Alerts for CPU & Memory Spikes
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/20240218.1-build-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Running Azure DevOps Private Agents in AKS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/mkdocs-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Create Website using Material for MkDocs
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/app-availability-alert/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Application Availability Alerts Setup
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/azure-log-alerts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Log Alerts Setup
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/keycloak/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Getting Started with Keycloak
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/drupal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Getting Started with Drupal
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/docker-fundamentals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Exploring Docker Fundamentals
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/dev-containers-introduction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    What are Development Containers?
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/dev-containers-local-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Developing Applications inside a Dev Containers
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/pv-pvc-stuck/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Delete PV and PVC stuck in terminating state
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/namespace-stuck/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Kubernetes Namespace Stuck
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/git-reset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Undoing changes with git reset
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/hide-full-path/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Hiding the Full path in VSCode Terminal
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/app-service-publishing-profile/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Interacting with Azure App Service
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/single-sign-on/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Single Sign-On - Introduction
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/oatuh2.0-flows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Single Sign-On - OAuth 2.0 flows
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/mac-terminal-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Setting up Mac Terminal with Oh-My-Zsh
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../articles/windows-terminal-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Setting up Windows Terminal with Oh-My-Posh
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../developertools/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Tools
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            Tools
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_2" id="__nav_7_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Setup Guides
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_2">
+            <span class="md-nav__icon md-icon"></span>
+            Setup Guides
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/software/workstation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Workstation
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/software/windows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Windows
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/software/mac/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    macOS
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/tools/network-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Network Tools
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_4" id="__nav_7_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    AI Engineering
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_4">
+            <span class="md-nav__icon md-icon"></span>
+            AI Engineering
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/ai-engineering/ai-concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Concepts
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/ai-engineering/ai-learning-roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Learning Roadmap
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/ai-engineering/ai-technology-stack/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Tech Stack
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_5" id="__nav_7_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Cheat Sheets
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_5">
+            <span class="md-nav__icon md-icon"></span>
+            Cheat Sheets
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/git-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Git
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/dotnet-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    .NET CLI
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/dockerfile-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Dockerfile
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/docker-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Docker
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/docker-compose-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Docker Compose
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/kubectl-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Kubectl
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/helm-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Helm
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/argocd-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    ArgoCD
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/terraform-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Terraform
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/az-cli-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure CLI
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/az-acr-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure ACR
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/postgresql-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    PostgreSQL
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/redis-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Redis
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/dig-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Dig
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developertools/cheatsheets/cloud-compare-cheat-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Cloud Compare
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../resources/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Resources
+    
+  </span>
+  
+
+              
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            Resources
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_8_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_8_2" id="__nav_8_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    Video Tutorials
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_2">
+            <span class="md-nav__icon md-icon"></span>
+            Video Tutorials
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../resources/azure-cloud/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    Azure Reference Architecture
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+              
+              
+                
+              
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../resources/webapi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    .NET Core Web API
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_9" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../contact/" class="md-nav__link ">
+              
+                
+  
+  
+  <span class="md-ellipsis">
+    Contact
+    
+  </span>
+  
+
+              
+            </a>
+            
+          </div>
+        
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            Contact
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+              
+              
+                
+              
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#71-introduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.1 Introduction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#72-understanding-disaster-recovery-and-business-continuity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.2 Understanding Disaster Recovery and Business Continuity
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#73-understanding-recovery-time-objective-and-recovery-point-objective" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.3 Understanding Recovery Time Objective and Recovery Point Objective
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#74-business-impact-analysis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.4 Business Impact Analysis
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#75-disaster-recovery-strategies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.5 Disaster Recovery Strategies
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#76-azure-disaster-recovery-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.6 Azure Disaster Recovery Architecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#77-aks-disaster-recovery-strategy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.7 AKS Disaster Recovery Strategy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#78-database-disaster-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.8 Database Disaster Recovery
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#79-storage-disaster-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.9 Storage Disaster Recovery
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#710-disaster-recovery-for-messaging-systems" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.10 Disaster Recovery for Messaging Systems
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#711-secrets-certificates-and-identity-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.11 Secrets, Certificates, and Identity Recovery
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#712-dns-and-traffic-failover" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.12 DNS and Traffic Failover
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#713-disaster-recovery-automation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.13 Disaster Recovery Automation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#714-disaster-recovery-runbooks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.14 Disaster Recovery Runbooks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#715-failover-and-failback" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.15 Failover and Failback
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#716-disaster-recovery-testing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.16 Disaster Recovery Testing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#717-security-and-disaster-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.17 Security and Disaster Recovery
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#718-observability-during-disaster-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.18 Observability During Disaster Recovery
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#719-enterprise-disaster-recovery-governance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.19 Enterprise Disaster Recovery Governance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#720-practical-enterprise-case-study-regional-aks-disaster-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.20 Practical Enterprise Case Study: Regional AKS Disaster Recovery
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#721-common-disaster-recovery-anti-patterns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.21 Common Disaster Recovery Anti-Patterns
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#722-practical-implementation-roadmap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.22 Practical Implementation Roadmap
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#723-chapter-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.23 Chapter Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#724-review-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.24 Review Questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#725-practical-exercises" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.25 Practical Exercises
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#726-references-and-further-reading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.26 References and Further Reading
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+  
+    
+    <span class="ak-reading" hidden
+      
+      ></span>
+    
+<div class="ak-progress" aria-hidden="true"><span></span></div>
+<div class="ak-reader" data-ak-reader>
+  <div class="ak-reader__panel" id="ak-reader-panel" role="dialog" aria-label="Reading settings" hidden>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Text size</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-act="smaller" aria-label="Smaller text">A&minus;</button>
+        <button type="button" data-act="larger" aria-label="Larger text" class="ak-reader__big">A+</button>
+      </div>
+    </div>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Font</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-set="font" data-val="" class="ak-reader__serif">Serif</button>
+        <button type="button" data-set="font" data-val="sans">Sans</button>
+      </div>
+    </div>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Page</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-set="tone" data-val="light">Light</button>
+        <button type="button" data-set="tone" data-val="sepia">Sepia</button>
+        <button type="button" data-set="tone" data-val="dark">Dark</button>
+      </div>
+    </div>
+    <div class="ak-reader__row">
+      <span class="ak-reader__label">Width</span>
+      <div class="ak-reader__seg">
+        <button type="button" data-set="width" data-val="narrow">Narrow</button>
+        <button type="button" data-set="width" data-val="medium">Medium</button>
+        <button type="button" data-set="width" data-val="">Wide</button>
+      </div>
+    </div>
+    <button type="button" data-act="reset" class="ak-reader__reset">Reset to default</button>
+  </div>
+  
+  <button type="button" class="ak-reader__btn" data-act="listen" aria-pressed="false" title="Listen to this chapter" aria-label="Listen to this chapter" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 1c-5 0-9 4-9 9v7a3 3 0 0 0 3 3h3v-8H5v-2a7 7 0 0 1 7-7 7 7 0 0 1 7 7v2h-4v8h3a3 3 0 0 0 3-3v-7c0-5-4.03-9-9-9"/></svg></button>
+  <button type="button" class="ak-reader__btn" data-act="panel" aria-expanded="false" aria-controls="ak-reader-panel" title="Reading settings">Aa</button>
+  <button type="button" class="ak-reader__btn" data-act="focus" aria-pressed="false" title="Focus mode (Esc to leave)">
+    <span class="ak-reader__on"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 5h5v2H7v3H5zm9 0h5v5h-2V7h-3zm3 9h2v5h-5v-2h3zm-7 3v2H5v-5h2v3z"/></svg></span>
+    <span class="ak-reader__off"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14 14h5v2h-3v3h-2zm-9 0h5v5H8v-3H5zm3-9h2v5H5V8h3zm11 3v2h-5V5h2v3z"/></svg></span>
+  </button>
+</div>
+  
+  
+  
+    
+                  
+
+
+
+<h1 id="chapter-7-disaster-recovery-and-business-continuity">Chapter 7 — Disaster Recovery and Business Continuity</h1>
+<p><em>An Enterprise Guide to SRE, Observability, Reliability, and Cloud Operations</em></p>
+<hr />
+<h2 id="71-introduction">7.1 Introduction</h2>
+<p>Disaster recovery (DR) and business continuity (BC) are essential components of enterprise production operations.</p>
+<p>Modern microservices platforms depend on multiple infrastructure components, including Kubernetes clusters, databases, storage accounts, networking services, messaging platforms, identity providers, and external APIs.</p>
+<p>Although cloud platforms provide highly available infrastructure, cloud availability does not automatically guarantee application availability.</p>
+<p>A regional outage, accidental resource deletion, database corruption, security incident, failed deployment, or network configuration error can make critical applications unavailable.</p>
+<p>Organizations must therefore prepare for scenarios in which normal infrastructure and application recovery mechanisms are insufficient.</p>
+<p>Disaster recovery focuses on restoring technology services after a disruptive event.</p>
+<p>Business continuity focuses on maintaining essential business operations during and after that event.</p>
+<p>These disciplines work together to ensure that an enterprise can continue serving customers, protecting data, and meeting operational obligations.</p>
+<p>Consider an enterprise application running on Azure Kubernetes Service (AKS).</p>
+<p>The production environment may include:</p>
+<ul>
+<li>AKS hosting microservices.</li>
+<li>Azure SQL Database storing transactional data.</li>
+<li>Azure Service Bus processing asynchronous messages.</li>
+<li>Azure Storage storing documents and application files.</li>
+<li>Azure Key Vault managing secrets and certificates.</li>
+<li>Azure Front Door routing customer traffic.</li>
+<li>Azure Monitor collecting operational telemetry.</li>
+</ul>
+<p>If the primary Azure region becomes unavailable, simply creating another AKS cluster does not restore the application. The organization must also recover databases, storage, networking, secrets, application configuration, DNS, and external dependencies.</p>
+<p>A complete disaster recovery strategy must address the entire application ecosystem.</p>
+<h3 id="learning-objectives">Learning objectives</h3>
+<p>By the end of this chapter, readers should understand how to:</p>
+<ul>
+<li>Differentiate disaster recovery from business continuity.</li>
+<li>Define Recovery Time Objectives and Recovery Point Objectives.</li>
+<li>Identify application criticality and recovery requirements.</li>
+<li>Design backup and restoration strategies.</li>
+<li>Implement multi-region microservices architectures.</li>
+<li>Plan disaster recovery for AKS.</li>
+<li>Protect databases and persistent storage.</li>
+<li>Design failover and failback procedures.</li>
+<li>Automate infrastructure recovery using Terraform.</li>
+<li>Test disaster recovery procedures.</li>
+<li>Establish enterprise disaster recovery governance.</li>
+</ul>
+<hr />
+<h2 id="72-understanding-disaster-recovery-and-business-continuity">7.2 Understanding Disaster Recovery and Business Continuity</h2>
+<p>Disaster recovery and business continuity address different but related aspects of organizational resilience.</p>
+<h3 id="721-disaster-recovery">7.2.1 Disaster recovery</h3>
+<p>Disaster recovery is the process of restoring technology infrastructure and applications after an unexpected disruption.</p>
+<p>Typical activities include:</p>
+<ul>
+<li>Recovering Kubernetes clusters.</li>
+<li>Restoring databases.</li>
+<li>Recovering storage accounts.</li>
+<li>Rebuilding network infrastructure.</li>
+<li>Restoring application configurations.</li>
+<li>Re-establishing service connectivity.</li>
+<li>Redirecting customer traffic.</li>
+</ul>
+<p>The primary objective is to restore services within defined recovery targets.</p>
+<h3 id="722-business-continuity">7.2.2 Business continuity</h3>
+<p>Business continuity ensures that essential business operations can continue during disruptions.</p>
+<p>It includes both technology and organizational activities.</p>
+<p>Examples include:</p>
+<ul>
+<li>Maintaining customer support operations.</li>
+<li>Processing critical transactions.</li>
+<li>Communicating with customers.</li>
+<li>Maintaining regulatory obligations.</li>
+<li>Coordinating engineering and business teams.</li>
+<li>Using alternative operational procedures when systems are unavailable.</li>
+</ul>
+<h3 id="723-disaster-recovery-versus-business-continuity">7.2.3 Disaster recovery versus business continuity</h3>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Disaster recovery</th>
+<th>Business continuity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Primary focus</td>
+<td>Technology recovery</td>
+<td>Business operations</td>
+</tr>
+<tr>
+<td>Scope</td>
+<td>Infrastructure, applications, data</td>
+<td>People, processes, technology</td>
+</tr>
+<tr>
+<td>Objective</td>
+<td>Restore IT services</td>
+<td>Maintain essential business functions</td>
+</tr>
+<tr>
+<td>Ownership</td>
+<td>IT, SRE, infrastructure teams</td>
+<td>Business and technology leadership</td>
+</tr>
+<tr>
+<td>Activities</td>
+<td>Backup, restore, failover</td>
+<td>Alternative workflows, communication, coordination</td>
+</tr>
+<tr>
+<td>Success measure</td>
+<td>Recovery objectives achieved</td>
+<td>Critical business operations maintained</td>
+</tr>
+</tbody>
+</table>
+<p>Both strategies should be documented and tested together.</p>
+<h3 id="724-enterprise-continuity-model">7.2.4 Enterprise continuity model</h3>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p class="ak-fig__title">Enterprise resilience model</p>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Business continuity management</strong></p>
+    <p class="ak-fig__text ak-fig__t--sm ak-fig--blue ak-fig__ink">People, processes, customers, and business priorities</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Disaster recovery strategy</strong></p>
+    <p class="ak-fig__text ak-fig__t--sm ak-fig--blue ak-fig__ink">Recovery objectives, recovery procedures, and coordination</p>
+  </div>
+  <div class="ak-fig__grid ak-fig__grid--2 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--center">
+        <p><strong>Data recovery</strong></p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--green ak-fig__ink">Database, storage, backups</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p3 ak-fig--center">
+        <p><strong>Platform recovery</strong></p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--amber ak-fig__ink">AKS, networking, compute</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--purple ak-fig--tint ak-fig--p3 ak-fig--center">
+        <p><strong>Application recovery</strong></p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--purple ak-fig__ink">Services, configuration, deployment</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p3 ak-fig--center">
+        <p><strong>Operational recovery</strong></p>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--amber ak-fig__ink">Monitoring, security, communications</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr />
+<h2 id="73-understanding-recovery-time-objective-and-recovery-point-objective">7.3 Understanding Recovery Time Objective and Recovery Point Objective</h2>
+<p>Recovery Time Objective (RTO) and Recovery Point Objective (RPO) are two fundamental disaster recovery measurements.</p>
+<p>They define how quickly a service must be restored and how much data loss the organization can tolerate.</p>
+<h3 id="731-recovery-time-objective-rto">7.3.1 Recovery Time Objective (RTO)</h3>
+<p>RTO defines the maximum acceptable time required to restore a service after a disruption.</p>
+<p>For example:</p>
+<p>If a payment application has an RTO of one hour, the recovery process should restore the service within that target.</p>
+<p>RTO includes the time required for relevant recovery activities, such as:</p>
+<ul>
+<li>Incident declaration.</li>
+<li>Recovery authorization.</li>
+<li>Infrastructure provisioning.</li>
+<li>Database recovery.</li>
+<li>Application deployment.</li>
+<li>Network configuration.</li>
+<li>Traffic redirection.</li>
+<li>Service validation.</li>
+</ul>
+<p>A recovery plan that takes three hours to rebuild an environment does not satisfy a one-hour RTO.</p>
+<h3 id="732-recovery-point-objective-rpo">7.3.2 Recovery Point Objective (RPO)</h3>
+<p>RPO defines the maximum acceptable amount of data loss measured in time.</p>
+<p>For example:</p>
+<p>If an application has an RPO of 15 minutes, the organization must be able to recover data to a point no more than 15 minutes before the disruption, subject to the recovery method and consistency guarantees.</p>
+<p>RPO is particularly important for transactional applications.</p>
+<h3 id="733-rto-and-rpo-comparison">7.3.3 RTO and RPO comparison</h3>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p class="ak-fig__title">Understanding RTO and RPO</p>
+  <p class="ak-fig__text ak-fig__t--xs ak-fig__t--muted">Illustrative incident timeline</p>
+  <div class="ak-fig__box ak-fig--g1">
+    <div class="ak-fig__row ak-fig--between ak-fig--vcenter">
+      <span><strong>Last recoverable data point</strong></span>
+      <span class="ak-fig__badge ak-fig--green">RPO boundary</span>
+    </div>
+    <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p2">
+      <p class="ak-fig__text ak-fig__t--sm ak-fig--green ak-fig__ink">Data created before this point is available for recovery</p>
+    </div>
+    <div class="ak-fig__row ak-fig--middle ak-fig--vcenter">
+      <span class="ak-fig__arrow ak-fig__arrow--inline" aria-hidden="true">↓</span>
+    </div>
+    <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p2">
+      <p><strong>Disaster occurs</strong></p>
+      <p class="ak-fig__text ak-fig__t--sm ak-fig--amber ak-fig__ink">Production service becomes unavailable</p>
+    </div>
+    <div class="ak-fig__row ak-fig--middle ak-fig--vcenter">
+      <span class="ak-fig__arrow ak-fig__arrow--inline" aria-hidden="true">↓</span>
+    </div>
+    <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p2">
+      <p><strong>Recovery operations</strong></p>
+      <p class="ak-fig__text ak-fig__t--sm ak-fig--blue ak-fig__ink">Restore data, applications, infrastructure, and traffic</p>
+    </div>
+    <div class="ak-fig__row ak-fig--middle ak-fig--vcenter">
+      <span class="ak-fig__arrow ak-fig__arrow--inline" aria-hidden="true">↓</span>
+    </div>
+    <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p2">
+      <p><strong>Service restored</strong></p>
+      <p class="ak-fig__text ak-fig__t--sm ak-fig--green ak-fig__ink">Application is validated and available to customers</p>
+    </div>
+  </div>
+  <p class="ak-fig__text ak-fig__t--xs ak-fig__t--muted">RPO measures the acceptable gap between the last recoverable data point and the disruption. RTO measures the time from disruption to service restoration.</p>
+</div>
+
+<h3 id="734-example-recovery-objectives">7.3.4 Example recovery objectives</h3>
+<table>
+<thead>
+<tr>
+<th>Application</th>
+<th>Business criticality</th>
+<th style="text-align: right;">RTO</th>
+<th style="text-align: right;">RPO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Payment processing</td>
+<td>Critical</td>
+<td style="text-align: right;">15 minutes</td>
+<td style="text-align: right;">1 minute</td>
+</tr>
+<tr>
+<td>Customer portal</td>
+<td>High</td>
+<td style="text-align: right;">1 hour</td>
+<td style="text-align: right;">15 minutes</td>
+</tr>
+<tr>
+<td>Reporting platform</td>
+<td>Medium</td>
+<td style="text-align: right;">8 hours</td>
+<td style="text-align: right;">4 hours</td>
+</tr>
+<tr>
+<td>Internal documentation</td>
+<td>Low</td>
+<td style="text-align: right;">24 hours</td>
+<td style="text-align: right;">24 hours</td>
+</tr>
+</tbody>
+</table>
+<p>These are illustrative targets. Actual requirements must be established through business impact analysis and validated against technical recovery capabilities.</p>
+<h3 id="735-recovery-targets-must-be-achievable">7.3.5 Recovery targets must be achievable</h3>
+<p>A common enterprise mistake is defining aggressive RTO and RPO targets without evaluating their implementation cost and technical feasibility.</p>
+<p>For example:</p>
+<ul>
+<li>A 5-minute RTO may require pre-provisioned infrastructure and automated failover.</li>
+<li>A near-zero RPO may require synchronous replication or another carefully designed data-protection mechanism.</li>
+<li>A 24-hour RTO may allow backup-based restoration.</li>
+</ul>
+<p>Recovery targets should be approved by business owners and architecture, infrastructure, and application teams.</p>
+<hr />
+<h2 id="74-business-impact-analysis">7.4 Business Impact Analysis</h2>
+<p>Business Impact Analysis (BIA) identifies how disruptions affect business operations.</p>
+<p>It helps organizations prioritize applications and determine appropriate recovery strategies.</p>
+<h3 id="741-identifying-critical-business-services">7.4.1 Identifying critical business services</h3>
+<p>Not every application requires the same recovery architecture.</p>
+<p>A customer-facing transaction system may require continuous availability, while an internal reporting application may tolerate several hours of downtime.</p>
+<p>A BIA should identify:</p>
+<ul>
+<li>Business processes supported by the application.</li>
+<li>Customer impact.</li>
+<li>Financial impact.</li>
+<li>Regulatory obligations.</li>
+<li>Operational dependencies.</li>
+<li>Maximum tolerable downtime.</li>
+<li>Acceptable data loss.</li>
+<li>Recovery priorities.</li>
+</ul>
+<h3 id="742-application-criticality-classification">7.4.2 Application criticality classification</h3>
+<p>An example classification model:</p>
+<table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Classification</th>
+<th>Example</th>
+<th>Recovery expectation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tier 0</td>
+<td>Mission critical</td>
+<td>Payment processing, identity</td>
+<td>Near-continuous availability</td>
+</tr>
+<tr>
+<td>Tier 1</td>
+<td>Business critical</td>
+<td>Customer portal, order management</td>
+<td>Rapid recovery</td>
+</tr>
+<tr>
+<td>Tier 2</td>
+<td>Important</td>
+<td>Reporting and analytics</td>
+<td>Scheduled recovery</td>
+</tr>
+<tr>
+<td>Tier 3</td>
+<td>Non-critical</td>
+<td>Internal utilities</td>
+<td>Best-effort recovery</td>
+</tr>
+</tbody>
+</table>
+<p>Organizations may use different tier definitions. The important requirement is consistency between application criticality and recovery investment.</p>
+<h3 id="743-dependency-mapping">7.4.3 Dependency mapping</h3>
+<p>Microservices applications have dependencies that must be included in disaster recovery planning.</p>
+<p>For example, an order management service may depend on:</p>
+<ul>
+<li>Customer API.</li>
+<li>Payment API.</li>
+<li>Inventory service.</li>
+<li>Azure SQL Database.</li>
+<li>Azure Service Bus.</li>
+<li>Redis.</li>
+<li>Identity provider.</li>
+</ul>
+<p>If the order service is recovered but the payment database is unavailable, the overall business process may remain unusable.</p>
+<p>Recovery planning should therefore identify complete business service dependency chains rather than treating every microservice independently.</p>
+<hr />
+<h2 id="75-disaster-recovery-strategies">7.5 Disaster Recovery Strategies</h2>
+<p>Different disaster recovery strategies provide different balances of recovery speed, complexity, and cost.</p>
+<p>Four commonly used approaches are:</p>
+<ol>
+<li>Backup and restore.</li>
+<li>Pilot light.</li>
+<li>Warm standby.</li>
+<li>Multi-site active-active.</li>
+</ol>
+<h3 id="751-backup-and-restore">7.5.1 Backup and restore</h3>
+<p>In a backup-and-restore strategy, application infrastructure and data are recovered after a disaster.</p>
+<p>Typical process:</p>
+<ol>
+<li>Identify the disaster.</li>
+<li>Provision infrastructure in a recovery region.</li>
+<li>Restore databases and storage.</li>
+<li>Deploy applications.</li>
+<li>Restore network and security configuration.</li>
+<li>Validate application functionality.</li>
+<li>Redirect customer traffic.</li>
+</ol>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p class="ak-fig__title">Backup and restore architecture</p>
+  <div class="ak-fig__grid ak-fig__grid--2 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--g2">
+        <p><strong>Primary region</strong></p>
+        <p class="ak-fig__text ak-fig__t--sm ak-fig--blue ak-fig__ink">AKS cluster</p>
+        <p class="ak-fig__text ak-fig__t--sm ak-fig--blue ak-fig__ink">Databases</p>
+        <p class="ak-fig__text ak-fig__t--sm ak-fig--blue ak-fig__ink">Storage</p>
+        <span class="ak-fig__badge ak-fig--green">Active</span>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--purple ak-fig--tint ak-fig--p3 ak-fig--g2">
+        <p><strong>Recovery region</strong></p>
+        <p class="ak-fig__text ak-fig__t--sm ak-fig--purple ak-fig__ink">Infrastructure not fully provisioned</p>
+        <p class="ak-fig__text ak-fig__t--sm ak-fig--purple ak-fig__ink">Backup storage available</p>
+        <span class="ak-fig__badge ak-fig--amber">Standby</span>
+      </div>
+    </div>
+  </div>
+  <div class="ak-fig__box ak-fig--center">
+    <span class="ak-fig__arrow ak-fig__arrow--inline" aria-hidden="true">↓</span>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig__t--muted">Provision and restore after disaster declaration</p>
+  </div>
+  <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Recovered application in recovery region</strong></p>
+  </div>
+</div>
+
+<p>Advantages:</p>
+<ul>
+<li>Lower ongoing infrastructure cost.</li>
+<li>Straightforward for less critical applications.</li>
+<li>Suitable when longer recovery times are acceptable.</li>
+</ul>
+<p>Limitations:</p>
+<ul>
+<li>Longer recovery time.</li>
+<li>More operational steps.</li>
+<li>Requires tested backup and restoration procedures.</li>
+<li>Infrastructure provisioning may become a bottleneck.</li>
+</ul>
+<h3 id="752-pilot-light">7.5.2 Pilot light</h3>
+<p>Pilot light maintains a minimal recovery environment.</p>
+<p>Some essential components remain available, while additional resources are provisioned during recovery.</p>
+<p>For example:</p>
+<ul>
+<li>Recovery-region networking is configured.</li>
+<li>Database replication or backup mechanisms are established.</li>
+<li>Container images are available.</li>
+<li>Terraform configurations are maintained.</li>
+<li>Full application capacity is provisioned when required.</li>
+</ul>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p class="ak-fig__title">Pilot-light architecture</p>
+  <div class="ak-fig__grid ak-fig__grid--2 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3">
+        <p><strong>Primary region</strong></p>
+        <ul><li>Production AKS</li><li>Database</li><li>Storage</li><li>Application traffic</li></ul>
+        <span class="ak-fig__badge ak-fig--green">Active</span>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p3">
+        <p><strong>Recovery region</strong></p>
+        <ul><li>Network foundation</li><li>Recovery database</li><li>Container images</li><li>Deployment automation</li></ul>
+        <span class="ak-fig__badge ak-fig--amber">Minimal standby</span>
+      </div>
+    </div>
+  </div>
+  <div class="ak-fig__box ak-fig--center">
+    <span class="ak-fig__arrow ak-fig__arrow--inline" aria-hidden="true">↓</span>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig__t--muted">Scale and deploy application resources after failover</p>
+  </div>
+  <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Recovery environment becomes operational</strong></p>
+  </div>
+</div>
+
+<p>Advantages:</p>
+<ul>
+<li>Faster recovery than backup and restore.</li>
+<li>Lower cost than maintaining a full production-sized secondary environment.</li>
+<li>Allows automated infrastructure provisioning.</li>
+</ul>
+<p>Limitations:</p>
+<ul>
+<li>Additional provisioning is still required.</li>
+<li>Recovery time depends on database recovery and application startup.</li>
+<li>Requires regular validation.</li>
+</ul>
+<h3 id="753-warm-standby">7.5.3 Warm standby</h3>
+<p>Warm standby maintains a smaller but functional recovery environment.</p>
+<p>The recovery environment is already running, but may not have enough capacity to support full production traffic.</p>
+<p>During a disaster:</p>
+<ul>
+<li>Additional compute capacity is provisioned.</li>
+<li>Traffic is redirected.</li>
+<li>Application replicas are increased.</li>
+<li>Data services are promoted or redirected.</li>
+</ul>
+<p>Advantages:</p>
+<ul>
+<li>Faster recovery.</li>
+<li>Infrastructure is already deployed.</li>
+<li>Easier to test than a fully inactive environment.</li>
+</ul>
+<p>Limitations:</p>
+<ul>
+<li>Higher ongoing infrastructure cost.</li>
+<li>Replication lag may affect RPO.</li>
+<li>Scaling and promotion procedures must be tested.</li>
+</ul>
+<h3 id="754-multi-site-active-active">7.5.4 Multi-site active-active</h3>
+<p>Active-active architecture operates production workloads in multiple regions simultaneously.</p>
+<p>Customer traffic is distributed across regions.</p>
+<p>Each region handles live workload, and the platform is designed to continue operating when one region becomes unavailable.</p>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p class="ak-fig__title">Active-active multi-region architecture</p>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Global traffic management</strong></p>
+    <p class="ak-fig__text ak-fig__t--sm ak-fig--blue ak-fig__ink">Azure Front Door or equivalent global routing service</p>
+  </div>
+  <div class="ak-fig__grid ak-fig__grid--2 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--g2">
+        <p><strong>Region A</strong></p>
+        <ul><li>AKS cluster</li><li>Microservices</li><li>Regional data services</li><li>Monitoring</li></ul>
+        <span class="ak-fig__badge ak-fig--green">Active</span>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--g2">
+        <p><strong>Region B</strong></p>
+        <ul><li>AKS cluster</li><li>Microservices</li><li>Regional data services</li><li>Monitoring</li></ul>
+        <span class="ak-fig__badge ak-fig--green">Active</span>
+      </div>
+    </div>
+  </div>
+  <div class="ak-fig__box ak-fig--purple ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Data replication and consistency strategy</strong></p>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig--purple ak-fig__ink">Designed according to database and business transaction requirements</p>
+  </div>
+</div>
+
+<p>Advantages:</p>
+<ul>
+<li>High availability.</li>
+<li>Reduced dependency on a single region.</li>
+<li>Potentially improved geographic latency.</li>
+<li>Traffic can be distributed across regions.</li>
+</ul>
+<p>Limitations:</p>
+<ul>
+<li>Higher infrastructure cost.</li>
+<li>More complex data consistency.</li>
+<li>More complex deployment and operational management.</li>
+<li>Requires careful handling of duplicate transactions and concurrent writes.</li>
+</ul>
+<p>Active-active is not automatically the best option for every enterprise application.</p>
+<h3 id="755-comparing-disaster-recovery-strategies">7.5.5 Comparing disaster recovery strategies</h3>
+<table>
+<thead>
+<tr>
+<th>Strategy</th>
+<th>Recovery speed</th>
+<th>Cost</th>
+<th>Complexity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Backup and restore</td>
+<td>Slowest</td>
+<td>Lowest</td>
+<td>Low to medium</td>
+</tr>
+<tr>
+<td>Pilot light</td>
+<td>Moderate</td>
+<td>Low to medium</td>
+<td>Medium</td>
+</tr>
+<tr>
+<td>Warm standby</td>
+<td>Fast</td>
+<td>Medium to high</td>
+<td>High</td>
+</tr>
+<tr>
+<td>Active-active</td>
+<td>Potentially fastest</td>
+<td>Highest</td>
+<td>Very high</td>
+</tr>
+</tbody>
+</table>
+<p>Recovery speed depends on the specific implementation and the behavior of data services, network routing, and application dependencies.</p>
+<hr />
+<h2 id="76-azure-disaster-recovery-architecture">7.6 Azure Disaster Recovery Architecture</h2>
+<p>Azure provides several services that support enterprise disaster recovery.</p>
+<p>The architecture should be designed around the application and its dependencies rather than selecting services independently.</p>
+<h3 id="761-azure-services-commonly-used-for-dr">7.6.1 Azure services commonly used for DR</h3>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Disaster recovery role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Azure Kubernetes Service</td>
+<td>Application platform in primary and recovery regions</td>
+</tr>
+<tr>
+<td>Azure Front Door</td>
+<td>Global traffic management</td>
+</tr>
+<tr>
+<td>Azure SQL Database</td>
+<td>Database backup, replication, and failover options</td>
+</tr>
+<tr>
+<td>Azure Storage</td>
+<td>Redundancy and data recovery</td>
+</tr>
+<tr>
+<td>Azure Key Vault</td>
+<td>Secret and certificate recovery strategy</td>
+</tr>
+<tr>
+<td>Azure Container Registry</td>
+<td>Container image availability</td>
+</tr>
+<tr>
+<td>Azure Service Bus</td>
+<td>Messaging recovery and geo-recovery capabilities</td>
+</tr>
+<tr>
+<td>Azure Monitor</td>
+<td>Recovery visibility and validation</td>
+</tr>
+<tr>
+<td>Azure Backup</td>
+<td>Backup and restore for supported workloads</td>
+</tr>
+<tr>
+<td>Terraform</td>
+<td>Infrastructure reconstruction</td>
+</tr>
+<tr>
+<td>Argo CD</td>
+<td>Application redeployment and reconciliation</td>
+</tr>
+</tbody>
+</table>
+<p>The availability and behavior of specific recovery features depend on the selected service tier, region, configuration, and current Azure service capabilities.</p>
+<h3 id="762-reference-architecture">7.6.2 Reference architecture</h3>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p class="ak-fig__title">Azure enterprise DR reference architecture</p>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Customers and external systems</strong></p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Azure Front Door</strong></p>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Global routing and origin health evaluation</p>
+  </div>
+  <div class="ak-fig__grid ak-fig__grid--2 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--g2">
+        <p><strong>Primary region</strong></p>
+        <p class="ak-fig__text ak-fig__t--sm ak-fig--green ak-fig__ink">AKS</p>
+        <p class="ak-fig__text ak-fig__t--sm ak-fig--green ak-fig__ink">Azure SQL</p>
+        <p class="ak-fig__text ak-fig__t--sm ak-fig--green ak-fig__ink">Storage</p>
+        <p class="ak-fig__text ak-fig__t--sm ak-fig--green ak-fig__ink">Service Bus</p>
+        <span class="ak-fig__badge ak-fig--green">Production</span>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p3 ak-fig--g2">
+        <p><strong>Recovery region</strong></p>
+        <p class="ak-fig__text ak-fig__t--sm ak-fig--amber ak-fig__ink">AKS</p>
+        <p class="ak-fig__text ak-fig__t--sm ak-fig--amber ak-fig__ink">Database recovery target</p>
+        <p class="ak-fig__text ak-fig__t--sm ak-fig--amber ak-fig__ink">Storage recovery target</p>
+        <p class="ak-fig__text ak-fig__t--sm ak-fig--amber ak-fig__ink">Messaging recovery plan</p>
+        <span class="ak-fig__badge ak-fig--amber">Standby</span>
+      </div>
+    </div>
+  </div>
+  <div class="ak-fig__box ak-fig--purple ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Shared governance and automation</strong></p>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig--purple ak-fig__ink">Terraform, Azure DevOps, Argo CD, Key Vault strategy, monitoring, and DR runbooks</p>
+  </div>
+</div>
+
+<p>The diagram represents a logical architecture. Each Azure service requires an appropriate replication, backup, recovery, and security configuration.</p>
+<hr />
+<h2 id="77-aks-disaster-recovery-strategy">7.7 AKS Disaster Recovery Strategy</h2>
+<p>Kubernetes infrastructure should be recoverable through automation rather than relying on manual recreation.</p>
+<p>An AKS recovery strategy should include:</p>
+<ul>
+<li>Cluster configuration.</li>
+<li>Node pools.</li>
+<li>Networking.</li>
+<li>Identity and access.</li>
+<li>Secrets integration.</li>
+<li>Container images.</li>
+<li>Persistent storage.</li>
+<li>Ingress and load balancing.</li>
+<li>GitOps configuration.</li>
+<li>Monitoring and security agents.</li>
+</ul>
+<h3 id="771-infrastructure-versus-application-recovery">7.7.1 Infrastructure versus application recovery</h3>
+<p>It is important to distinguish infrastructure recovery from application recovery.</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Recovery requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Azure subscription</td>
+<td>Access, permissions, quotas</td>
+</tr>
+<tr>
+<td>Networking</td>
+<td>VNet, subnets, routing, DNS</td>
+</tr>
+<tr>
+<td>AKS</td>
+<td>Cluster, node pools, identities</td>
+</tr>
+<tr>
+<td>Container registry</td>
+<td>Image availability</td>
+</tr>
+<tr>
+<td>GitOps</td>
+<td>Argo CD and repository configuration</td>
+</tr>
+<tr>
+<td>Applications</td>
+<td>Deployments, services, configuration</td>
+</tr>
+<tr>
+<td>Secrets</td>
+<td>Key Vault integration and recovery access</td>
+</tr>
+<tr>
+<td>Observability</td>
+<td>Monitoring, logging, alerting</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td>Persistent volumes and data recovery</td>
+</tr>
+</tbody>
+</table>
+<p>Recovering the AKS control plane does not automatically restore application data.</p>
+<h3 id="772-infrastructure-as-code-for-recovery">7.7.2 Infrastructure as Code for recovery</h3>
+<p>Terraform should be used to define repeatable infrastructure.</p>
+<p>A recovery environment should be provisionable using version-controlled configuration.</p>
+<p>Example repository structure:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>infrastructure/
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>│
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>├── modules/
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>│   ├── aks/
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>│   ├── networking/
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>│   ├── key-vault/
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>│   ├── storage/
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>│   ├── monitoring/
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>│   └── container-registry/
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>│
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>├── environments/
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>│   ├── production/
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>│   │   ├── main.tf
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>│   │   └── variables.tf
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>│   │
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>│   └── disaster-recovery/
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>│       ├── main.tf
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>│       └── variables.tf
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>│
+</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>└── pipelines/
+</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>    ├── validate.yml
+</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>    ├── deploy-primary.yml
+</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>    └── deploy-dr.yml
+</span></code></pre></div>
+<p>Primary and recovery environments should use reusable modules with environment-specific variables.</p>
+<p>The recovery environment should not depend on files or state that are stored exclusively in the failed region.</p>
+<p>Terraform state itself requires a protection and recovery strategy.</p>
+<h3 id="773-aks-recovery-checklist">7.7.3 AKS recovery checklist</h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Recovery action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AKS cluster</td>
+<td>Provision from Terraform</td>
+</tr>
+<tr>
+<td>Node pools</td>
+<td>Recreate required node pool configuration</td>
+</tr>
+<tr>
+<td>Networking</td>
+<td>Restore VNet, subnets, routes, and connectivity</td>
+</tr>
+<tr>
+<td>Container registry</td>
+<td>Ensure images are available in the recovery region</td>
+</tr>
+<tr>
+<td>Workload identity</td>
+<td>Restore required identity and permission configuration</td>
+</tr>
+<tr>
+<td>Key Vault</td>
+<td>Validate recovery access to secrets and certificates</td>
+</tr>
+<tr>
+<td>Argo CD</td>
+<td>Reinstall or recover GitOps controller</td>
+</tr>
+<tr>
+<td>Helm charts</td>
+<td>Deploy approved application versions</td>
+</tr>
+<tr>
+<td>Persistent volumes</td>
+<td>Restore or reconnect supported storage</td>
+</tr>
+<tr>
+<td>Monitoring</td>
+<td>Enable logs, metrics, and alerts</td>
+</tr>
+<tr>
+<td>Ingress</td>
+<td>Reconfigure regional endpoints and routing</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="78-database-disaster-recovery">7.8 Database Disaster Recovery</h2>
+<p>Database recovery is often the most challenging part of a microservices disaster recovery strategy.</p>
+<p>Applications can be redeployed from container images and Git repositories. Transactional data cannot always be recreated.</p>
+<p>Database recovery must satisfy business-defined RPO and RTO targets.</p>
+<h3 id="781-database-recovery-methods">7.8.1 Database recovery methods</h3>
+<p>Common recovery mechanisms include:</p>
+<ul>
+<li>Automated backups.</li>
+<li>Point-in-time restore.</li>
+<li>Geo-redundant backups.</li>
+<li>Cross-region replication.</li>
+<li>Read replicas.</li>
+<li>Failover groups.</li>
+<li>Native database recovery mechanisms.</li>
+</ul>
+<p>The exact capabilities depend on the database technology and selected service tier.</p>
+<h3 id="782-azure-sql-database-recovery">7.8.2 Azure SQL Database recovery</h3>
+<p>Azure SQL Database provides several data protection and recovery capabilities.</p>
+<p>Depending on configuration, these may include:</p>
+<ul>
+<li>Automated backups.</li>
+<li>Point-in-time restore.</li>
+<li>Long-term retention.</li>
+<li>Geo-restore.</li>
+<li>Failover groups.</li>
+</ul>
+<p>A failover group can provide a managed approach for failover between primary and secondary logical servers, with listener endpoints that simplify application connectivity.</p>
+<p>A key design consideration is whether the recovery strategy uses a secondary database that is continuously replicated or relies on restoring from backup.</p>
+<h3 id="783-database-failover-architecture">7.8.3 Database failover architecture</h3>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p class="ak-fig__title">Primary and secondary database architecture</p>
+  <div class="ak-fig__grid ak-fig__grid--2 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--g2">
+        <p><strong>Primary region</strong></p>
+        <p><strong>Primary database</strong></p>
+        <span class="ak-fig__badge ak-fig--green">Read/write</span>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--g2">
+        <p><strong>Recovery region</strong></p>
+        <p><strong>Secondary database</strong></p>
+        <span class="ak-fig__badge ak-fig--blue">Replication target</span>
+      </div>
+    </div>
+  </div>
+  <div class="ak-fig__box ak-fig--g1 ak-fig--center">
+    <span class="ak-fig__arrow ak-fig__arrow--inline" aria-hidden="true">↔</span>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig__t--muted">Database replication, subject to configured recovery capabilities</p>
+  </div>
+  <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Failover decision</strong></p>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig--amber ak-fig__ink">Promote or restore recovery database according to the approved procedure</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Application reconnects to recovered database endpoint</strong></p>
+  </div>
+</div>
+
+<h3 id="784-database-consistency-considerations">7.8.4 Database consistency considerations</h3>
+<p>A database failover may involve data loss if asynchronous replication has not delivered all transactions to the secondary.</p>
+<p>Engineers must understand:</p>
+<ul>
+<li>Replication lag.</li>
+<li>Commit consistency.</li>
+<li>Transaction behavior.</li>
+<li>Failover semantics.</li>
+<li>Client reconnection.</li>
+<li>Duplicate transaction risks.</li>
+<li>Application retry behavior.</li>
+</ul>
+<p>A successful database failover does not necessarily mean every in-flight transaction completed successfully.</p>
+<p>Applications should implement idempotency for operations that may be retried.</p>
+<h3 id="785-database-recovery-validation">7.8.5 Database recovery validation</h3>
+<p>After database recovery, validate:</p>
+<ul>
+<li>Database availability.</li>
+<li>Schema compatibility.</li>
+<li>Transaction integrity.</li>
+<li>Application connection strings.</li>
+<li>Authentication and permissions.</li>
+<li>Replication status.</li>
+<li>Backup configuration.</li>
+<li>Data consistency.</li>
+<li>Critical business transactions.</li>
+</ul>
+<hr />
+<h2 id="79-storage-disaster-recovery">7.9 Storage Disaster Recovery</h2>
+<p>Microservices applications frequently use object storage and persistent volumes.</p>
+<p>Examples include:</p>
+<ul>
+<li>Customer documents.</li>
+<li>Uploaded files.</li>
+<li>Reports.</li>
+<li>Images.</li>
+<li>Application artifacts.</li>
+<li>Persistent application data.</li>
+</ul>
+<p>Storage recovery requirements depend on the data's business importance and consistency requirements.</p>
+<h3 id="791-azure-storage-redundancy-options">7.9.1 Azure Storage redundancy options</h3>
+<p>Azure Storage offers several redundancy options.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>General protection model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LRS</td>
+<td>Multiple copies within a single physical location in a region</td>
+</tr>
+<tr>
+<td>ZRS</td>
+<td>Replication across availability zones within a region</td>
+</tr>
+<tr>
+<td>GRS</td>
+<td>Replication to a secondary region</td>
+</tr>
+<tr>
+<td>RA-GRS</td>
+<td>Geo-redundant replication with read access to the secondary</td>
+</tr>
+<tr>
+<td>GZRS</td>
+<td>Zone redundancy in the primary region plus geo-replication</td>
+</tr>
+<tr>
+<td>RA-GZRS</td>
+<td>GZRS with read access to the secondary</td>
+</tr>
+</tbody>
+</table>
+<p>The correct choice depends on the storage account type, region support, workload, and recovery requirements.</p>
+<p>Redundancy is not a replacement for backup.</p>
+<p>For example, accidental deletion or malicious modification can potentially be replicated. Additional data protection mechanisms are needed.</p>
+<h3 id="792-storage-protection-practices">7.9.2 Storage protection practices</h3>
+<p>Recommended controls include:</p>
+<ul>
+<li>Appropriate redundancy configuration.</li>
+<li>Blob versioning where supported.</li>
+<li>Soft delete.</li>
+<li>Point-in-time restore where supported.</li>
+<li>Immutable storage for applicable retention requirements.</li>
+<li>Backup policies.</li>
+<li>Access control.</li>
+<li>Periodic restoration testing.</li>
+</ul>
+<h3 id="793-persistent-volumes-in-aks">7.9.3 Persistent volumes in AKS</h3>
+<p>Stateful Kubernetes workloads may use Azure Disk or Azure Files.</p>
+<p>Recovery planning should define:</p>
+<ul>
+<li>Persistent volume backup.</li>
+<li>Snapshot policies.</li>
+<li>Cross-region recovery options.</li>
+<li>Storage account redundancy.</li>
+<li>Volume attachment behavior.</li>
+<li>Recovery ordering.</li>
+<li>Application-level data consistency.</li>
+</ul>
+<p>A Kubernetes manifest alone cannot restore the data stored in a persistent volume.</p>
+<p>The data protection process must be designed separately.</p>
+<hr />
+<h2 id="710-disaster-recovery-for-messaging-systems">7.10 Disaster Recovery for Messaging Systems</h2>
+<p>Microservices commonly use asynchronous messaging to decouple application components.</p>
+<p>Examples include:</p>
+<ul>
+<li>Azure Service Bus.</li>
+<li>Apache Kafka.</li>
+<li>RabbitMQ.</li>
+<li>Event streaming platforms.</li>
+</ul>
+<p>Messaging systems introduce specific recovery requirements.</p>
+<h3 id="7101-messaging-recovery-challenges">7.10.1 Messaging recovery challenges</h3>
+<p>A disaster can affect:</p>
+<ul>
+<li>Queued messages.</li>
+<li>In-flight messages.</li>
+<li>Dead-letter queues.</li>
+<li>Message ordering.</li>
+<li>Consumer checkpoints.</li>
+<li>Duplicate processing.</li>
+<li>Subscription configuration.</li>
+</ul>
+<h3 id="7102-azure-service-bus-considerations">7.10.2 Azure Service Bus considerations</h3>
+<p>Azure Service Bus supports geo-disaster recovery capabilities for eligible configurations.</p>
+<p>The exact recovery model must be understood before designing the DR architecture.</p>
+<p>A geo-disaster recovery alias can help applications connect through a stable namespace alias during recovery.</p>
+<p>However, namespace metadata replication does not mean that all queued messages are automatically replicated to the secondary namespace.</p>
+<p>This distinction is important.</p>
+<p>Organizations must explicitly plan how message data is preserved, replayed, or reconstructed.</p>
+<h3 id="7103-messaging-recovery-checklist">7.10.3 Messaging recovery checklist</h3>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Recovery consideration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Namespace</td>
+<td>Recovery namespace and alias strategy</td>
+</tr>
+<tr>
+<td>Queues</td>
+<td>Recreate or validate queue configuration</td>
+</tr>
+<tr>
+<td>Topics</td>
+<td>Restore topic definitions</td>
+</tr>
+<tr>
+<td>Subscriptions</td>
+<td>Restore subscription rules</td>
+</tr>
+<tr>
+<td>Dead-letter queues</td>
+<td>Define inspection and replay procedure</td>
+</tr>
+<tr>
+<td>Messages</td>
+<td>Determine preservation and replay strategy</td>
+</tr>
+<tr>
+<td>Consumers</td>
+<td>Restart with correct checkpoint behavior</td>
+</tr>
+<tr>
+<td>Idempotency</td>
+<td>Prevent duplicate business transactions</td>
+</tr>
+</tbody>
+</table>
+<p>Messaging recovery should be tested using realistic business workflows.</p>
+<hr />
+<h2 id="711-secrets-certificates-and-identity-recovery">7.11 Secrets, Certificates, and Identity Recovery</h2>
+<p>Applications depend on secrets and identities to communicate with other systems.</p>
+<p>Disaster recovery must include security infrastructure.</p>
+<h3 id="7111-key-vault-recovery-considerations">7.11.1 Key Vault recovery considerations</h3>
+<p>A recovery strategy should account for:</p>
+<ul>
+<li>Key Vault availability.</li>
+<li>Secret backup and recovery.</li>
+<li>Soft delete.</li>
+<li>Purge protection.</li>
+<li>Access policies or RBAC configuration.</li>
+<li>Managed identity permissions.</li>
+<li>Private endpoint configuration.</li>
+<li>Certificate availability.</li>
+<li>Secret rotation.</li>
+</ul>
+<p>A recovery environment that cannot retrieve required credentials may be unable to connect to databases, messaging services, or external APIs.</p>
+<h3 id="7112-workload-identity">7.11.2 Workload identity</h3>
+<p>AKS workloads should use managed identities or workload identity federation where appropriate.</p>
+<p>Recovery planning should validate:</p>
+<ul>
+<li>Identity configuration.</li>
+<li>Federated credentials.</li>
+<li>Role assignments.</li>
+<li>Key Vault permissions.</li>
+<li>Access to Azure resources.</li>
+<li>Service principal or application registration dependencies.</li>
+</ul>
+<p>Avoid embedding long-lived credentials in Kubernetes manifests or container images.</p>
+<h3 id="7113-certificate-recovery">7.11.3 Certificate recovery</h3>
+<p>Certificate recovery should cover:</p>
+<ul>
+<li>Application certificates.</li>
+<li>TLS certificates.</li>
+<li>Ingress certificates.</li>
+<li>API authentication certificates.</li>
+<li>External integration certificates.</li>
+</ul>
+<p>Organizations should also monitor certificate expiry because an expired certificate can cause a production outage even when all infrastructure components remain operational.</p>
+<hr />
+<h2 id="712-dns-and-traffic-failover">7.12 DNS and Traffic Failover</h2>
+<p>Restoring application infrastructure does not automatically make the recovered environment available to customers.</p>
+<p>Traffic must be routed to the recovery environment.</p>
+<h3 id="7121-azure-front-door">7.12.1 Azure Front Door</h3>
+<p>Azure Front Door provides global HTTP/HTTPS traffic management.</p>
+<p>It can route traffic between application origins based on configured routing and health evaluation.</p>
+<p>A typical disaster recovery configuration includes:</p>
+<ul>
+<li>Primary application origin.</li>
+<li>Secondary application origin.</li>
+<li>Health probes.</li>
+<li>Origin priority or routing policy.</li>
+<li>Custom domain configuration.</li>
+<li>TLS certificate management.</li>
+</ul>
+<h3 id="7122-traffic-failover-process">7.12.2 Traffic failover process</h3>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p class="ak-fig__title">Global traffic failover</p>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Customer requests</strong></p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Azure Front Door</strong></p>
+  </div>
+  <div class="ak-fig__grid ak-fig__grid--2 ak-fig--g2">
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--red ak-fig--tint ak-fig--p3">
+        <p><strong>Primary origin</strong></p>
+        <span class="ak-fig__badge ak-fig--red">Unhealthy</span>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--red ak-fig__ink">Primary region unavailable</p>
+      </div>
+    </div>
+    <div class="ak-fig__cell">
+      <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3">
+        <p><strong>Recovery origin</strong></p>
+        <span class="ak-fig__badge ak-fig--green">Healthy</span>
+        <p class="ak-fig__text ak-fig__t--xs ak-fig--green ak-fig__ink">Recovered application available</p>
+      </div>
+    </div>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Customer traffic routed to recovery region</strong></p>
+  </div>
+</div>
+
+<h3 id="7123-health-probe-design">7.12.3 Health probe design</h3>
+<p>Health probes should verify meaningful application readiness.</p>
+<p>A simple HTTP 200 response from a web server does not necessarily indicate that the application can process business transactions.</p>
+<p>Consider separate checks for:</p>
+<ul>
+<li>Application process availability.</li>
+<li>Database connectivity.</li>
+<li>Critical dependency availability.</li>
+<li>Application readiness.</li>
+<li>End-to-end business transaction readiness.</li>
+</ul>
+<p>The health check design must avoid creating unnecessary cascading failures. A temporary failure in an optional dependency should not always make the entire application origin unhealthy.</p>
+<h3 id="7124-dns-considerations">7.12.4 DNS considerations</h3>
+<p>DNS-based failover may also be used.</p>
+<p>However, recovery planning must consider:</p>
+<ul>
+<li>DNS TTL.</li>
+<li>Resolver caching.</li>
+<li>Client-side DNS caching.</li>
+<li>Application connection reuse.</li>
+<li>Certificate validity.</li>
+<li>Endpoint propagation.</li>
+</ul>
+<p>DNS changes do not necessarily take effect immediately for every client.</p>
+<p>For latency-sensitive recovery targets, routing strategies should be tested under real client conditions.</p>
+<hr />
+<h2 id="713-disaster-recovery-automation">7.13 Disaster Recovery Automation</h2>
+<p>Manual recovery procedures are often too slow and error-prone for enterprise applications with aggressive recovery targets.</p>
+<p>Automation improves consistency and reduces operational effort.</p>
+<h3 id="7131-infrastructure-recovery-automation">7.13.1 Infrastructure recovery automation</h3>
+<p>Terraform can provision the recovery infrastructure.</p>
+<p>Example recovery workflow:</p>
+<ol>
+<li>Select the approved recovery environment.</li>
+<li>Validate Terraform configuration.</li>
+<li>Initialize Terraform.</li>
+<li>Generate and review the execution plan.</li>
+<li>Apply infrastructure changes through the approved authorization process.</li>
+<li>Validate provisioned resources.</li>
+<li>Configure identity and access.</li>
+<li>Deploy platform components.</li>
+</ol>
+<p>Example commands:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>terraform<span class="w"> </span>init
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>terraform<span class="w"> </span>fmt<span class="w"> </span>-check
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>terraform<span class="w"> </span>validate
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>terraform<span class="w"> </span>plan<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span>-var-file<span class="o">=</span><span class="s2">"disaster-recovery.tfvars"</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>terraform<span class="w"> </span>apply<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span>-var-file<span class="o">=</span><span class="s2">"disaster-recovery.tfvars"</span>
+</span></code></pre></div>
+<p>For production disaster recovery, Terraform execution should use controlled state management, appropriate approvals, and documented recovery procedures.</p>
+<h3 id="7132-application-recovery-automation">7.13.2 Application recovery automation</h3>
+<p>Argo CD can deploy applications from Git repositories into the recovery cluster.</p>
+<p>A GitOps-based recovery process can restore:</p>
+<ul>
+<li>Kubernetes deployments.</li>
+<li>Services.</li>
+<li>Ingress resources.</li>
+<li>ConfigMaps.</li>
+<li>Helm releases.</li>
+<li>Network policies.</li>
+<li>Application configuration.</li>
+</ul>
+<p>The Git repository and container registry must remain accessible during the disaster.</p>
+<h3 id="7133-example-recovery-pipeline">7.13.3 Example recovery pipeline</h3>
+<div class="ak-fig ak-fig--border ak-fig--p3 ak-fig--g2">
+  <p class="ak-fig__title">Automated disaster recovery workflow</p>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Disaster declared</strong></p>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Authorized incident commander activates DR plan</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Validate recovery prerequisites</strong></p>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Region, access, quotas, backups, and dependencies</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--amber ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Provision or activate infrastructure</strong></p>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig--amber ak-fig__ink">Terraform and Azure platform services</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--purple ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Recover data services</strong></p>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig--purple ak-fig__ink">Database, storage, and messaging recovery</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--blue ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Deploy applications</strong></p>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig--blue ak-fig__ink">Argo CD, Helm, and container images</p>
+  </div>
+  <div class="ak-fig__arrow" aria-hidden="true">↓</div>
+  <div class="ak-fig__box ak-fig--green ak-fig--tint ak-fig--p3 ak-fig--center">
+    <p><strong>Validate and redirect traffic</strong></p>
+    <p class="ak-fig__text ak-fig__t--xs ak-fig--green ak-fig__ink">Synthetic tests, health checks, and approved failover</p>
+  </div>
+</div>
+
+<h3 id="7134-automation-safety-controls">7.13.4 Automation safety controls</h3>
+<p>Disaster recovery automation must not introduce additional risks.</p>
+<p>Recommended controls include:</p>
+<ul>
+<li>Explicit disaster declaration.</li>
+<li>Role-based authorization.</li>
+<li>Recovery environment validation.</li>
+<li>Terraform plan review.</li>
+<li>Backup integrity checks.</li>
+<li>Database promotion safeguards.</li>
+<li>Idempotent automation.</li>
+<li>Controlled traffic switching.</li>
+<li>Detailed audit logs.</li>
+<li>Rollback and failback procedures.</li>
+</ul>
+<p>Not every recovery action should be fully automatic. Database promotion, data-loss decisions, and traffic redirection may require explicit authorization depending on business risk.</p>
+<hr />
+<h2 id="714-disaster-recovery-runbooks">7.14 Disaster Recovery Runbooks</h2>
+<p>A disaster recovery runbook defines the actions required to restore a particular application or platform.</p>
+<p>It should be written for engineers who may need to execute it under pressure.</p>
+<h3 id="7141-what-a-dr-runbook-should-contain">7.14.1 What a DR runbook should contain</h3>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Application details</td>
+<td>Name, owner, criticality</td>
+</tr>
+<tr>
+<td>Recovery objectives</td>
+<td>RTO and RPO</td>
+</tr>
+<tr>
+<td>Architecture</td>
+<td>Primary and recovery dependencies</td>
+</tr>
+<tr>
+<td>Disaster declaration</td>
+<td>Activation criteria and authority</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>Access, subscriptions, backups, repositories</td>
+</tr>
+<tr>
+<td>Recovery steps</td>
+<td>Ordered restoration instructions</td>
+</tr>
+<tr>
+<td>Validation</td>
+<td>Technical and business verification</td>
+</tr>
+<tr>
+<td>Communication</td>
+<td>Stakeholder notification</td>
+</tr>
+<tr>
+<td>Failback</td>
+<td>Returning to normal operations</td>
+</tr>
+<tr>
+<td>Escalation</td>
+<td>Contacts and decision owners</td>
+</tr>
+</tbody>
+</table>
+<h3 id="7142-example-aks-disaster-recovery-runbook">7.14.2 Example AKS disaster recovery runbook</h3>
+<p><strong>Scenario:</strong> Primary AKS region becomes unavailable.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Action</th>
+<th>Responsible team</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Declare regional disaster</td>
+<td>Incident commander</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Validate regional outage and recovery authorization</td>
+<td>SRE / infrastructure</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Confirm database recovery point</td>
+<td>Database engineering</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Provision or activate recovery AKS</td>
+<td>Platform engineering</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Validate Key Vault and identity access</td>
+<td>Security / platform</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Deploy applications through Argo CD</td>
+<td>Application / platform</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Validate Service Bus and storage connectivity</td>
+<td>Application engineering</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Run application health checks</td>
+<td>SRE</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Execute critical business transactions</td>
+<td>Business validation team</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Redirect traffic</td>
+<td>Network / platform</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Monitor recovery environment</td>
+<td>SRE and application teams</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Communicate service restoration</td>
+<td>Incident commander</td>
+</tr>
+</tbody>
+</table>
+<p>The actual order may differ depending on the application's dependency graph.</p>
+<p>For example, database recovery must generally precede application validation if the application cannot operate without the database.</p>
+<hr />
+<h2 id="715-failover-and-failback">7.15 Failover and Failback</h2>
+<p>Failover moves application operations from the primary environment to the recovery environment.</p>
+<p>Failback returns operations to the original environment or another designated primary environment after the disruption is resolved.</p>
+<p>Failback is often more complex than failover.</p>
+<h3 id="7151-failover-process">7.15.1 Failover process</h3>
+<p>A typical failover sequence:</p>
+<ol>
+<li>Confirm the primary environment is unavailable or unsafe.</li>
+<li>Declare the disaster.</li>
+<li>Validate recovery data.</li>
+<li>Promote or restore data services.</li>
+<li>Activate recovery infrastructure.</li>
+<li>Deploy or scale application services.</li>
+<li>Validate application dependencies.</li>
+<li>Redirect customer traffic.</li>
+<li>Monitor service health.</li>
+<li>Confirm business functionality.</li>
+</ol>
+<h3 id="7152-failback-process">7.15.2 Failback process</h3>
+<p>A controlled failback sequence:</p>
+<ol>
+<li>Confirm the original region is stable.</li>
+<li>Assess the recovered environment.</li>
+<li>Establish data synchronization.</li>
+<li>Validate database consistency.</li>
+<li>Test the original environment.</li>
+<li>Plan traffic migration.</li>
+<li>Obtain required approvals.</li>
+<li>Redirect traffic gradually or according to the approved strategy.</li>
+<li>Monitor application and data consistency.</li>
+<li>Confirm normal operating state.</li>
+<li>Preserve recovery evidence and update documentation.</li>
+</ol>
+<h3 id="7153-failover-versus-failback">7.15.3 Failover versus failback</h3>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Failover</th>
+<th>Failback</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Direction</td>
+<td>Primary to recovery</td>
+<td>Recovery to primary</td>
+</tr>
+<tr>
+<td>Trigger</td>
+<td>Disaster or major disruption</td>
+<td>Primary environment restored</td>
+</tr>
+<tr>
+<td>Main concern</td>
+<td>Restore availability</td>
+<td>Re-establish normal operations safely</td>
+</tr>
+<tr>
+<td>Data handling</td>
+<td>Promote or restore recovery data</td>
+<td>Synchronize changes made during recovery</td>
+</tr>
+<tr>
+<td>Traffic</td>
+<td>Redirect away from primary</td>
+<td>Redirect to designated primary</td>
+</tr>
+<tr>
+<td>Risk</td>
+<td>Recovery environment may be incomplete</td>
+<td>Data inconsistency or duplicate processing</td>
+</tr>
+</tbody>
+</table>
+<p>Failback should never be treated as a simple DNS change.</p>
+<p>It requires data synchronization, dependency validation, and operational coordination.</p>
+<hr />
+<h2 id="716-disaster-recovery-testing">7.16 Disaster Recovery Testing</h2>
+<p>A disaster recovery strategy that has never been tested is an assumption rather than a proven capability.</p>
+<p>Testing validates whether the documented recovery procedures can achieve the required RTO and RPO.</p>
+<h3 id="7161-types-of-dr-testing">7.16.1 Types of DR testing</h3>
+<table>
+<thead>
+<tr>
+<th>Test type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tabletop exercise</td>
+<td>Teams review a disaster scenario without changing production</td>
+</tr>
+<tr>
+<td>Component recovery test</td>
+<td>Validate restoration of individual components</td>
+</tr>
+<tr>
+<td>Backup restore test</td>
+<td>Restore and validate protected data</td>
+</tr>
+<tr>
+<td>Application recovery test</td>
+<td>Recover a complete application in a test environment</td>
+</tr>
+<tr>
+<td>Regional failover test</td>
+<td>Simulate regional recovery</td>
+</tr>
+<tr>
+<td>Failback test</td>
+<td>Validate return to the primary environment</td>
+</tr>
+<tr>
+<td>Full DR exercise</td>
+<td>Execute an end-to-end recovery scenario</td>
+</tr>
+</tbody>
+</table>
+<h3 id="7162-tabletop-exercises">7.16.2 Tabletop exercises</h3>
+<p>A tabletop exercise is a structured discussion in which stakeholders work through a hypothetical disaster scenario.</p>
+<p>Example:</p>
+<p>An Azure region becomes unavailable during peak business hours.</p>
+<p>Participants should answer:</p>
+<ul>
+<li>Who declares the disaster?</li>
+<li>Who authorizes recovery?</li>
+<li>Which applications are recovered first?</li>
+<li>Where are recovery procedures stored?</li>
+<li>How is data recovery validated?</li>
+<li>Who communicates with customers?</li>
+<li>How are business transactions handled?</li>
+<li>When is traffic redirected?</li>
+</ul>
+<p>Tabletop exercises reveal process and ownership gaps before they affect production.</p>
+<h3 id="7163-technical-dr-testing">7.16.3 Technical DR testing</h3>
+<p>Technical exercises should validate:</p>
+<ul>
+<li>Terraform infrastructure provisioning.</li>
+<li>AKS recovery.</li>
+<li>Database restoration.</li>
+<li>Storage recovery.</li>
+<li>Key Vault access.</li>
+<li>Container image availability.</li>
+<li>Argo CD deployment.</li>
+<li>Monitoring and alerting.</li>
+<li>Traffic routing.</li>
+<li>End-to-end application transactions.</li>
+</ul>
+<p>Testing should be conducted in isolated environments whenever possible to avoid impacting production customers.</p>
+<h3 id="7164-measuring-recovery-performance">7.16.4 Measuring recovery performance</h3>
+<p>After each test, record:</p>
+<table>
+<thead>
+<tr>
+<th>Measurement</th>
+<th style="text-align: right;">Expected</th>
+<th style="text-align: right;">Actual</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RTO</td>
+<td style="text-align: right;">60 minutes</td>
+<td style="text-align: right;">52 minutes</td>
+</tr>
+<tr>
+<td>RPO</td>
+<td style="text-align: right;">15 minutes</td>
+<td style="text-align: right;">8 minutes</td>
+</tr>
+<tr>
+<td>Database recovery</td>
+<td style="text-align: right;">20 minutes</td>
+<td style="text-align: right;">18 minutes</td>
+</tr>
+<tr>
+<td>AKS recovery</td>
+<td style="text-align: right;">15 minutes</td>
+<td style="text-align: right;">12 minutes</td>
+</tr>
+<tr>
+<td>Application deployment</td>
+<td style="text-align: right;">10 minutes</td>
+<td style="text-align: right;">9 minutes</td>
+</tr>
+<tr>
+<td>Traffic validation</td>
+<td style="text-align: right;">15 minutes</td>
+<td style="text-align: right;">13 minutes</td>
+</tr>
+</tbody>
+</table>
+<p>These are illustrative measurements.</p>
+<p>The purpose is to identify whether the recovery strategy meets its approved objectives and where improvements are needed.</p>
+<h3 id="7165-dr-testing-frequency">7.16.5 DR testing frequency</h3>
+<p>A suggested enterprise testing schedule:</p>
+<table>
+<thead>
+<tr>
+<th>Activity</th>
+<th>Suggested frequency</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Runbook review</td>
+<td>Quarterly</td>
+</tr>
+<tr>
+<td>Backup restoration test</td>
+<td>Quarterly</td>
+</tr>
+<tr>
+<td>Tabletop exercise</td>
+<td>Twice per year</td>
+</tr>
+<tr>
+<td>Application recovery test</td>
+<td>Twice per year</td>
+</tr>
+<tr>
+<td>Full regional DR exercise</td>
+<td>Annually</td>
+</tr>
+<tr>
+<td>DR test after major architecture change</td>
+<td>Before or after release, as appropriate</td>
+</tr>
+</tbody>
+</table>
+<p>Actual frequency should reflect application criticality, regulatory requirements, architecture changes, and business risk.</p>
+<hr />
+<h2 id="717-security-and-disaster-recovery">7.17 Security and Disaster Recovery</h2>
+<p>Disaster recovery must preserve security controls.</p>
+<p>A recovered environment should not become less secure simply because the organization is responding to an emergency.</p>
+<h3 id="7171-common-dr-security-risks">7.17.1 Common DR security risks</h3>
+<ul>
+<li>Recovery accounts with excessive privileges.</li>
+<li>Unprotected backup storage.</li>
+<li>Secrets exposed in deployment pipelines.</li>
+<li>Missing private network connectivity.</li>
+<li>Unverified container images.</li>
+<li>Incomplete audit logging.</li>
+<li>Insecure temporary recovery access.</li>
+<li>Uncontrolled traffic redirection.</li>
+</ul>
+<h3 id="7172-security-requirements">7.17.2 Security requirements</h3>
+<p>A secure DR design should include:</p>
+<ul>
+<li>Least-privilege access.</li>
+<li>Multi-factor authentication.</li>
+<li>Protected Terraform state.</li>
+<li>Encryption at rest and in transit.</li>
+<li>Backup immutability where appropriate.</li>
+<li>Separate recovery credentials and access paths.</li>
+<li>Centralized audit logs.</li>
+<li>Vulnerability scanning.</li>
+<li>Validated identity and certificate configuration.</li>
+</ul>
+<h3 id="7173-ransomware-recovery">7.17.3 Ransomware recovery</h3>
+<p>A ransomware incident may compromise production infrastructure and connected backups.</p>
+<p>Recovery planning should include:</p>
+<ul>
+<li>Isolated backup copies.</li>
+<li>Immutable backup retention where appropriate.</li>
+<li>Protected recovery credentials.</li>
+<li>Clean infrastructure provisioning.</li>
+<li>Trusted container images.</li>
+<li>Security validation before production restoration.</li>
+<li>Investigation and containment procedures.</li>
+</ul>
+<p>Restoring a compromised application without addressing the original security incident may reintroduce the threat.</p>
+<hr />
+<h2 id="718-observability-during-disaster-recovery">7.18 Observability During Disaster Recovery</h2>
+<p>Observability is essential during recovery.</p>
+<p>Engineers must understand whether the recovered application is functioning correctly.</p>
+<p>Recovery monitoring should include:</p>
+<ul>
+<li>Application availability.</li>
+<li>API latency.</li>
+<li>Error rates.</li>
+<li>Database connectivity.</li>
+<li>Database replication status.</li>
+<li>Queue processing.</li>
+<li>Storage access.</li>
+<li>Pod readiness.</li>
+<li>Resource saturation.</li>
+<li>External dependency health.</li>
+</ul>
+<h3 id="7181-recovery-dashboard">7.18.1 Recovery dashboard</h3>
+<p>A centralized recovery dashboard should provide:</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Metric</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Infrastructure</td>
+<td>AKS cluster and node availability</td>
+</tr>
+<tr>
+<td>Application</td>
+<td>Service readiness and API health</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>Recovery status and replication lag</td>
+</tr>
+<tr>
+<td>Messaging</td>
+<td>Queue depth and consumer health</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td>Data availability and access</td>
+</tr>
+<tr>
+<td>Networking</td>
+<td>DNS, ingress, and routing</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>Identity and access validation</td>
+</tr>
+<tr>
+<td>Business</td>
+<td>Critical transaction success</td>
+</tr>
+</tbody>
+</table>
+<h3 id="7182-synthetic-transaction-testing">7.18.2 Synthetic transaction testing</h3>
+<p>Synthetic monitoring should validate complete business workflows.</p>
+<p>For example, a payment application recovery test could execute:</p>
+<ol>
+<li>Authenticate a test customer.</li>
+<li>Submit a test payment request.</li>
+<li>Validate payment processing.</li>
+<li>Confirm database transaction persistence.</li>
+<li>Verify the expected message was published.</li>
+<li>Confirm the response returned successfully.</li>
+</ol>
+<p>This is more meaningful than checking whether individual pods are running.</p>
+<hr />
+<h2 id="719-enterprise-disaster-recovery-governance">7.19 Enterprise Disaster Recovery Governance</h2>
+<p>DR should be governed as an ongoing enterprise capability.</p>
+<p>It should not exist only as an infrastructure document.</p>
+<h3 id="7191-ownership-model">7.19.1 Ownership model</h3>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Business owner</td>
+<td>Defines business impact and recovery priorities</td>
+</tr>
+<tr>
+<td>Enterprise architecture</td>
+<td>Reviews DR architecture</td>
+</tr>
+<tr>
+<td>Infrastructure leadership</td>
+<td>Owns infrastructure recovery strategy</td>
+</tr>
+<tr>
+<td>Platform engineering</td>
+<td>Recovers Kubernetes and shared services</td>
+</tr>
+<tr>
+<td>Application teams</td>
+<td>Recover application functionality</td>
+</tr>
+<tr>
+<td>Database team</td>
+<td>Owns database recovery</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>Validates recovery security controls</td>
+</tr>
+<tr>
+<td>SRE</td>
+<td>Coordinates technical recovery and service validation</td>
+</tr>
+<tr>
+<td>Incident commander</td>
+<td>Coordinates disaster response</td>
+</tr>
+<tr>
+<td>Executive leadership</td>
+<td>Approves business decisions and major recovery actions</td>
+</tr>
+</tbody>
+</table>
+<h3 id="7192-enterprise-dr-inventory">7.19.2 Enterprise DR inventory</h3>
+<p>Every critical application should have a documented recovery profile.</p>
+<p>Suggested fields:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Application</td>
+<td>Payment Service</td>
+</tr>
+<tr>
+<td>Business owner</td>
+<td>Payments</td>
+</tr>
+<tr>
+<td>Technical owner</td>
+<td>Application Engineering</td>
+</tr>
+<tr>
+<td>Criticality</td>
+<td>Tier 0</td>
+</tr>
+<tr>
+<td>Primary region</td>
+<td>Azure Region A</td>
+</tr>
+<tr>
+<td>Recovery region</td>
+<td>Azure Region B</td>
+</tr>
+<tr>
+<td>RTO</td>
+<td>15 minutes</td>
+</tr>
+<tr>
+<td>RPO</td>
+<td>1 minute</td>
+</tr>
+<tr>
+<td>DR strategy</td>
+<td>Warm standby</td>
+</tr>
+<tr>
+<td>Database recovery</td>
+<td>Configured replication</td>
+</tr>
+<tr>
+<td>Infrastructure recovery</td>
+<td>Terraform</td>
+</tr>
+<tr>
+<td>Application recovery</td>
+<td>Argo CD</td>
+</tr>
+<tr>
+<td>Last DR test</td>
+<td>Recorded date</td>
+</tr>
+<tr>
+<td>DR status</td>
+<td>Validated / Needs remediation</td>
+</tr>
+</tbody>
+</table>
+<h3 id="7193-dr-readiness-scorecard">7.19.3 DR readiness scorecard</h3>
+<p>A readiness scorecard helps identify gaps.</p>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Assessment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Business impact analysis</td>
+<td>Complete</td>
+</tr>
+<tr>
+<td>RTO/RPO approved</td>
+<td>Complete</td>
+</tr>
+<tr>
+<td>Architecture documented</td>
+<td>Complete</td>
+</tr>
+<tr>
+<td>Backups configured</td>
+<td>Complete</td>
+</tr>
+<tr>
+<td>Restore tested</td>
+<td>Complete</td>
+</tr>
+<tr>
+<td>Recovery infrastructure available</td>
+<td>Partial</td>
+</tr>
+<tr>
+<td>Application deployment automated</td>
+<td>Complete</td>
+</tr>
+<tr>
+<td>Traffic failover tested</td>
+<td>Partial</td>
+</tr>
+<tr>
+<td>Security recovery validated</td>
+<td>Partial</td>
+</tr>
+<tr>
+<td>End-to-end DR exercise</td>
+<td>Not completed</td>
+</tr>
+</tbody>
+</table>
+<p>The scorecard should identify specific remediation work, owners, and due dates.</p>
+<hr />
+<h2 id="720-practical-enterprise-case-study-regional-aks-disaster-recovery">7.20 Practical Enterprise Case Study: Regional AKS Disaster Recovery</h2>
+<p>Consider an enterprise platform operating in a primary Azure region.</p>
+<p>The application supports customer account management and payment processing.</p>
+<h3 id="initial-architecture">Initial architecture</h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Primary environment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Application platform</td>
+<td>AKS</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>Azure SQL Database</td>
+</tr>
+<tr>
+<td>Messaging</td>
+<td>Azure Service Bus</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td>Azure Storage</td>
+</tr>
+<tr>
+<td>Secrets</td>
+<td>Azure Key Vault</td>
+</tr>
+<tr>
+<td>Container registry</td>
+<td>Azure Container Registry</td>
+</tr>
+<tr>
+<td>Traffic management</td>
+<td>Azure Front Door</td>
+</tr>
+<tr>
+<td>Deployment</td>
+<td>Azure DevOps and Argo CD</td>
+</tr>
+<tr>
+<td>Infrastructure</td>
+<td>Terraform</td>
+</tr>
+</tbody>
+</table>
+<p>The business defines the following recovery requirements:</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th style="text-align: right;">Target</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RTO</td>
+<td style="text-align: right;">60 minutes</td>
+</tr>
+<tr>
+<td>RPO</td>
+<td style="text-align: right;">15 minutes</td>
+</tr>
+<tr>
+<td>Recovery region</td>
+<td style="text-align: right;">Separate Azure region</td>
+</tr>
+<tr>
+<td>DR strategy</td>
+<td style="text-align: right;">Warm standby</td>
+</tr>
+</tbody>
+</table>
+<h3 id="step-1-prepare-the-recovery-environment">Step 1 — Prepare the recovery environment</h3>
+<p>The infrastructure team provisions:</p>
+<ul>
+<li>Recovery-region networking.</li>
+<li>AKS cluster.</li>
+<li>Required node pools.</li>
+<li>Identity configuration.</li>
+<li>Monitoring integration.</li>
+<li>Container registry access.</li>
+<li>Recovery endpoints.</li>
+</ul>
+<p>Terraform maintains the infrastructure definitions.</p>
+<h3 id="step-2-prepare-data-recovery">Step 2 — Prepare data recovery</h3>
+<p>The database team configures the approved cross-region recovery strategy.</p>
+<p>Storage data protection and messaging recovery procedures are also documented.</p>
+<h3 id="step-3-prepare-application-deployment">Step 3 — Prepare application deployment</h3>
+<p>Argo CD is configured to deploy the approved application versions into the recovery cluster.</p>
+<p>Helm charts and configuration are stored in version control.</p>
+<h3 id="step-4-simulate-a-regional-outage">Step 4 — Simulate a regional outage</h3>
+<p>During the DR exercise, the primary environment is declared unavailable.</p>
+<p>The incident commander activates the approved recovery procedure.</p>
+<h3 id="step-5-recover-application-services">Step 5 — Recover application services</h3>
+<p>The team:</p>
+<ol>
+<li>Validates database recovery status.</li>
+<li>Activates the recovery environment.</li>
+<li>Deploys the required microservices.</li>
+<li>Validates Key Vault and identity access.</li>
+<li>Restores messaging connectivity.</li>
+<li>Runs application readiness checks.</li>
+</ol>
+<h3 id="step-6-validate-business-functionality">Step 6 — Validate business functionality</h3>
+<p>The business validation team executes critical customer workflows.</p>
+<p>The team confirms that payment and customer account transactions are operating correctly.</p>
+<h3 id="step-7-redirect-traffic">Step 7 — Redirect traffic</h3>
+<p>After technical and business validation, traffic is redirected to the recovery environment.</p>
+<h3 id="step-8-monitor-recovery">Step 8 — Monitor recovery</h3>
+<p>SRE monitors:</p>
+<ul>
+<li>API latency.</li>
+<li>Error rates.</li>
+<li>Database performance.</li>
+<li>Message processing.</li>
+<li>Pod health.</li>
+<li>Infrastructure saturation.</li>
+<li>Customer transaction success.</li>
+</ul>
+<h3 id="step-9-document-lessons-learned">Step 9 — Document lessons learned</h3>
+<p>The team records actual recovery time, recovered data point, operational gaps, and required improvements.</p>
+<p>This evidence is used to improve the next recovery exercise.</p>
+<hr />
+<h2 id="721-common-disaster-recovery-anti-patterns">7.21 Common Disaster Recovery Anti-Patterns</h2>
+<table>
+<thead>
+<tr>
+<th>Anti-pattern</th>
+<th>Risk</th>
+<th>Better approach</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Assuming cloud provider availability guarantees application recovery</td>
+<td>Dependencies may remain unavailable</td>
+<td>Design end-to-end application recovery</td>
+</tr>
+<tr>
+<td>Backups never tested</td>
+<td>Data may be unrecoverable</td>
+<td>Perform regular restoration tests</td>
+</tr>
+<tr>
+<td>RTO/RPO defined without technical validation</td>
+<td>Recovery targets may be unrealistic</td>
+<td>Validate through exercises</td>
+</tr>
+<tr>
+<td>Only AKS is protected</td>
+<td>Database and storage may remain unavailable</td>
+<td>Recover the complete dependency chain</td>
+</tr>
+<tr>
+<td>DR infrastructure created manually</td>
+<td>Slow and inconsistent recovery</td>
+<td>Use Terraform</td>
+</tr>
+<tr>
+<td>Recovery cluster uses outdated images</td>
+<td>Application behavior may differ</td>
+<td>Maintain image and release availability</td>
+</tr>
+<tr>
+<td>Secrets stored only in primary region</td>
+<td>Applications may not authenticate</td>
+<td>Design secret recovery and access</td>
+</tr>
+<tr>
+<td>Messaging recovery overlooked</td>
+<td>Business workflows may be incomplete</td>
+<td>Define queue and message recovery</td>
+</tr>
+<tr>
+<td>DNS change treated as full DR</td>
+<td>Dependencies and data may remain unavailable</td>
+<td>Validate end-to-end functionality</td>
+</tr>
+<tr>
+<td>Failback ignored</td>
+<td>Extended operational complexity</td>
+<td>Document and test failback</td>
+</tr>
+<tr>
+<td>Backups accessible from compromised production</td>
+<td>Ransomware may destroy recovery options</td>
+<td>Isolate and protect backups</td>
+</tr>
+<tr>
+<td>DR documentation becomes outdated</td>
+<td>Recovery steps may fail</td>
+<td>Review after architecture changes</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="722-practical-implementation-roadmap">7.22 Practical Implementation Roadmap</h2>
+<p>An enterprise disaster recovery program can be introduced in phases.</p>
+<h3 id="phase-1-establish-business-recovery-requirements">Phase 1 — Establish business recovery requirements</h3>
+<ul>
+<li>Identify critical business services.</li>
+<li>Perform business impact analysis.</li>
+<li>Classify application criticality.</li>
+<li>Define RTO and RPO.</li>
+<li>Identify application dependencies.</li>
+<li>Obtain business approval.</li>
+</ul>
+<h3 id="phase-2-build-recovery-architecture">Phase 2 — Build recovery architecture</h3>
+<ul>
+<li>Select primary and recovery regions.</li>
+<li>Define backup and replication strategies.</li>
+<li>Choose the appropriate DR model.</li>
+<li>Design AKS recovery.</li>
+<li>Design database recovery.</li>
+<li>Plan storage and messaging recovery.</li>
+<li>Review identity and network dependencies.</li>
+</ul>
+<h3 id="phase-3-automate-infrastructure-and-application-recovery">Phase 3 — Automate infrastructure and application recovery</h3>
+<ul>
+<li>Maintain Terraform modules.</li>
+<li>Protect Terraform state.</li>
+<li>Store application manifests in Git.</li>
+<li>Maintain container images in accessible registries.</li>
+<li>Configure Argo CD.</li>
+<li>Automate recovery validation.</li>
+<li>Document traffic switching.</li>
+</ul>
+<h3 id="phase-4-build-recovery-runbooks">Phase 4 — Build recovery runbooks</h3>
+<ul>
+<li>Define disaster declaration procedures.</li>
+<li>Assign recovery responsibilities.</li>
+<li>Document recovery sequences.</li>
+<li>Define approval requirements.</li>
+<li>Establish communication procedures.</li>
+<li>Document failback.</li>
+</ul>
+<h3 id="phase-5-execute-recovery-tests">Phase 5 — Execute recovery tests</h3>
+<ul>
+<li>Conduct tabletop exercises.</li>
+<li>Test backup restoration.</li>
+<li>Test application recovery.</li>
+<li>Validate database recovery.</li>
+<li>Test regional failover.</li>
+<li>Measure actual RTO and RPO.</li>
+<li>Document gaps.</li>
+</ul>
+<h3 id="phase-6-establish-continuous-governance">Phase 6 — Establish continuous governance</h3>
+<ul>
+<li>Maintain application DR inventory.</li>
+<li>Review recovery readiness.</li>
+<li>Track remediation items.</li>
+<li>Test after major architecture changes.</li>
+<li>Report DR readiness to leadership.</li>
+<li>Improve recovery automation.</li>
+</ul>
+<hr />
+<h2 id="723-chapter-summary">7.23 Chapter Summary</h2>
+<p>Disaster recovery and business continuity ensure that enterprise applications can withstand major disruptions and restore essential business operations.</p>
+<p>This chapter covered:</p>
+<ul>
+<li>Disaster recovery and business continuity.</li>
+<li>Recovery Time Objective and Recovery Point Objective.</li>
+<li>Business impact analysis.</li>
+<li>Application criticality.</li>
+<li>Backup and restore.</li>
+<li>Pilot light.</li>
+<li>Warm standby.</li>
+<li>Multi-region active-active architectures.</li>
+<li>Azure disaster recovery services.</li>
+<li>AKS infrastructure recovery.</li>
+<li>Terraform-based infrastructure automation.</li>
+<li>Database recovery.</li>
+<li>Storage and messaging recovery.</li>
+<li>Secrets, certificates, and identity.</li>
+<li>DNS and traffic failover.</li>
+<li>Automated recovery workflows.</li>
+<li>Disaster recovery runbooks.</li>
+<li>Failover and failback.</li>
+<li>DR testing.</li>
+<li>Security and ransomware recovery.</li>
+<li>Recovery observability.</li>
+<li>Enterprise DR governance.</li>
+</ul>
+<p>The central principle is that disaster recovery must be designed, automated, documented, and tested before a disaster occurs.</p>
+<p>A recovery architecture is only valuable when the organization can demonstrate that it restores the required business services within approved recovery objectives.</p>
+<hr />
+<h2 id="724-review-questions">7.24 Review Questions</h2>
+<ol>
+<li>What is the difference between disaster recovery and business continuity?</li>
+<li>What is Recovery Time Objective?</li>
+<li>What is Recovery Point Objective?</li>
+<li>How does business impact analysis help determine application recovery priorities?</li>
+<li>What is the difference between backup and restore and warm standby?</li>
+<li>What are the benefits and challenges of active-active architecture?</li>
+<li>Why is recovering AKS alone insufficient for application disaster recovery?</li>
+<li>How can Terraform support infrastructure recovery?</li>
+<li>What database recovery capabilities should be evaluated?</li>
+<li>Why does storage redundancy not replace backup?</li>
+<li>What should organizations consider when recovering messaging systems?</li>
+<li>Why must secrets and identity be included in recovery planning?</li>
+<li>How can Azure Front Door support global traffic failover?</li>
+<li>What is the difference between failover and failback?</li>
+<li>Why should disaster recovery procedures be tested regularly?</li>
+<li>What is the purpose of a tabletop exercise?</li>
+<li>How can organizations protect backups from ransomware?</li>
+<li>What should an enterprise disaster recovery scorecard contain?</li>
+</ol>
+<hr />
+<h2 id="725-practical-exercises">7.25 Practical Exercises</h2>
+<h3 id="exercise-1-define-application-recovery-objectives">Exercise 1 — Define application recovery objectives</h3>
+<p>Select a business-critical microservice application.</p>
+<p>Define:</p>
+<ul>
+<li>Business criticality.</li>
+<li>Maximum tolerable downtime.</li>
+<li>RTO.</li>
+<li>RPO.</li>
+<li>Primary region.</li>
+<li>Recovery region.</li>
+<li>Required dependencies.</li>
+</ul>
+<p>Explain why the recovery objectives are appropriate.</p>
+<h3 id="exercise-2-design-an-aks-disaster-recovery-architecture">Exercise 2 — Design an AKS disaster recovery architecture</h3>
+<p>Design a multi-region AKS architecture.</p>
+<p>Include:</p>
+<ul>
+<li>Primary AKS cluster.</li>
+<li>Recovery AKS cluster.</li>
+<li>Azure Front Door.</li>
+<li>Database recovery.</li>
+<li>Storage recovery.</li>
+<li>Key Vault.</li>
+<li>Container registry.</li>
+<li>Terraform.</li>
+<li>Argo CD.</li>
+<li>Azure Monitor.</li>
+</ul>
+<p>Identify which resources are continuously available and which are provisioned during recovery.</p>
+<h3 id="exercise-3-build-a-terraform-recovery-environment">Exercise 3 — Build a Terraform recovery environment</h3>
+<p>Create Terraform configuration that provisions a basic recovery environment.</p>
+<p>Include:</p>
+<ul>
+<li>Resource group.</li>
+<li>Virtual network.</li>
+<li>Subnets.</li>
+<li>AKS cluster.</li>
+<li>Required identities.</li>
+<li>Monitoring integration.</li>
+</ul>
+<p>Ensure that the recovery environment can be deployed independently of the primary region.</p>
+<h3 id="exercise-4-create-a-dr-runbook">Exercise 4 — Create a DR runbook</h3>
+<p>Document a regional outage scenario.</p>
+<p>Include:</p>
+<ul>
+<li>Disaster declaration.</li>
+<li>Recovery authorization.</li>
+<li>Data recovery.</li>
+<li>Infrastructure recovery.</li>
+<li>Application deployment.</li>
+<li>Validation.</li>
+<li>Traffic switching.</li>
+<li>Communication.</li>
+<li>Failback.</li>
+</ul>
+<h3 id="exercise-5-validate-rto-and-rpo">Exercise 5 — Validate RTO and RPO</h3>
+<p>Execute a controlled recovery exercise.</p>
+<p>Record:</p>
+<ul>
+<li>Time disaster was declared.</li>
+<li>Time infrastructure recovery began.</li>
+<li>Time database recovery completed.</li>
+<li>Time applications became healthy.</li>
+<li>Time business validation completed.</li>
+<li>Time customer traffic was restored.</li>
+<li>Latest recoverable data point.</li>
+</ul>
+<p>Compare actual results with approved RTO and RPO.</p>
+<h3 id="exercise-6-create-an-enterprise-dr-dashboard">Exercise 6 — Create an enterprise DR dashboard</h3>
+<p>Design a centralized dashboard showing:</p>
+<ul>
+<li>Application recovery status.</li>
+<li>Recovery environment readiness.</li>
+<li>Database replication status.</li>
+<li>Backup completion.</li>
+<li>Backup restoration test results.</li>
+<li>Last DR exercise.</li>
+<li>Actual RTO and RPO.</li>
+<li>Open DR remediation items.</li>
+</ul>
+<p>Explain how infrastructure leadership would use this dashboard to assess enterprise recovery readiness.</p>
+<hr />
+<h2 id="726-references-and-further-reading">7.26 References and Further Reading</h2>
+<ol>
+<li>Microsoft Learn — Azure Business Continuity and Disaster Recovery.</li>
+<li>Microsoft Learn — Azure Kubernetes Service business continuity and disaster recovery.</li>
+<li>Microsoft Learn — Azure SQL Database business continuity.</li>
+<li>Microsoft Learn — Azure Storage redundancy.</li>
+<li>Microsoft Learn — Azure Front Door documentation.</li>
+<li>Microsoft Learn — Azure Backup documentation.</li>
+<li>Microsoft Learn — Azure Service Bus geo-disaster recovery.</li>
+<li>Kubernetes Documentation — Cluster Administration.</li>
+<li>HashiCorp — Terraform documentation.</li>
+<li>Google — <em>Site Reliability Engineering: How Google Runs Production Systems</em>.</li>
+</ol>
+<hr />
+<p><strong>Next chapter: Chapter 8 — Security Operations and Production Governance</strong></p>
+<p>The next chapter will cover production security operations for microservices, including runtime security, Kubernetes security, container vulnerability management, identity and access management, secrets management, network policies, supply-chain security, compliance, security monitoring, and enterprise security governance.</p>
+
+
+
+
+
+
+
+
+
+  
+
+
+
+
+                
+  
+
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../6-incident-management-production-troubleshooting/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Incident Management and Production Troubleshooting">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Incident Management and Production Troubleshooting
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../8-security-operations-production-governance/" class="md-footer__link md-footer__link--next" aria-label="Next: Security Operations and Production Governance">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Security Operations and Production Governance
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      &copy; Copyright 2018–2026 <a href="https://anjikeesari.com/"  target="_blank" rel="noopener">Anji Keesari</a> - All Rights Reserved
+
+    </div>
+  
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/akeesari" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M202.1 328.7c0 20.9-10.9 55.1-36.7 55.1s-36.7-34.2-36.7-55.1 10.9-55.1 36.7-55.1 36.7 34.2 36.7 55.1M496 278.2c0 31.9-3.2 65.7-17.5 95-37.9 76.6-142.1 74.8-216.7 74.8-75.8 0-186.2 2.7-225.6-74.8-14.6-29-20.2-63.1-20.2-95 0-41.9 13.9-81.5 41.5-113.6-5.2-15.8-7.7-32.4-7.7-48.8 0-21.5 4.9-32.3 14.6-51.8 45.3 0 74.3 9 108.8 36 29-6.9 58.8-10 88.7-10 27 0 54.2 2.9 80.4 9.2 34-26.7 63-35.2 107.8-35.2 9.8 19.5 14.6 30.3 14.6 51.8 0 16.4-2.6 32.7-7.7 48.2 27.5 32.4 39 72.3 39 114.2m-64.3 50.5c0-43.9-26.7-82.6-73.5-82.6-18.9 0-37 3.4-56 6-14.9 2.3-29.8 3.2-45.1 3.2-15.2 0-30.1-.9-45.1-3.2-18.7-2.6-37-6-56-6-46.8 0-73.5 38.7-73.5 82.6 0 87.8 80.4 101.3 150.4 101.3h48.2c70.3 0 150.6-13.4 150.6-101.3m-82.6-55.1c-25.8 0-36.7 34.2-36.7 55.1s10.9 55.1 36.7 55.1 36.7-34.2 36.7-55.1-10.9-55.1-36.7-55.1"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.linkedin.com/in/anjikeesari" target="_blank" rel="noopener" title="www.linkedin.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://medium.com/@anjkeesari" target="_blank" rel="noopener" title="medium.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M369.4 32c43.4 0 78.6 35.2 78.6 78.6v83.8c-1.9-.1-3.8-.2-5.7-.2h-.4c-10 0-22.3 2.4-31.1 6.8-10 4.6-18.7 11.5-26 20.6-11.8 14.6-18.9 34.3-20.6 56.4-.1.7-.1 1.3-.2 2s-.1 1.2-.1 1.9c-.1 1.2-.1 2.4-.1 3.6 0 1.9-.1 3.8 0 5.8 1.2 50.1 28.2 90.2 76.3 90.2 2.7 0 5.3-.1 7.9-.4v20.4c0 43.4-35.2 78.6-78.6 78.6L78.6 480C35.2 480 0 444.8 0 401.4V110.6C0 67.2 35.2 32 78.6 32zM82.3 138.9l.3.1c13.2 3 19.8 7.4 19.8 23.4v187.2c0 16-6.7 20.4-19.9 23.4l-.3.1v2.8H135v-2.8l-.3-.1c-13.2-3-19.9-7.4-19.9-23.4V173.3l86.1 202.5h4.9l88.6-208.2v186.6c-1.1 12.6-7.8 16.5-19.7 19.2l-.3.1v2.7h91.9v-2.7l-.3-.1c-11.9-2.7-18.7-6.6-19.9-19.2l-.1-191.8h.1c0-16 6.7-20.4 19.9-23.4l.3-.1v-2.7h-72.2l-67 157.4-67-157.4H82.3zM448 340.3c-25.1-7.4-43-35.1-41.2-67.8h41.1v67.8zm-6.4-135.6c2.3 0 4.4.3 6.4.9V263h-40.2c1.5-33.6 13.6-57.9 33.8-58.3"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.youtube.com/@anji.keesari" target="_blank" rel="noopener" title="www.youtube.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M549.7 124.1c-6.2-23.7-24.8-42.3-48.3-48.6C458.9 64 288.1 64 288.1 64S117.3 64 74.7 75.5c-23.5 6.3-42 24.9-48.3 48.6C15 167 15 256.4 15 256.4s0 89.4 11.4 132.3c6.3 23.6 24.8 41.5 48.3 47.8C117.3 448 288.1 448 288.1 448s170.8 0 213.4-11.5c23.5-6.3 42-24.2 48.3-47.8 11.4-42.9 11.4-132.3 11.4-132.3s0-89.4-11.4-132.3zM232.2 337.6V175.2l142.7 81.2z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://twitter.com" target="_blank" rel="noopener" title="twitter.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M459.4 151.7c.3 4.5.3 9.1.3 13.6 0 138.7-105.6 298.6-298.6 298.6-59.5 0-114.7-17.2-161.1-47.1 8.4 1 16.6 1.3 25.3 1.3 49.1 0 94.2-16.6 130.3-44.8-46.1-1-84.8-31.2-98.1-72.8 6.5 1 13 1.6 19.8 1.6 9.4 0 18.8-1.3 27.6-3.6-48.1-9.7-84.1-52-84.1-103v-1.3c14 7.8 30.2 12.7 47.4 13.3-28.3-18.8-46.8-51-46.8-87.4 0-19.5 5.2-37.4 14.3-53C87.4 130.8 165 172.4 252.1 176.9c-1.6-7.8-2.6-15.9-2.6-24C249.5 95.1 296.3 48 354.4 48c30.2 0 57.5 12.7 76.7 33.1 23.7-4.5 46.5-13.3 66.6-25.3-7.8 24.4-24.4 44.8-46.1 57.8 21.1-2.3 41.6-8.1 60.4-16.2-14.3 20.8-32.2 39.3-52.6 54.3"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["content.code.copy", "content.code.annotate", "navigation.indexes", "navigation.footer", "content.tooltips", "navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "navigation.instant", "navigation.tracking", "header.autohide", "search.highlight", "search.share", "search.suggest", "toc.follow"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.c21346df.min.js"></script>
+      
+        <script src="../../../javascripts/extra.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

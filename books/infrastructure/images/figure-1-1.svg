@@ -1,0 +1,45 @@
+<svg viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg">
+  <rect x="8" y="8" width="984" height="484" rx="18" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+  <text x="35" y="48" font-size="25" font-weight="bold" fill="#15385B">Traditional three-tier application architecture</text>
+  <rect x="40" y="72" width="580" height="65" rx="12" fill="#DBEAFE" stroke="#3B82F6" stroke-width="2"/>
+  <text x="330" y="99" text-anchor="middle" font-size="20" font-weight="bold" fill="#1E40AF">Users</text>
+  <text x="330" y="121" text-anchor="middle" font-size="14" fill="#334155">Customers, employees, partners</text>
+  <path d="M330 137 V157" stroke="#475569" stroke-width="3" fill="none"/>
+  <path d="M322 149 L330 159 L338 149" stroke="#475569" stroke-width="3" fill="none"/>
+  <rect x="40" y="162" width="580" height="57" rx="12" fill="#BFDBFE" stroke="#2563EB" stroke-width="2"/>
+  <text x="330" y="197" text-anchor="middle" font-size="19" font-weight="bold" fill="#1E3A8A">Load Balancer — distributes incoming traffic</text>
+  <path d="M330 219 V239" stroke="#475569" stroke-width="3" fill="none"/>
+  <path d="M322 231 L330 241 L338 231" stroke="#475569" stroke-width="3" fill="none"/>
+  <rect x="40" y="244" width="580" height="57" rx="12" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+  <text x="330" y="279" text-anchor="middle" font-size="19" font-weight="bold" fill="#166534">Web server tier — serves web content</text>
+  <path d="M330 301 V321" stroke="#475569" stroke-width="3" fill="none"/>
+  <path d="M322 313 L330 323 L338 313" stroke="#475569" stroke-width="3" fill="none"/>
+  <rect x="40" y="326" width="580" height="57" rx="12" fill="#EDE9FE" stroke="#7C3AED" stroke-width="2"/>
+  <text x="330" y="361" text-anchor="middle" font-size="19" font-weight="bold" fill="#5B21B6">Application server tier — runs business logic</text>
+  <path d="M330 383 V403" stroke="#475569" stroke-width="3" fill="none"/>
+  <path d="M322 395 L330 405 L338 395" stroke="#475569" stroke-width="3" fill="none"/>
+  <rect x="40" y="408" width="580" height="57" rx="12" fill="#FFEDD5" stroke="#EA580C" stroke-width="2"/>
+  <text x="330" y="443" text-anchor="middle" font-size="19" font-weight="bold" fill="#9A3412">Database tier — stores application data</text>
+  <rect x="655" y="72" width="310" height="393" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+  <path d="M655 84 Q655 72 667 72 H953 Q965 72 965 84 V125 H655 Z" fill="#153E75"/>
+  <text x="810" y="105" text-anchor="middle" font-size="19" font-weight="bold" fill="#FFFFFF">Infrastructure characteristics</text>
+  <circle cx="682" cy="157" r="6" fill="#2563EB"/>
+  <text x="700" y="154" font-size="16" font-weight="bold" fill="#1E3A8A">Few deployment units</text>
+  <text x="700" y="174" font-size="13" fill="#475569">A small number of application tiers</text>
+  <line x1="675" y1="191" x2="945" y2="191" stroke="#E2E8F0"/>
+  <circle cx="682" cy="220" r="6" fill="#16A34A"/>
+  <text x="700" y="217" font-size="16" font-weight="bold" fill="#166534">Application-specific</text>
+  <text x="700" y="237" font-size="13" fill="#475569">Infrastructure provisioned per app</text>
+  <line x1="675" y1="254" x2="945" y2="254" stroke="#E2E8F0"/>
+  <circle cx="682" cy="283" r="6" fill="#7C3AED"/>
+  <text x="700" y="280" font-size="16" font-weight="bold" fill="#5B21B6">Capacity-based scaling</text>
+  <text x="700" y="300" font-size="13" fill="#475569">Larger servers or added instances</text>
+  <line x1="675" y1="317" x2="945" y2="317" stroke="#E2E8F0"/>
+  <circle cx="682" cy="346" r="6" fill="#EA580C"/>
+  <text x="700" y="343" font-size="16" font-weight="bold" fill="#9A3412">Coordinated changes</text>
+  <text x="700" y="363" font-size="13" fill="#475569">Application and infrastructure changes</text>
+  <line x1="675" y1="380" x2="945" y2="380" stroke="#E2E8F0"/>
+  <circle cx="682" cy="409" r="6" fill="#0D9488"/>
+  <text x="700" y="406" font-size="16" font-weight="bold" fill="#0F766E">Manual configuration</text>
+  <text x="700" y="426" font-size="13" fill="#475569">Often managed with scripts or procedures</text>
+</svg>
